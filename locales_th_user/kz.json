@@ -277,7 +277,18 @@
         "viewDetail": "Толығырақ",
         "statusActive": "Белсенді",
         "statusCompleted": "Аяқталды",
-        "statusOverdue": "Мерзімі өткен"
+        "statusOverdue": "Мерзімі өткен",
+        "statusRefunded": "Қайтарылды",
+        "statusRefunding": "Қайтарылуда",
+        "returnGoods": "Тауарды қайтару",
+        "confirmReceipt": "Қабылдауды растау",
+        "alreadyReceived": "Қабылданды",
+        "returnConfirmTitle": "Қайтаруды сұрау",
+        "returnConfirmContent": "Бұл тапсырысты қайтарғыңыз келетініне сенімдісіз бе? Қаражат қайтарылады.",
+        "returnSuccess": "Қайтару сәтті өңделді",
+        "receiptConfirmTitle": "Қабылдауды растау",
+        "receiptConfirmContent": "Тауарды алғаныңызды растайсыз ба?",
+        "receiptSuccess": "Қабылдау сәтті расталды"
     },
     "cartPage": {
         "empty": "Себет бос",
@@ -308,5 +319,14 @@
         "confirmContent": "Төлемді растайсыз ба? Тауар email-ге жіберіледі.",
         "success": "Тапсырыс берілді",
         "emptyCart": "Себет бос, тапсырыс беру мүмкін емес"
+    },
+    "nav": {
+        "products": "Таңдаулы өнімдер",
+        "process": "Сатып алу процесі",
+        "service": "Қызмет кепілдігі",
+        "cart": "Себет",
+        "language": "Тіл",
+        "logoutTitle": "Жүйеден шығу",
+        "logoutConfirm": "Жүйеден шығуды қалайсыз ба?"
     }
 }

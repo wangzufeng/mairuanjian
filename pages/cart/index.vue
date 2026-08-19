@@ -124,7 +124,7 @@
           <text class="hero-title">{{ tt('shop.heroTitle') }}</text>
           <text class="hero-subtitle">{{ tt('shop.heroSubtitle') }}</text>
           <view class="hero-actions">
-            <view class="btn-primary" id="products" @tap="scrollToProducts">
+            <view class="btn-primary" @tap="scrollToProducts">
               <text class="btn-text-white">{{ tt('shop.explore') }}</text>
             </view>
             <view class="btn-outline" @tap="scrollToProcess">

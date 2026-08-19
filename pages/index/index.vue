@@ -12,7 +12,7 @@
           <text class="hero-title">{{ tt('shop.heroTitle') }}</text>
           <text class="hero-subtitle">{{ tt('shop.heroSubtitle') }}</text>
           <view class="hero-actions">
-            <view class="btn-primary" id="products" @tap="scrollToProducts">
+            <view class="btn-primary" @tap="scrollToProducts">
               <text class="btn-text-white">{{ tt('shop.explore') }}</text>
             </view>
             <view class="btn-outline" @tap="scrollToProcess">
@@ -138,7 +138,8 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, nextTick } from 'vue'
+import { onLoad } from '@dcloudio/uni-app'
 import TopBanner from '../../components/TopBanner.vue'
 import NavBar from '../../components/NavBar.vue'
 import ProductCard from '../../components/ProductCard.vue'
@@ -188,13 +189,34 @@ function handleAddCart(product) {
   uni.showToast({ title: tt('shop.addedToCart'), icon: 'success' })
 }
 
+function scrollToAnchor(anchor) {
+  if (!anchor) return
+  // #ifdef H5
+  const el = document.getElementById(anchor)
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    return
+  }
+  // #endif
+  uni.pageScrollTo({ selector: `#${anchor}`, duration: 500 })
+}
+
 function scrollToProducts() {
-  uni.pageScrollTo({ selector: '#products', duration: 500 })
+  scrollToAnchor('products')
 }
 
 function scrollToProcess() {
-  uni.pageScrollTo({ selector: '#process', duration: 500 })
+  scrollToAnchor('process')
 }
+
+onLoad((options) => {
+  const target = options?.anchor || options?.target
+  if (target) {
+    setTimeout(() => {
+      scrollToAnchor(target)
+    }, 300)
+  }
+})
 </script>
 
 <style scoped>
@@ -736,5 +758,11 @@ function scrollToProcess() {
   .guarantee-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+}
+
+#products,
+#process,
+#service {
+  scroll-margin-top: 140rpx;
 }
 </style>

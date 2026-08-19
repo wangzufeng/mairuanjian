@@ -279,7 +279,18 @@
         "viewDetail": "ดูรายละเอียด",
         "statusActive": "กำลังดำเนินการ",
         "statusCompleted": "เสร็จสิ้น",
-        "statusOverdue": "มีค้างชำระ"
+        "statusOverdue": "มีค้างชำระ",
+        "statusRefunded": "คืนเงินแล้ว",
+        "statusRefunding": "กำลังคืนสินค้า",
+        "returnGoods": "คืนสินค้า",
+        "confirmReceipt": "ยืนยันรับสินค้า",
+        "alreadyReceived": "รับสินค้าแล้ว",
+        "returnConfirmTitle": "ขอคืนสินค้า",
+        "returnConfirmContent": "คุณแน่ใจหรือไม่ว่าต้องการขอคืนเงินสำหรับคำสั่งซื้อนี้? เงินจะถูกโอนคืน",
+        "returnSuccess": "ดำเนินการคืนสินค้าสำเร็จ",
+        "receiptConfirmTitle": "ยืนยันการรับสินค้า",
+        "receiptConfirmContent": "คุณยืนยันว่าได้รับสินค้าเรียบร้อยแล้วหรือไม่?",
+        "receiptSuccess": "ยืนยันการรับสินค้าเรียบร้อย"
     },
     "nav": {
         "products": "สินค้าคัดสรร",

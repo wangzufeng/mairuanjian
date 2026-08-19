@@ -274,7 +274,18 @@
         "viewDetail": "View Details",
         "statusActive": "Active",
         "statusCompleted": "Completed",
-        "statusOverdue": "Overdue"
+        "statusOverdue": "Overdue",
+        "statusRefunded": "Refunded",
+        "statusRefunding": "Refunding",
+        "returnGoods": "Return",
+        "confirmReceipt": "Confirm Receipt",
+        "alreadyReceived": "Received",
+        "returnConfirmTitle": "Request Return",
+        "returnConfirmContent": "Are you sure you want to request a return for this order? The refund will be credited back.",
+        "returnSuccess": "Return processed successfully",
+        "receiptConfirmTitle": "Confirm Receipt",
+        "receiptConfirmContent": "Have you received and confirmed the digital goods delivery?",
+        "receiptSuccess": "Receipt confirmed successfully"
     },
     "cartPage": {
         "empty": "Your cart is empty",
@@ -305,5 +316,14 @@
         "confirmContent": "Confirm payment? The product will be sent to your email.",
         "success": "Order placed",
         "emptyCart": "Cart is empty, cannot proceed to checkout"
+    },
+    "nav": {
+        "products": "Featured Products",
+        "process": "How to Buy",
+        "service": "Guarantees",
+        "cart": "Cart",
+        "language": "Language",
+        "logoutTitle": "Log Out",
+        "logoutConfirm": "Are you sure you want to log out?"
     }
 }

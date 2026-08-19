@@ -275,7 +275,18 @@
         "viewDetail": "មើលលម្អិត",
         "statusActive": "កំពុងដំណើរការ",
         "statusCompleted": "បានបញ្ចប់",
-        "statusOverdue": "ហួសកំណត់"
+        "statusOverdue": "ហួសកំណត់",
+        "statusRefunded": "បានសងប្រាក់វិញ",
+        "statusRefunding": "កំពុងប្រគល់វិញ",
+        "returnGoods": "ប្រគល់ទំនិញវិញ",
+        "confirmReceipt": "បញ្ជាក់ការទទួល",
+        "alreadyReceived": "បានទទួលហើយ",
+        "returnConfirmTitle": "ស្នើសុំប្រគល់ទំនិញវិញ",
+        "returnConfirmContent": "តើអ្នកប្រាកដថាចង់ស្នើសុំប្រគល់ទំនិញវិញសម្រាប់បញ្ជាទិញនេះទេ? ប្រាក់នឹងត្រូវសងវិញ។",
+        "returnSuccess": "ដំណើរការប្រគល់ទំនិញវិញជោគជ័យ",
+        "receiptConfirmTitle": "បញ្ជាក់ការទទួល",
+        "receiptConfirmContent": "តើអ្នកបញ្ជាក់ថាបានទទួលទំនិញរួចរាល់ហើយឬនៅ?",
+        "receiptSuccess": "បានបញ្ជាក់ការទទួលរួចរាល់"
     },
     "nav": {
         "products": "ផលិតផលជ្រើសរើស",

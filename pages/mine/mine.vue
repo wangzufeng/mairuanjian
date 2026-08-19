@@ -109,7 +109,7 @@
             </view>
             <view class="order-card-body">
               <view class="order-thumb">
-                <text class="order-thumb-ph">📱</text>
+                <text class="order-thumb-ph">{{ item.isShopOrder ? (item.icon || '📦') : '📱' }}</text>
               </view>
               <view class="order-info">
                 <text class="order-goods">{{ (item.order && item.order.goods_name) || '-' }}</text>
@@ -122,7 +122,28 @@
             </view>
             <view class="order-card-foot">
               <text class="order-time">{{ (item.order && item.order.order_create_time) || '' }}</text>
-              <text class="order-detail">{{ tt('orderList.viewDetail') }} ›</text>
+              <view class="order-actions">
+                <view
+                  v-if="!isOrderRefunded(item)"
+                  class="btn-action btn-return"
+                  @tap.stop="handleReturn(item)"
+                >
+                  <text class="btn-action-text btn-return-text">{{ tt('orderList.returnGoods') }}</text>
+                </view>
+
+                <view
+                  v-if="!isOrderRefunded(item)"
+                  class="btn-action btn-confirm-receipt"
+                  :class="{ 'btn-action-disabled': isOrderReceived(item) }"
+                  @tap.stop="handleConfirmReceipt(item)"
+                >
+                  <text class="btn-action-text btn-confirm-text">
+                    {{ isOrderReceived(item) ? tt('orderList.alreadyReceived') : tt('orderList.confirmReceipt') }}
+                  </text>
+                </view>
+
+                <text class="order-detail" @tap.stop="goOrderDetail(item)">{{ tt('orderList.viewDetail') }} ›</text>
+              </view>
             </view>
           </view>
         </view>
@@ -169,19 +190,26 @@ const currencySymbol = computed(() => {
   return symbols[getLocale()] || '฿'
 })
 
-// 手机号脱敏：138****1234；Device ID 登录（无手机号）显示演示账号
+// 手机号脱敏：138****1234；Device ID 登录显示演示账号；未绑手机显示邮箱
 const displayName = computed(() => {
   const phone = loginPhone.value
-  if (!phone) return tt('mine.demoAccount')
-  if (phone.length <= 4) return phone
-  const head = phone.slice(0, 3)
-  const tail = phone.slice(-4)
-  return `${head}****${tail}`
+  if (phone) {
+    if (phone.length <= 4) return phone
+    const head = phone.slice(0, 3)
+    const tail = phone.slice(-4)
+    return `${head}****${tail}`
+  }
+  const email = uni.getStorageSync('shop_user_email') || (store.shopOrders[0] && store.shopOrders[0].order && store.shopOrders[0].order.email)
+  if (email) return email
+  return tt('mine.demoAccount')
 })
 
 const avatarText = computed(() => {
   const phone = loginPhone.value
-  return phone ? phone.slice(-2) : '★'
+  if (phone) return phone.slice(-2)
+  const email = uni.getStorageSync('shop_user_email') || (store.shopOrders[0] && store.shopOrders[0].order && store.shopOrders[0].order.email)
+  if (email) return email.slice(0, 2).toUpperCase()
+  return '★'
 })
 
 // 进行中订单数：存在未结清分期即视为进行中
@@ -202,37 +230,123 @@ const entries = [
 ]
 
 function readLoginState() {
-  userId.value = uni.getStorageSync('user_id') || ''
-  currentOrderId.value = uni.getStorageSync('order_id') || ''
+  userId.value = uni.getStorageSync('user_id') || uni.getStorageSync('shop_user_email') || ''
+  currentOrderId.value = uni.getStorageSync('order_id') || (store.shopOrders[0] && store.shopOrders[0].order_id) || ''
   loginPhone.value = uni.getStorageSync('login_phone') || ''
-  isLoggedIn.value = !!(userId.value && currentOrderId.value)
+
+  // 商城端始终展示个人中心与订单状态
+  isLoggedIn.value = true
 }
 
-// 订单列表与 OrderList 页共用同一接口，身份靠 mdm_token 或手机号
+// 订单列表：加载线上租赁订单 + 本地商城订单
 async function loadOrders() {
   loading.value = true
+  let serverOrders = []
   try {
     const mdmToken = uni.getStorageSync('mdm_token') || ''
-    const res = await utils.request({
-      url: 'order/cerificationCodeOrder',
-      method: 'POST',
-      data: mdmToken ? { mdm_token: mdmToken } : { phone: loginPhone.value, vali_type: 1 }
-    })
-    orderList.value = (res.status == '1001' || res.code == 1001) && Array.isArray(res.data) ? res.data : []
+    const phone = loginPhone.value
+    if (mdmToken || phone) {
+      const res = await utils.request({
+        url: 'order/cerificationCodeOrder',
+        method: 'POST',
+        data: mdmToken ? { mdm_token: mdmToken } : { phone, vali_type: 1 }
+      })
+      if ((res.status == '1001' || res.code == 1001) && Array.isArray(res.data)) {
+        serverOrders = res.data
+      }
+    }
   } catch (e) {
-    console.log('[mine] 获取订单列表失败:', e)
-    orderList.value = []
-  } finally {
-    loading.value = false
+    console.log('[mine] 获取服务端订单列表失败:', e)
   }
+
+  let localShopOrders = (store.shopOrders && store.shopOrders.length > 0) ? store.shopOrders : []
+  try {
+    const raw = uni.getStorageSync('shop_orders')
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        if (localShopOrders.length === 0) {
+          localShopOrders = parsed
+          store.shopOrders = parsed
+        }
+      }
+    }
+  } catch (e) {}
+
+  orderList.value = [...localShopOrders, ...serverOrders]
+  loading.value = false
 }
 
 onShow(() => {
   readLoginState()
-  if (isLoggedIn.value) loadOrders()
+  loadOrders()
 })
 
+function isOrderRefunded(item) {
+  if (!item) return false
+  if (item.refunded) return true
+  if (item.order && (item.order.refunded || item.order.status === 'refunded')) return true
+  const stages = (item.order && item.order.order_stages) || []
+  return stages.some(s => s.fq_status == 4)
+}
+
+function isOrderReceived(item) {
+  if (!item) return false
+  if (item.received) return true
+  if (item.order && (item.order.received || item.order.status === 'completed')) return true
+  return false
+}
+
+function handleConfirmReceipt(item) {
+  if (isOrderReceived(item)) {
+    uni.showToast({ title: tt('orderList.alreadyReceived'), icon: 'none' })
+    return
+  }
+  uni.showModal({
+    title: tt('orderList.receiptConfirmTitle'),
+    content: tt('orderList.receiptConfirmContent'),
+    success: (res) => {
+      if (res.confirm) {
+        store.confirmReceipt(item.order_id)
+        item.received = true
+        if (item.order) {
+          item.order.received = true
+          item.order.status = 'completed'
+        }
+        uni.showToast({ title: tt('orderList.receiptSuccess'), icon: 'success' })
+        loadOrders()
+      }
+    }
+  })
+}
+
+function handleReturn(item) {
+  if (isOrderRefunded(item)) {
+    uni.showToast({ title: tt('orderList.statusRefunded'), icon: 'none' })
+    return
+  }
+  uni.showModal({
+    title: tt('orderList.returnConfirmTitle'),
+    content: tt('orderList.returnConfirmContent'),
+    success: (res) => {
+      if (res.confirm) {
+        store.refundOrder(item.order_id)
+        item.refunded = true
+        if (item.order) {
+          item.order.refunded = true
+          item.order.status = 'refunded'
+          item.order.order_stages = [{ fq_status: 4, fq_money: item.order.order_gross_rent }]
+        }
+        uni.showToast({ title: tt('orderList.returnSuccess'), icon: 'success' })
+        loadOrders()
+      }
+    }
+  })
+}
+
 function orderState(item) {
+  if (isOrderRefunded(item)) return 'refunded'
+  if (isOrderReceived(item)) return 'completed'
   const stages = (item.order && item.order.order_stages) || []
   if (stages.length === 0) return ''
   if (stages.every(s => s.fq_status == 2)) return 'completed'
@@ -241,10 +355,12 @@ function orderState(item) {
 }
 
 function statusText(item) {
+  if (isOrderRefunded(item)) return tt('orderList.statusRefunded')
   const map = {
     completed: 'orderList.statusCompleted',
     overdue: 'orderList.statusOverdue',
-    active: 'orderList.statusActive'
+    active: 'orderList.statusActive',
+    refunded: 'orderList.statusRefunded'
   }
   const key = map[orderState(item)]
   return key ? tt(key) : ''
@@ -259,8 +375,20 @@ function stageCount(item) {
   return ((item.order && item.order.order_stages) || []).length
 }
 
-// 切换当前订单上下文后进入订单主页，与 OrderList 页保持一致
+// 切换当前订单上下文后进入订单主页，数字商城订单直接弹窗展示商品及交付详情
 function goOrderDetail(item) {
+  if (item.isShopOrder) {
+    const orderData = item.order || {}
+    const itemsList = orderData.items || []
+    const itemsSummary = itemsList.map(it => `· ${it.displayTitle || it.name} (${it.subtitle || ''}) × ${it.quantity}`).join('\n')
+    uni.showModal({
+      title: `${tt('orderList.orderNo')}: ${item.order_id}`,
+      content: `${tt('checkoutPage.contactInfo')}: ${orderData.email || '-'}\n${tt('checkoutPage.totalPay')}: ${currencySymbol.value}${orderData.order_gross_rent}\n${tt('checkoutPage.remark')}: ${orderData.remark || '-'}\n\n${tt('checkoutPage.orderSummary')}:\n${itemsSummary}`,
+      showCancel: false,
+      confirmText: 'OK'
+    })
+    return
+  }
   if (item.mdm_token) uni.setStorageSync('mdm_token', item.mdm_token)
   uni.setStorageSync('user_id', item.user_id)
   uni.setStorageSync('zm_user_id', item.zm_user_id)
@@ -739,10 +867,72 @@ function handleLogout() {
   color: #999999;
 }
 
+.order-actions {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.btn-action {
+  padding: 8rpx 20rpx;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s;
+}
+
+.btn-return {
+  background: #FFF0F0;
+  border: 1px solid #FFD1D1;
+}
+
+.btn-return:hover {
+  background: #FFE4E4;
+}
+
+.btn-return-text {
+  color: #E74C3C;
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+.btn-confirm-receipt {
+  background: #1A1A1A;
+  border: 1px solid #1A1A1A;
+}
+
+.btn-confirm-receipt:hover {
+  opacity: 0.85;
+}
+
+.btn-confirm-text {
+  color: #FFFFFF;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.btn-action-disabled {
+  background: #F0F0F0;
+  border-color: #E0E0E0;
+  cursor: default;
+}
+
+.btn-action-disabled .btn-confirm-text {
+  color: #999999;
+}
+
+.status-refunded {
+  color: #999999;
+  background: #F0F0F0;
+}
+
 .order-detail {
   font-size: 25rpx;
   color: #1A1A1A;
   font-weight: 600;
+  cursor: pointer;
 }
 
 /* ===== 退出登录 ===== */

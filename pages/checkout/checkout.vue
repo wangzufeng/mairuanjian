@@ -44,21 +44,27 @@
         <text class="section-title">{{ tt('checkoutPage.contactInfo') }}</text>
         <view class="form-group">
           <text class="form-label">{{ tt('checkoutPage.email') }}</text>
-          <input
-            class="form-input"
-            type="text"
-            v-model="email"
-            :placeholder="tt('checkoutPage.emailPlaceholder')"
-          />
+          <view class="form-input-wrapper">
+            <input
+              class="form-input"
+              type="text"
+              v-model="email"
+              :placeholder="tt('checkoutPage.emailPlaceholder')"
+              placeholder-class="input-placeholder"
+            />
+          </view>
         </view>
         <view class="form-group">
           <text class="form-label">{{ tt('checkoutPage.remark') }}</text>
-          <input
-            class="form-input"
-            type="text"
-            v-model="remark"
-            :placeholder="tt('checkoutPage.remarkPlaceholder')"
-          />
+          <view class="form-input-wrapper">
+            <input
+              class="form-input"
+              type="text"
+              v-model="remark"
+              :placeholder="tt('checkoutPage.remarkPlaceholder')"
+              placeholder-class="input-placeholder"
+            />
+          </view>
         </view>
       </view>
 
@@ -108,19 +114,40 @@ import { useStore } from '../../store/index.js'
 import { useShopI18n, formatProductTitle } from '../../common_th_user/shop-i18n.js'
 import { getLocale } from '@/i18n_th_user.js'
 
+import { onShow } from '@dcloudio/uni-app'
+
 const store = useStore()
 const { tt } = useShopI18n()
 
 // 只结算购物车页选中的商品
 const selectedIds = ref([])
-try {
-  const raw = uni.getStorageSync('checkout_selected_ids')
-  if (raw) selectedIds.value = JSON.parse(raw)
-} catch (e) {}
 
-const cart = computed(() =>
-  store.cart.filter(item => selectedIds.value.includes(item.id))
-)
+function syncSelectedIds() {
+  try {
+    const raw = uni.getStorageSync('checkout_selected_ids')
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        selectedIds.value = parsed
+        return
+      }
+    }
+  } catch (e) {}
+  // 默认选中购物车所有商品
+  if (store.cart.length > 0) {
+    selectedIds.value = store.cart.map(item => item.id)
+  }
+}
+
+syncSelectedIds()
+onShow(() => {
+  syncSelectedIds()
+})
+
+const cart = computed(() => {
+  if (selectedIds.value.length === 0) return store.cart
+  return store.cart.filter(item => selectedIds.value.includes(item.id))
+})
 const cartTotal = computed(() =>
   cart.value.reduce((sum, item) => sum + item.price * item.quantity, 0)
 )
@@ -168,13 +195,22 @@ function handleSubmit() {
     content: tt('checkoutPage.confirmContent'),
     success: (res) => {
       if (res.confirm) {
+        // 创建并保存订单
+        store.createOrder({
+          items: cartItems.value,
+          totalAmount: cartTotal.value,
+          email: email.value.trim(),
+          remark: remark.value.trim(),
+          paymentMethod: selectedPayment.value
+        })
+
         // 只清除已结算的选中商品
         selectedIds.value.forEach(id => store.removeFromCart(id))
         try { uni.removeStorageSync('checkout_selected_ids') } catch (e) {}
         uni.showToast({ title: tt('checkoutPage.success'), icon: 'success' })
         setTimeout(() => {
-          uni.reLaunch({ url: '/pages/cart/index' })
-        }, 1500)
+          uni.reLaunch({ url: '/pages/mine/mine' })
+        }, 1200)
       }
     }
   })
@@ -367,14 +403,30 @@ function handleSubmit() {
   margin-bottom: 12rpx;
 }
 
-.form-input {
+.form-input-wrapper {
+  display: flex;
+  align-items: center;
   width: 100%;
-  padding: 20rpx 24rpx;
+  height: 88rpx;
   background: #F5F5F0;
   border-radius: 10px;
+  padding: 0 24rpx;
+  border: 1px solid #E8E8E8;
+  box-sizing: border-box;
+}
+
+.form-input {
+  flex: 1;
+  width: 100%;
+  height: 100%;
   font-size: 28rpx;
   color: #1A1A1A;
-  border: 1px solid #E8E8E8;
+  background: transparent;
+}
+
+.input-placeholder {
+  color: #999999;
+  font-size: 28rpx;
 }
 
 /* 支付方式 */

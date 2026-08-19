@@ -5,6 +5,7 @@ import { ref, computed, watch } from 'vue'
 const STORAGE_KEY_CART = 'shop_cart'
 const STORAGE_KEY_ORDER_RENT = 'shop_order_rent'
 const STORAGE_KEY_GOODS_NAME = 'shop_goods_name'
+const STORAGE_KEY_ORDERS = 'shop_orders'
 
 function loadFromStorage(key, fallback) {
   try {
@@ -126,6 +127,9 @@ export const useStore = defineStore('main', () => {
   // 购物车（从本地缓存恢复）
   const cart = ref(loadFromStorage(STORAGE_KEY_CART, []))
 
+  // 商城订单列表（从本地缓存恢复）
+  const shopOrders = ref(loadFromStorage(STORAGE_KEY_ORDERS, []))
+
   // 当前商品
   const currentProduct = ref(null)
 
@@ -238,13 +242,89 @@ export const useStore = defineStore('main', () => {
     return products.value.filter(p => p.category === category)
   }
 
+  // 创建商城订单
+  function createOrder({ items, totalAmount, email, remark, paymentMethod }) {
+    const now = new Date()
+    const pad = (n) => String(n).padStart(2, '0')
+    const timeStr = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`
+    const orderId = 'ORD' + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + String(Date.now()).slice(-6)
+
+    const firstItemName = (items && items[0] && (items[0].displayTitle || items[0].name)) || '数字商品'
+    const totalCount = items ? items.reduce((sum, it) => sum + (it.quantity || 1), 0) : 1
+    const goodsName = items && items.length > 1 ? `${firstItemName} 等 ${totalCount} 件商品` : firstItemName
+    const goodsSpec = (items && items[0] && items[0].subtitle) || `${totalCount} 件数字商品`
+    const firstIcon = (items && items[0] && items[0].icon) || '📦'
+
+    const newOrder = {
+      order_id: orderId,
+      user_id: uni.getStorageSync('user_id') || email || ('USER_' + String(Date.now()).slice(-6)),
+      isShopOrder: true,
+      icon: firstIcon,
+      order: {
+        goods_name: goodsName,
+        goods_spec: goodsSpec,
+        order_gross_rent: String(totalAmount),
+        order_create_time: timeStr,
+        order_stages: [{ fq_status: 2, fq_money: totalAmount, fq_pay_time: timeStr }],
+        email: email,
+        remark: remark,
+        paymentMethod: paymentMethod,
+        items: items ? JSON.parse(JSON.stringify(items)) : []
+      }
+    }
+
+    if (email) {
+      try { uni.setStorageSync('shop_user_email', email) } catch (e) {}
+    }
+
+    shopOrders.value.unshift(newOrder)
+    saveToStorage(STORAGE_KEY_ORDERS, shopOrders.value)
+    return newOrder
+  }
+
+  // 确认收货
+  function confirmReceipt(orderId) {
+    const order = shopOrders.value.find(o => o.order_id === orderId)
+    if (order) {
+      order.received = true
+      order.receivedTime = new Date().toISOString()
+      if (order.order) {
+        order.order.received = true
+        order.order.status = 'completed'
+      }
+      saveToStorage(STORAGE_KEY_ORDERS, shopOrders.value)
+      return true
+    }
+    return false
+  }
+
+  // 申请/执行退货
+  function refundOrder(orderId, reason = '') {
+    const order = shopOrders.value.find(o => o.order_id === orderId)
+    if (order) {
+      order.refunded = true
+      order.refundReason = reason
+      order.refundTime = new Date().toISOString()
+      if (order.order) {
+        order.order.refunded = true
+        order.order.status = 'refunded'
+        order.order.order_stages = [{ fq_status: 4, fq_money: order.order.order_gross_rent }]
+      }
+      saveToStorage(STORAGE_KEY_ORDERS, shopOrders.value)
+      return true
+    }
+    return false
+  }
+
   // ==================== 持久化：监听变化自动写入本地缓存 ====================
   watch(cart, (val) => { saveToStorage(STORAGE_KEY_CART, val) }, { deep: true })
+  watch(shopOrders, (val) => { saveToStorage(STORAGE_KEY_ORDERS, val) }, { deep: true })
   watch(orderRent, (val) => { saveToStorage(STORAGE_KEY_ORDER_RENT, val) })
   watch(orderGoodsName, (val) => { saveToStorage(STORAGE_KEY_GOODS_NAME, val) })
 
   return {
     cart,
+    shopOrders,
     currentProduct,
     user,
     products,
@@ -256,6 +336,9 @@ export const useStore = defineStore('main', () => {
     removeFromCart,
     updateCartQuantity,
     clearCart,
+    createOrder,
+    confirmReceipt,
+    refundOrder,
     setCurrentProduct,
     setOrderRent,
     setOrderGoodsName,

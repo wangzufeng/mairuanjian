@@ -277,7 +277,18 @@
         "viewDetail": "查看详情",
         "statusActive": "进行中",
         "statusCompleted": "已完成",
-        "statusOverdue": "有逾期"
+        "statusOverdue": "有逾期",
+        "statusRefunded": "已退货",
+        "statusRefunding": "退货中",
+        "returnGoods": "退货",
+        "confirmReceipt": "确认收货",
+        "alreadyReceived": "已收货",
+        "returnConfirmTitle": "申请退货",
+        "returnConfirmContent": "确定要对该订单申请退货退款吗？退款金额将原路返还。",
+        "returnSuccess": "退货申请已处理，退款已原路退回",
+        "receiptConfirmTitle": "确认收货",
+        "receiptConfirmContent": "确认已收到该商品并完成交付吗？",
+        "receiptSuccess": "已确认收货"
     },
     "nav": {
         "products": "精选商品",

@@ -277,7 +277,18 @@
         "viewDetail": "Подробнее",
         "statusActive": "В процессе",
         "statusCompleted": "Завершен",
-        "statusOverdue": "Просрочен"
+        "statusOverdue": "Просрочен",
+        "statusRefunded": "Возвращен",
+        "statusRefunding": "В процессе возврата",
+        "returnGoods": "Возврат",
+        "confirmReceipt": "Подтвердить получение",
+        "alreadyReceived": "Получено",
+        "returnConfirmTitle": "Запрос на возврат",
+        "returnConfirmContent": "Вы уверены, что хотите оформить возврат? Средства будут возвращены.",
+        "returnSuccess": "Возврат успешно оформлен",
+        "receiptConfirmTitle": "Подтверждение получения",
+        "receiptConfirmContent": "Вы подтверждаете получение товара?",
+        "receiptSuccess": "Получение успешно подтверждено"
     },
     "nav": {
         "products": "Подборка товаров",

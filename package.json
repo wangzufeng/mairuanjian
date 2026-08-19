@@ -1,0 +1,13 @@
+{
+  "name": "ruanjian-uniapp",
+  "version": "1.0.0",
+  "description": "租久久(泰国用户端) uniapp 项目",
+  "scripts": {
+    "dev:h5": "uni",
+    "build:h5": "uni build"
+  },
+  "dependencies": {
+    "pinia": "^2.1.7",
+    "vue": "^3.4.21"
+  }
+}

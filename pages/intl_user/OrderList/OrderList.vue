@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <view class="order-list-page">
     <!-- 导航栏 -->
     <view class="navbar" :style="{ paddingTop: statusBarHeight + 'px' }">
@@ -53,9 +53,32 @@
           </view>
           <view class="order-card-footer">
             <text class="order-time">{{ item.order ? item.order.order_create_time : '' }}</text>
-            <view class="order-detail-btn">
-              <text class="order-detail-btn-text">{{ $thu ? $thu('orderList.viewDetail') : '查看详情' }}</text>
-              <text class="order-detail-arrow">›</text>
+            <view class="order-actions">
+              <!-- 退货按钮 -->
+              <view
+                v-if="!isOrderRefunded(item)"
+                class="btn-action btn-return"
+                @click.stop="handleReturn(item)"
+              >
+                <text class="btn-action-text btn-return-text">{{ $thu ? $thu('orderList.returnGoods') : '退货' }}</text>
+              </view>
+
+              <!-- 确认收货按钮 -->
+              <view
+                v-if="!isOrderRefunded(item)"
+                class="btn-action btn-confirm-receipt"
+                :class="{ 'btn-action-disabled': isOrderReceived(item) }"
+                @click.stop="handleConfirmReceipt(item)"
+              >
+                <text class="btn-action-text btn-confirm-text">
+                  {{ isOrderReceived(item) ? ($thu ? $thu('orderList.alreadyReceived') : '已收货') : ($thu ? $thu('orderList.confirmReceipt') : '确认收货') }}
+                </text>
+              </view>
+
+              <view class="order-detail-btn" @click.stop="goOrderDetail(item)">
+                <text class="order-detail-btn-text">{{ $thu ? $thu('orderList.viewDetail') : '查看详情' }}</text>
+                <text class="order-detail-arrow">›</text>
+              </view>
             </view>
           </view>
         </view>
@@ -94,28 +117,45 @@ export default {
     },
     async getOrderList() {
       this.loading = true
+      let serverOrders = []
       try {
-        const userId = uni.getStorageSync('user_id')
         const phone = uni.getStorageSync('login_phone') || ''
         const mdmToken = uni.getStorageSync('mdm_token') || ''
-        const res = await utils.request({
-          url: 'order/cerificationCodeOrder',
-          method: 'POST',
-          data: mdmToken ? { mdm_token: mdmToken } : { phone, vali_type: 1 }
-        })
-        if ((res.status == '1001' || res.code == 1001) && Array.isArray(res.data)) {
-          this.orderList = res.data
-        } else {
-          this.orderList = []
+        if (mdmToken || phone) {
+          const res = await utils.request({
+            url: 'order/cerificationCodeOrder',
+            method: 'POST',
+            data: mdmToken ? { mdm_token: mdmToken } : { phone, vali_type: 1 }
+          })
+          if ((res.status == '1001' || res.code == 1001) && Array.isArray(res.data)) {
+            serverOrders = res.data
+          }
         }
       } catch (e) {
         console.error('[OrderList] 获取订单列表失败:', e)
-        this.orderList = []
-      } finally {
-        this.loading = false
       }
+
+      let localOrders = []
+      try {
+        const raw = uni.getStorageSync('shop_orders')
+        if (raw) localOrders = JSON.parse(raw)
+      } catch (e) {}
+
+      this.orderList = [...localOrders, ...serverOrders]
+      this.loading = false
     },
     goOrderDetail(item) {
+      if (item.isShopOrder) {
+        const orderData = item.order || {}
+        const itemsList = orderData.items || []
+        const itemsSummary = itemsList.map(it => `· ${it.displayTitle || it.name} (${it.subtitle || ''}) × ${it.quantity}`).join('\n')
+        uni.showModal({
+          title: (this.$thu ? this.$thu('orderList.orderNo') : '订单号') + ': ' + item.order_id,
+          content: `Email: ${orderData.email || '-'}\nTotal: ${this.currencySymbol}${orderData.order_gross_rent}\n\n${itemsSummary}`,
+          showCancel: false
+        })
+        return
+      }
       if (item.mdm_token) uni.setStorageSync('mdm_token', item.mdm_token)
       uni.setStorageSync('user_id', item.user_id)
       uni.setStorageSync('zm_user_id', item.zm_user_id)
@@ -124,8 +164,109 @@ export default {
       // 订单详情页已由 pages/cart/index 顶替
       uni.navigateTo({ url: '/pages/cart/index' })
     },
+    isOrderRefunded(item) {
+      if (!item) return false
+      if (item.refunded) return true
+      if (item.order && (item.order.refunded || item.order.status === 'refunded')) return true
+      const stages = (item.order && item.order.order_stages) || []
+      return stages.some(s => s.fq_status == 4)
+    },
+    isOrderReceived(item) {
+      if (!item) return false
+      if (item.received) return true
+      if (item.order && (item.order.received || item.order.status === 'completed')) return true
+      return false
+    },
+    handleConfirmReceipt(item) {
+      if (this.isOrderReceived(item)) {
+        uni.showToast({ title: this.$thu ? this.$thu('orderList.alreadyReceived') : '已收货', icon: 'none' })
+        return
+      }
+      uni.showModal({
+        title: this.$thu ? this.$thu('orderList.receiptConfirmTitle') : '确认收货',
+        content: this.$thu ? this.$thu('orderList.receiptConfirmContent') : '确认已收到该商品并完成交付吗？',
+        success: (res) => {
+          if (res.confirm) {
+            item.received = true
+            if (item.order) {
+              item.order.received = true
+              item.order.status = 'completed'
+            }
+            try {
+              const raw = uni.getStorageSync('shop_orders')
+              if (raw) {
+                const list = JSON.parse(raw)
+                const target = list.find(o => o.order_id === item.order_id)
+                if (target) {
+                  target.received = true
+                  if (target.order) {
+                    target.order.received = true
+                    target.order.status = 'completed'
+                  }
+                  uni.setStorageSync('shop_orders', JSON.stringify(list))
+                }
+              }
+            } catch (e) {}
+
+            uni.showToast({
+              title: this.$thu ? this.$thu('orderList.receiptSuccess') : '已确认收货',
+              icon: 'success'
+            })
+            this.getOrderList()
+          }
+        }
+      })
+    },
+    handleReturn(item) {
+      if (this.isOrderRefunded(item)) {
+        uni.showToast({ title: this.$thu ? this.$thu('orderList.statusRefunded') : '已退货', icon: 'none' })
+        return
+      }
+      uni.showModal({
+        title: this.$thu ? this.$thu('orderList.returnConfirmTitle') : '申请退货',
+        content: this.$thu ? this.$thu('orderList.returnConfirmContent') : '确定要对该订单申请退货退款吗？退款金额将原路返还。',
+        success: (res) => {
+          if (res.confirm) {
+            item.refunded = true
+            if (item.order) {
+              item.order.refunded = true
+              item.order.status = 'refunded'
+              item.order.order_stages = [{ fq_status: 4, fq_money: item.order.order_gross_rent }]
+            }
+            try {
+              const raw = uni.getStorageSync('shop_orders')
+              if (raw) {
+                const list = JSON.parse(raw)
+                const target = list.find(o => o.order_id === item.order_id)
+                if (target) {
+                  target.refunded = true
+                  if (target.order) {
+                    target.order.refunded = true
+                    target.order.status = 'refunded'
+                    target.order.order_stages = [{ fq_status: 4, fq_money: target.order.order_gross_rent }]
+                  }
+                  uni.setStorageSync('shop_orders', JSON.stringify(list))
+                }
+              }
+            } catch (e) {}
+
+            uni.showToast({
+              title: this.$thu ? this.$thu('orderList.returnSuccess') : '退货申请已处理，退款已原路退回',
+              icon: 'success'
+            })
+            this.getOrderList()
+          }
+        }
+      })
+    },
     getStatusText(item) {
       if (!item.order) return ''
+      if (this.isOrderRefunded(item)) {
+        return this.$thu ? this.$thu('orderList.statusRefunded') : '已退货'
+      }
+      if (this.isOrderReceived(item)) {
+        return this.$thu ? this.$thu('orderList.statusCompleted') : '已完成'
+      }
       const stages = item.order.order_stages || []
       const allPaid = stages.length > 0 && stages.every(s => s.fq_status == 2)
       const hasOverdue = stages.some(s => s.fq_status == 3)
@@ -135,6 +276,8 @@ export default {
     },
     getStatusClass(item) {
       if (!item.order) return ''
+      if (this.isOrderRefunded(item)) return 'status-refunded'
+      if (this.isOrderReceived(item)) return 'status-completed'
       const stages = item.order.order_stages || []
       const allPaid = stages.length > 0 && stages.every(s => s.fq_status == 2)
       const hasOverdue = stages.some(s => s.fq_status == 3)
@@ -186,7 +329,16 @@ export default {
 
 .order-card-footer { display: flex; justify-content: space-between; align-items: center; padding-top: 16rpx; border-top: 1rpx solid #f0f0f0; }
 .order-time { font-size: 24rpx; color: #999; }
-.order-detail-btn { display: flex; align-items: center; }
+.order-actions { display: flex; align-items: center; gap: 16rpx; }
+.btn-action { padding: 8rpx 20rpx; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.btn-return { background: #fff0f0; border: 1rpx solid #ffd1d1; }
+.btn-return-text { color: #e74c3c; font-size: 24rpx; font-weight: 500; }
+.btn-confirm-receipt { background: #1a1a1a; border: 1rpx solid #1a1a1a; }
+.btn-confirm-text { color: #ffffff; font-size: 24rpx; font-weight: 600; }
+.btn-action-disabled { background: #f0f0f0; border-color: #e0e0e0; cursor: default; }
+.btn-action-disabled .btn-confirm-text { color: #999999; }
+.status-refunded { color: #999999; background: #f0f0f0; }
+.order-detail-btn { display: flex; align-items: center; cursor: pointer; margin-left: 8rpx; }
 .order-detail-btn-text { font-size: 26rpx; color: #4D7CFE; }
 .order-detail-arrow { font-size: 32rpx; color: #4D7CFE; margin-left: 4rpx; }
 </style>

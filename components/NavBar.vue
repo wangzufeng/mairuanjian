@@ -40,9 +40,9 @@
 
       <!-- 导航链接(PC端) -->
       <view class="nav-links">
-        <text class="nav-link" @tap="scrollTo('products')">{{ tt('nav.products') }}</text>
-        <text class="nav-link" @tap="scrollTo('process')">{{ tt('nav.process') }}</text>
-        <text class="nav-link" @tap="scrollTo('service')">{{ tt('nav.service') }}</text>
+        <text class="nav-link" @tap="handleNav('products')">{{ tt('nav.products') }}</text>
+        <text class="nav-link" @tap="handleNav('process')">{{ tt('nav.process') }}</text>
+        <text class="nav-link" @tap="handleNav('service')">{{ tt('nav.service') }}</text>
       </view>
 
       <!-- 购物车按钮 -->
@@ -68,9 +68,9 @@
 
     <!-- 移动端菜单 -->
     <view class="mobile-menu" v-if="showMenu">
-      <text class="mobile-link" @tap="scrollTo('products'); toggleMenu()">{{ tt('nav.products') }}</text>
-      <text class="mobile-link" @tap="scrollTo('process'); toggleMenu()">{{ tt('nav.process') }}</text>
-      <text class="mobile-link" @tap="scrollTo('service'); toggleMenu()">{{ tt('nav.service') }}</text>
+      <text class="mobile-link" @tap="handleNav('products'); toggleMenu()">{{ tt('nav.products') }}</text>
+      <text class="mobile-link" @tap="handleNav('process'); toggleMenu()">{{ tt('nav.process') }}</text>
+      <text class="mobile-link" @tap="handleNav('service'); toggleMenu()">{{ tt('nav.service') }}</text>
       <text class="mobile-link" @tap="goMine(); toggleMenu()">{{ tt('mine.title') }}</text>
     </view>
   </view>
@@ -102,15 +102,64 @@ function selectLanguage(code) {
   showLanguageMenu.value = false
 }
 
+function getCurrentRoute() {
+  try {
+    const pages = getCurrentPages()
+    if (pages && pages.length > 0) {
+      const current = pages[pages.length - 1]
+      return current.route || (current.$page && current.$page.route) || ''
+    }
+  } catch (e) {}
+  return ''
+}
+
+function scrollToAnchor(anchor) {
+  if (!anchor) return
+  // #ifdef H5
+  const el = document.getElementById(anchor)
+  if (el) {
+    el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    return
+  }
+  // #endif
+  uni.pageScrollTo({
+    selector: `#${anchor}`,
+    duration: 300
+  })
+}
+
+function handleNav(anchor) {
+  const route = getCurrentRoute()
+  if (route.includes('pages/index/index')) {
+    scrollToAnchor(anchor)
+  } else {
+    uni.reLaunch({
+      url: `/pages/index/index?anchor=${anchor}`
+    })
+  }
+}
+
 function goHome() {
-  uni.navigateTo({ url: '/pages/index/index' })
+  const route = getCurrentRoute()
+  if (route.includes('pages/index/index')) {
+    // #ifdef H5
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    // #endif
+    uni.pageScrollTo({ scrollTop: 0, duration: 300 })
+  } else {
+    uni.reLaunch({ url: '/pages/index/index' })
+  }
 }
 
 function goCart() {
+  const route = getCurrentRoute()
+  if (route.includes('pages/cart/cart')) return
   uni.navigateTo({ url: '/pages/cart/cart' })
 }
 
 function goMine() {
+  const route = getCurrentRoute()
+  if (route.includes('pages/mine/mine')) return
   uni.navigateTo({ url: '/pages/mine/mine' })
 }
 
@@ -124,13 +173,6 @@ function handleLogout() {
       keys.forEach(k => { try { uni.removeStorageSync(k) } catch (e) {} })
       uni.reLaunch({ url: '/pages/intl_user/logo/logo' })
     }
-  })
-}
-
-function scrollTo(anchor) {
-  uni.pageScrollTo({
-    selector: `#${anchor}`,
-    duration: 300
   })
 }
 </script>
