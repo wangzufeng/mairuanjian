@@ -24,15 +24,8 @@
               </view>
             </view>
             <view class="tab-bar">
-              <view
-                v-for="(tab, idx) in tabs"
-                :key="idx"
-                class="tab-item"
-                :class="{ active: activeTab === idx }"
-                @tap="activeTab = idx"
-              >
-                <text class="tab-num">{{ tab.num }}</text>
-                <text class="tab-label">{{ tt(tab.label) }}</text>
+              <view class="tab-item active">
+                <text class="tab-label">{{ tt('product.tabs.cover') }}</text>
               </view>
             </view>
           </view>
@@ -144,7 +137,6 @@ const store = useStore()
 const { tt, currentLocale } = useShopI18n()
 const product = ref(null)
 const quantity = ref(1)
-const activeTab = ref(0)
 
 const currencySymbol = computed(() => ({
   ru: '₽',
@@ -163,12 +155,6 @@ const tagText = computed(() => {
   const key = productTagKey(tag)
   return key ? tt(key) : tag
 })
-
-const tabs = [
-  { num: '01', label: 'product.tabs.cover' },
-  { num: '02', label: 'product.tabs.workflow' },
-  { num: '03', label: 'product.tabs.license' }
-]
 
 onMounted(() => {
   const pages = getCurrentPages()
@@ -194,7 +180,10 @@ function handleAddCart() {
 function handleBuyNow() {
   if (!product.value) return
   store.addToCart(product.value, quantity.value)
-  uni.navigateTo({ url: '/pages/checkout/index' })
+  try {
+    uni.setStorageSync('checkout_selected_ids', JSON.stringify([product.value.id]))
+  } catch (e) {}
+  uni.navigateTo({ url: '/pages/checkout/checkout' })
 }
 
 function goHome() {
@@ -206,10 +195,13 @@ function goHome() {
 .page {
   min-height: 100vh;
   background: #F5F5F0;
+  display: flex;
+  flex-direction: column;
 }
 
 .detail-section {
   padding: 40rpx 0 80rpx;
+  flex: 1;
 }
 
 .detail-inner {
@@ -265,7 +257,7 @@ function goHome() {
   align-items: center;
   justify-content: center;
   min-height: 520rpx;
-  margin-bottom: 24rpx;
+  margin-bottom: 16rpx;
 }
 
 .showcase-icon {
@@ -298,32 +290,11 @@ function goHome() {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8rpx;
-  cursor: pointer;
-  border: 2px solid transparent;
-  transition: border-color 0.2s;
-}
-
-.tab-item.active {
-  border-color: #C8FF3E;
-}
-
-.tab-num {
-  font-size: 22rpx;
-  color: #999999;
-  font-weight: 600;
-}
-
-.tab-item.active .tab-num {
-  color: #1A1A1A;
+  border: 2px solid #C8FF3E;
 }
 
 .tab-label {
   font-size: 24rpx;
-  color: #666666;
-}
-
-.tab-item.active .tab-label {
   color: #1A1A1A;
   font-weight: 600;
 }

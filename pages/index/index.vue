@@ -124,11 +124,6 @@
             <text class="guarantee-title">{{ tt('shop.guarantees.licenseTitle') }}</text>
             <text class="guarantee-desc">{{ tt('shop.guarantees.licenseDesc') }}</text>
           </view>
-          <view class="guarantee-card">
-            <text class="guarantee-icon">💬</text>
-            <text class="guarantee-title">{{ tt('shop.guarantees.supportTitle') }}</text>
-            <text class="guarantee-desc">{{ tt('shop.guarantees.supportDesc') }}</text>
-          </view>
         </view>
       </view>
     </view>
@@ -164,8 +159,7 @@ const categories = computed(() => categoryKeys.map(item => ({ ...item, label: tt
 const features = [
   { num: '01', title: 'shop.features.instantTitle', desc: 'shop.features.instantDesc' },
   { num: '02', title: 'shop.features.safeTitle', desc: 'shop.features.safeDesc' },
-  { num: '03', title: 'shop.features.supportTitle', desc: 'shop.features.supportDesc' },
-  { num: '04', title: 'shop.features.licenseTitle', desc: 'shop.features.licenseDesc' }
+  { num: '03', title: 'shop.features.licenseTitle', desc: 'shop.features.licenseDesc' }
 ]
 
 const filteredProducts = computed(() => {
@@ -470,7 +464,7 @@ onLoad((options) => {
   margin: 0 auto;
   padding: 0 40rpx;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 40rpx;
 }
 
@@ -631,7 +625,7 @@ onLoad((options) => {
 
 .guarantee-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 32rpx;
 }
 
@@ -748,7 +742,7 @@ onLoad((options) => {
   }
 
   .features-inner {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 
   .products-grid {
@@ -756,7 +750,7 @@ onLoad((options) => {
   }
 
   .guarantee-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
