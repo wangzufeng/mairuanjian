@@ -18,8 +18,8 @@
 
       <!-- ===== 已登录 ===== -->
       <block v-else>
-        <!-- 用户信息卡 -->
-        <view class="profile-card">
+        <!-- 用户信息卡（暂时隐藏） -->
+        <view v-if="false" class="profile-card">
           <view class="profile-head">
             <view class="avatar">
               <text class="avatar-text">{{ avatarText }}</text>
@@ -126,13 +126,14 @@
                 <view
                   v-if="!isOrderRefunded(item)"
                   class="btn-action btn-return"
+                  :class="{ 'btn-action-disabled': isOrderRefundPending(item) }"
                   @tap.stop="handleReturn(item)"
                 >
-                  <text class="btn-action-text btn-return-text">{{ tt('orderList.returnGoods') }}</text>
+                  <text class="btn-action-text btn-return-text">{{ isOrderRefundPending(item) ? tt('orderList.statusRefunding') : tt('orderList.returnGoods') }}</text>
                 </view>
 
                 <view
-                  v-if="!isOrderRefunded(item)"
+                  v-if="!isOrderRefunded(item) && !isOrderRefundPending(item)"
                   class="btn-action btn-confirm-receipt"
                   :class="{ 'btn-action-disabled': isOrderReceived(item) }"
                   @tap.stop="handleConfirmReceipt(item)"
@@ -224,8 +225,6 @@ const visibleOrders = computed(() => orderList.value.slice(0, 3))
 
 const entries = [
   { key: 'orderList', icon: '📋', name: 'mine.myOrders', desc: 'mine.myOrdersDesc' },
-  { key: 'orderHome', icon: '🏠', name: 'mine.orderHome', desc: 'mine.orderHomeDesc' },
-  { key: 'bill', icon: '🧾', name: 'mine.bill', desc: 'mine.billDesc' },
   { key: 'cart', icon: '🛒', name: 'mine.cart', desc: 'mine.cartDesc' }
 ]
 
@@ -241,6 +240,7 @@ function readLoginState() {
 // 订单列表：加载线上租赁订单 + 本地商城订单
 async function loadOrders() {
   loading.value = true
+  store.autoApproveRefunds()
   let serverOrders = []
   try {
     const mdmToken = uni.getStorageSync('mdm_token') || ''
@@ -290,6 +290,12 @@ function isOrderRefunded(item) {
   return stages.some(s => s.fq_status == 4)
 }
 
+function isOrderRefundPending(item) {
+  if (!item) return false
+  if (item.refundStatus === 'pending') return true
+  return !!(item.order && item.order.refundStatus === 'pending')
+}
+
 function isOrderReceived(item) {
   if (!item) return false
   if (item.received) return true
@@ -325,17 +331,25 @@ function handleReturn(item) {
     uni.showToast({ title: tt('orderList.statusRefunded'), icon: 'none' })
     return
   }
+  if (isOrderRefundPending(item)) {
+    uni.showToast({ title: tt('orderList.statusRefunding'), icon: 'none' })
+    return
+  }
   uni.showModal({
     title: tt('orderList.returnConfirmTitle'),
     content: tt('orderList.returnConfirmContent'),
     success: (res) => {
       if (res.confirm) {
-        store.refundOrder(item.order_id)
-        item.refunded = true
+        const submitted = store.refundOrder(item.order_id)
+        if (!submitted) {
+          uni.showToast({ title: tt('orderList.statusRefunding'), icon: 'none' })
+          return
+        }
+        item.refundStatus = 'pending'
+        item.refundRequestedAt = new Date().toISOString()
         if (item.order) {
-          item.order.refunded = true
-          item.order.status = 'refunded'
-          item.order.order_stages = [{ fq_status: 4, fq_money: item.order.order_gross_rent }]
+          item.order.refundStatus = 'pending'
+          item.order.refundRequestedAt = item.refundRequestedAt
         }
         uni.showToast({ title: tt('orderList.returnSuccess'), icon: 'success' })
         loadOrders()
@@ -346,6 +360,7 @@ function handleReturn(item) {
 
 function orderState(item) {
   if (isOrderRefunded(item)) return 'refunded'
+  if (isOrderRefundPending(item)) return 'refunding'
   if (isOrderReceived(item)) return 'completed'
   const stages = (item.order && item.order.order_stages) || []
   if (stages.length === 0) return ''
@@ -356,6 +371,7 @@ function orderState(item) {
 
 function statusText(item) {
   if (isOrderRefunded(item)) return tt('orderList.statusRefunded')
+  if (isOrderRefundPending(item)) return tt('orderList.statusRefunding')
   const map = {
     completed: 'orderList.statusCompleted',
     overdue: 'orderList.statusOverdue',
@@ -439,12 +455,17 @@ function handleLogout() {
 .page {
   min-height: 100vh;
   background: #F5F5F0;
+  display: flex;
+  flex-direction: column;
 }
 
 .mine-inner {
   max-width: 1200px;
+  width: 100%;
   margin: 0 auto;
   padding: 40rpx 32rpx 60rpx;
+  flex: 1;
+  box-sizing: border-box;
 }
 
 /* ===== 未登录 ===== */
@@ -923,9 +944,18 @@ function handleLogout() {
   color: #999999;
 }
 
+.btn-action-disabled .btn-return-text {
+  color: #999999;
+}
+
 .status-refunded {
   color: #999999;
   background: #F0F0F0;
+}
+
+.status-refunding {
+  color: #D48806;
+  background: #FFFBE6;
 }
 
 .order-detail {

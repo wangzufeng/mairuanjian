@@ -6,6 +6,7 @@ const STORAGE_KEY_CART = 'shop_cart'
 const STORAGE_KEY_ORDER_RENT = 'shop_order_rent'
 const STORAGE_KEY_GOODS_NAME = 'shop_goods_name'
 const STORAGE_KEY_ORDERS = 'shop_orders'
+const REFUND_AUTO_APPROVE_DELAY_MS = 24 * 60 * 60 * 1000
 
 function loadFromStorage(key, fallback) {
   try {
@@ -129,6 +130,43 @@ export const useStore = defineStore('main', () => {
 
   // 商城订单列表（从本地缓存恢复）
   const shopOrders = ref(loadFromStorage(STORAGE_KEY_ORDERS, []))
+
+  // 审核申请超过 24 小时后自动通过；应用关闭期间在下次启动时补处理
+  function autoApproveRefunds() {
+    if (!Array.isArray(shopOrders.value)) return false
+    const now = Date.now()
+    let changed = false
+
+    shopOrders.value.forEach(order => {
+      if (!order || order.refunded) return
+      const refundStatus = order.refundStatus || (order.order && order.order.refundStatus)
+      const requestedAtValue = order.refundRequestedAt || (order.order && order.order.refundRequestedAt)
+      const requestedAt = Date.parse(requestedAtValue)
+      if (refundStatus !== 'pending' || !Number.isFinite(requestedAt)) return
+      if (now - requestedAt < REFUND_AUTO_APPROVE_DELAY_MS) return
+
+      const approvedAt = new Date(now).toISOString()
+      order.refundStatus = 'approved'
+      order.refundApprovedAt = approvedAt
+      order.refunded = true
+      order.refundTime = approvedAt
+      if (order.order) {
+        order.order.refundStatus = 'approved'
+        order.order.refundApprovedAt = approvedAt
+        order.order.refunded = true
+        order.order.status = 'refunded'
+        order.order.order_stages = [{ fq_status: 4, fq_money: order.order.order_gross_rent }]
+      }
+      changed = true
+    })
+
+    if (changed) saveToStorage(STORAGE_KEY_ORDERS, shopOrders.value)
+    return changed
+  }
+
+  // 页面持续打开时定期检查，重新打开应用时也会由初始化检查补处理
+  autoApproveRefunds()
+  setInterval(autoApproveRefunds, 60 * 1000)
 
   // 当前商品
   const currentProduct = ref(null)
@@ -260,6 +298,9 @@ export const useStore = defineStore('main', () => {
       user_id: uni.getStorageSync('user_id') || email || ('USER_' + String(Date.now()).slice(-6)),
       isShopOrder: true,
       icon: firstIcon,
+      received: false,
+      refundStatus: 'none',
+      refundRequestedAt: '',
       order: {
         goods_name: goodsName,
         goods_spec: goodsSpec,
@@ -269,6 +310,9 @@ export const useStore = defineStore('main', () => {
         email: email,
         remark: remark,
         paymentMethod: paymentMethod,
+        received: false,
+        refundStatus: 'none',
+        refundRequestedAt: '',
         items: items ? JSON.parse(JSON.stringify(items)) : []
       }
     }
@@ -298,17 +342,20 @@ export const useStore = defineStore('main', () => {
     return false
   }
 
-  // 申请/执行退货
+  // 提交退货退款申请，等待审核通过后再执行退款
   function refundOrder(orderId, reason = '') {
+    autoApproveRefunds()
     const order = shopOrders.value.find(o => o.order_id === orderId)
     if (order) {
-      order.refunded = true
+      if (order.refunded || order.refundStatus === 'pending') return false
+
+      const requestedAt = new Date().toISOString()
+      order.refundStatus = 'pending'
+      order.refundRequestedAt = requestedAt
       order.refundReason = reason
-      order.refundTime = new Date().toISOString()
       if (order.order) {
-        order.order.refunded = true
-        order.order.status = 'refunded'
-        order.order.order_stages = [{ fq_status: 4, fq_money: order.order.order_gross_rent }]
+        order.order.refundStatus = 'pending'
+        order.order.refundRequestedAt = requestedAt
       }
       saveToStorage(STORAGE_KEY_ORDERS, shopOrders.value)
       return true
@@ -339,6 +386,7 @@ export const useStore = defineStore('main', () => {
     createOrder,
     confirmReceipt,
     refundOrder,
+    autoApproveRefunds,
     setCurrentProduct,
     setOrderRent,
     setOrderGoodsName,

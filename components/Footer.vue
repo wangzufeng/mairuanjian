@@ -33,7 +33,8 @@ const { tt } = useShopI18n()
 <style scoped>
 .footer {
   background: #1A1A1A;
-  margin-top: 120rpx;
+  margin-top: auto;
+  width: 100%;
 }
 
 .footer-inner {

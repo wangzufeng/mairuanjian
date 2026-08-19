@@ -54,18 +54,21 @@
           <view class="order-card-footer">
             <text class="order-time">{{ item.order ? item.order.order_create_time : '' }}</text>
             <view class="order-actions">
-              <!-- 退货按钮 -->
+              <!-- 退货按钮：提交后进入审核中状态，不立即退款 -->
               <view
                 v-if="!isOrderRefunded(item)"
                 class="btn-action btn-return"
+                :class="{ 'btn-action-disabled': isOrderRefundPending(item) }"
                 @click.stop="handleReturn(item)"
               >
-                <text class="btn-action-text btn-return-text">{{ $thu ? $thu('orderList.returnGoods') : '退货' }}</text>
+                <text class="btn-action-text btn-return-text">
+                  {{ isOrderRefundPending(item) ? ($thu ? $thu('orderList.statusRefunding') : '审核中') : ($thu ? $thu('orderList.returnGoods') : '退货') }}
+                </text>
               </view>
 
               <!-- 确认收货按钮 -->
               <view
-                v-if="!isOrderRefunded(item)"
+                v-if="!isOrderRefunded(item) && !isOrderRefundPending(item)"
                 class="btn-action btn-confirm-receipt"
                 :class="{ 'btn-action-disabled': isOrderReceived(item) }"
                 @click.stop="handleConfirmReceipt(item)"
@@ -89,6 +92,7 @@
 
 <script>
 import utils from '@/common_th_user/api/request.js'
+import { useStore } from '@/store/index.js'
 import { getLocale, registerLocaleChangeCallback } from '@/i18n_th_user.js'
 
 export default {
@@ -96,7 +100,8 @@ export default {
     return {
       statusBarHeight: uni.getSystemInfoSync().statusBarHeight || 0,
       orderList: [],
-      loading: true
+      loading: true,
+      shopStore: null
     }
   },
   computed: {
@@ -106,6 +111,7 @@ export default {
     }
   },
   created() {
+    this.shopStore = useStore()
     registerLocaleChangeCallback(() => { this.$forceUpdate() })
   },
   onShow() {
@@ -135,11 +141,17 @@ export default {
         console.error('[OrderList] 获取订单列表失败:', e)
       }
 
-      let localOrders = []
-      try {
-        const raw = uni.getStorageSync('shop_orders')
-        if (raw) localOrders = JSON.parse(raw)
-      } catch (e) {}
+      let localOrders = this.shopStore ? this.shopStore.shopOrders : []
+      if (this.shopStore && typeof this.shopStore.autoApproveRefunds === 'function') {
+        this.shopStore.autoApproveRefunds()
+      }
+      if (!Array.isArray(localOrders) || localOrders.length === 0) {
+        localOrders = []
+        try {
+          const raw = uni.getStorageSync('shop_orders')
+          if (raw) localOrders = JSON.parse(raw)
+        } catch (e) {}
+      }
 
       this.orderList = [...localOrders, ...serverOrders]
       this.loading = false
@@ -170,6 +182,11 @@ export default {
       if (item.order && (item.order.refunded || item.order.status === 'refunded')) return true
       const stages = (item.order && item.order.order_stages) || []
       return stages.some(s => s.fq_status == 4)
+    },
+    isOrderRefundPending(item) {
+      if (!item) return false
+      if (item.refundStatus === 'pending') return true
+      return !!(item.order && item.order.refundStatus === 'pending')
     },
     isOrderReceived(item) {
       if (!item) return false
@@ -222,16 +239,28 @@ export default {
         uni.showToast({ title: this.$thu ? this.$thu('orderList.statusRefunded') : '已退货', icon: 'none' })
         return
       }
+      if (this.isOrderRefundPending(item)) {
+        uni.showToast({ title: this.$thu ? this.$thu('orderList.statusRefunding') : '审核中', icon: 'none' })
+        return
+      }
       uni.showModal({
         title: this.$thu ? this.$thu('orderList.returnConfirmTitle') : '申请退货',
-        content: this.$thu ? this.$thu('orderList.returnConfirmContent') : '确定要对该订单申请退货退款吗？退款金额将原路返还。',
+        content: this.$thu ? this.$thu('orderList.returnConfirmContent') : '确定要对该订单申请退货退款吗？提交后将由平台审核。',
         success: (res) => {
           if (res.confirm) {
-            item.refunded = true
+            const submitted = item.isShopOrder && this.shopStore
+              ? this.shopStore.refundOrder(item.order_id)
+              : true
+            if (!submitted) {
+              uni.showToast({ title: this.$thu ? this.$thu('orderList.statusRefunded') : '已退货', icon: 'none' })
+              return
+            }
+            const requestedAt = item.refundRequestedAt || new Date().toISOString()
+            item.refundStatus = 'pending'
+            item.refundRequestedAt = requestedAt
             if (item.order) {
-              item.order.refunded = true
-              item.order.status = 'refunded'
-              item.order.order_stages = [{ fq_status: 4, fq_money: item.order.order_gross_rent }]
+              item.order.refundStatus = 'pending'
+              item.order.refundRequestedAt = requestedAt
             }
             try {
               const raw = uni.getStorageSync('shop_orders')
@@ -239,11 +268,11 @@ export default {
                 const list = JSON.parse(raw)
                 const target = list.find(o => o.order_id === item.order_id)
                 if (target) {
-                  target.refunded = true
+                  target.refundStatus = 'pending'
+                  target.refundRequestedAt = requestedAt
                   if (target.order) {
-                    target.order.refunded = true
-                    target.order.status = 'refunded'
-                    target.order.order_stages = [{ fq_status: 4, fq_money: target.order.order_gross_rent }]
+                    target.order.refundStatus = 'pending'
+                    target.order.refundRequestedAt = requestedAt
                   }
                   uni.setStorageSync('shop_orders', JSON.stringify(list))
                 }
@@ -251,7 +280,7 @@ export default {
             } catch (e) {}
 
             uni.showToast({
-              title: this.$thu ? this.$thu('orderList.returnSuccess') : '退货申请已处理，退款已原路退回',
+              title: this.$thu ? this.$thu('orderList.returnSuccess') : '退货申请已提交，等待审核',
               icon: 'success'
             })
             this.getOrderList()
@@ -263,6 +292,9 @@ export default {
       if (!item.order) return ''
       if (this.isOrderRefunded(item)) {
         return this.$thu ? this.$thu('orderList.statusRefunded') : '已退货'
+      }
+      if (this.isOrderRefundPending(item)) {
+        return this.$thu ? this.$thu('orderList.statusRefunding') : '审核中'
       }
       if (this.isOrderReceived(item)) {
         return this.$thu ? this.$thu('orderList.statusCompleted') : '已完成'
@@ -277,6 +309,7 @@ export default {
     getStatusClass(item) {
       if (!item.order) return ''
       if (this.isOrderRefunded(item)) return 'status-refunded'
+      if (this.isOrderRefundPending(item)) return 'status-refunding'
       if (this.isOrderReceived(item)) return 'status-completed'
       const stages = item.order.order_stages || []
       const allPaid = stages.length > 0 && stages.every(s => s.fq_status == 2)
@@ -317,6 +350,7 @@ export default {
 .status-active { color: #4D7CFE; background: #EEF3FF; }
 .status-completed { color: #52c41a; background: #f6ffed; }
 .status-overdue { color: #e74c3c; background: #fff2f0; }
+.status-refunding { color: #d48806; background: #fffbe6; }
 
 .order-card-body { display: flex; align-items: center; margin-bottom: 20rpx; }
 .order-thumb { width: 120rpx; height: 120rpx; border-radius: 12rpx; background: #f8f8f8; margin-right: 20rpx; flex-shrink: 0; }
@@ -337,6 +371,7 @@ export default {
 .btn-confirm-text { color: #ffffff; font-size: 24rpx; font-weight: 600; }
 .btn-action-disabled { background: #f0f0f0; border-color: #e0e0e0; cursor: default; }
 .btn-action-disabled .btn-confirm-text { color: #999999; }
+.btn-action-disabled .btn-return-text { color: #999999; }
 .status-refunded { color: #999999; background: #f0f0f0; }
 .order-detail-btn { display: flex; align-items: center; cursor: pointer; margin-left: 8rpx; }
 .order-detail-btn-text { font-size: 26rpx; color: #4D7CFE; }

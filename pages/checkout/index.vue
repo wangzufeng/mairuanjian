@@ -52,7 +52,6 @@
           <view class="guarantee-card"><text class="guarantee-icon">⚡</text><text class="guarantee-title">{{ tt('shop.guarantees.instantTitle') }}</text><text class="guarantee-desc">{{ tt('shop.guarantees.instantDesc') }}</text></view>
           <view class="guarantee-card"><text class="guarantee-icon">🛡️</text><text class="guarantee-title">{{ tt('shop.guarantees.safeTitle') }}</text><text class="guarantee-desc">{{ tt('shop.guarantees.safeDesc') }}</text></view>
           <view class="guarantee-card"><text class="guarantee-icon">✅</text><text class="guarantee-title">{{ tt('shop.guarantees.licenseTitle') }}</text><text class="guarantee-desc">{{ tt('shop.guarantees.licenseDesc') }}</text></view>
-          <view class="guarantee-card"><text class="guarantee-icon">💬</text><text class="guarantee-title">{{ tt('shop.guarantees.supportTitle') }}</text><text class="guarantee-desc">{{ tt('shop.guarantees.supportDesc') }}</text></view>
         </view>
       </view>
     </view>
@@ -533,7 +532,7 @@ function scrollToProcess() {
 
 .guarantee-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 32rpx;
 }
 
@@ -658,7 +657,7 @@ function scrollToProcess() {
   }
 
   .guarantee-grid {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 </style>
