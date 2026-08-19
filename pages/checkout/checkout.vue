@@ -1,0 +1,521 @@
+<template>
+  <view class="page">
+    <view class="checkout-header">
+      <view class="back-btn" @tap="goBack">
+        <text class="back-icon">←</text>
+      </view>
+      <text class="header-title">{{ tt('checkoutPage.title') }}</text>
+      <view class="header-placeholder"></view>
+    </view>
+
+    <!-- 空购物车 -->
+    <view v-if="cart.length === 0" class="empty-state">
+      <text class="empty-icon">📦</text>
+      <text class="empty-text">{{ tt('checkoutPage.emptyCart') }}</text>
+      <view class="back-shop-btn" @tap="goShop">
+        <text class="back-shop-text">{{ tt('cartPage.goShop') }}</text>
+      </view>
+    </view>
+
+    <view v-else class="checkout-body">
+      <!-- 商品清单 -->
+      <view class="section">
+        <text class="section-title">{{ tt('checkoutPage.orderSummary') }}</text>
+        <view class="order-items">
+          <view class="order-item" v-for="item in cartItems" :key="item.id">
+            <view class="order-item-icon">
+              <text class="icon-letter">{{ item.icon }}</text>
+            </view>
+            <view class="order-item-info">
+              <text class="order-item-name">{{ item.displayTitle }}</text>
+              <text class="order-item-sub">{{ item.subtitle }} × {{ item.quantity }}</text>
+            </view>
+            <text class="order-item-price">{{ currencySymbol }}{{ item.price * item.quantity }}</text>
+          </view>
+        </view>
+        <view class="order-total-row">
+          <text class="order-total-label">{{ tt('checkoutPage.subtotal') }}</text>
+          <text class="order-total-value">{{ currencySymbol }}{{ cartTotal }}</text>
+        </view>
+      </view>
+
+      <!-- 联系信息 -->
+      <view class="section">
+        <text class="section-title">{{ tt('checkoutPage.contactInfo') }}</text>
+        <view class="form-group">
+          <text class="form-label">{{ tt('checkoutPage.email') }}</text>
+          <input
+            class="form-input"
+            type="text"
+            v-model="email"
+            :placeholder="tt('checkoutPage.emailPlaceholder')"
+          />
+        </view>
+        <view class="form-group">
+          <text class="form-label">{{ tt('checkoutPage.remark') }}</text>
+          <input
+            class="form-input"
+            type="text"
+            v-model="remark"
+            :placeholder="tt('checkoutPage.remarkPlaceholder')"
+          />
+        </view>
+      </view>
+
+      <!-- 支付方式 -->
+      <view class="section">
+        <text class="section-title">{{ tt('checkoutPage.paymentMethod') }}</text>
+        <view class="payment-options">
+          <view
+            v-for="method in paymentMethods"
+            :key="method.id"
+            class="payment-option"
+            :class="{ active: selectedPayment === method.id }"
+            @tap="selectedPayment = method.id"
+          >
+            <text class="payment-icon">{{ method.icon }}</text>
+            <text class="payment-name">{{ method.name }}</text>
+            <view class="payment-radio">
+              <view v-if="selectedPayment === method.id" class="radio-dot"></view>
+            </view>
+          </view>
+        </view>
+      </view>
+
+      <!-- 数字商品须知 -->
+      <view class="section notice-section">
+        <text class="notice-icon">ℹ️</text>
+        <text class="notice-text">{{ tt('checkoutPage.notice') }}</text>
+      </view>
+    </view>
+
+    <!-- 底部提交 -->
+    <view v-if="cart.length > 0" class="checkout-footer">
+      <view class="footer-left">
+        <text class="footer-label">{{ tt('checkoutPage.totalPay') }}</text>
+        <text class="footer-price">{{ currencySymbol }}{{ cartTotal }}</text>
+      </view>
+      <view class="submit-btn" :class="{ disabled: !canSubmit }" @tap="handleSubmit">
+        <text class="submit-text">{{ tt('checkoutPage.submit') }}</text>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script setup>
+import { ref, computed } from 'vue'
+import { useStore } from '../../store/index.js'
+import { useShopI18n, formatProductTitle } from '../../common_th_user/shop-i18n.js'
+import { getLocale } from '@/i18n_th_user.js'
+
+const store = useStore()
+const { tt } = useShopI18n()
+
+// 只结算购物车页选中的商品
+const selectedIds = ref([])
+try {
+  const raw = uni.getStorageSync('checkout_selected_ids')
+  if (raw) selectedIds.value = JSON.parse(raw)
+} catch (e) {}
+
+const cart = computed(() =>
+  store.cart.filter(item => selectedIds.value.includes(item.id))
+)
+const cartTotal = computed(() =>
+  cart.value.reduce((sum, item) => sum + item.price * item.quantity, 0)
+)
+const cartItems = computed(() =>
+  cart.value.map(item => ({
+    ...item,
+    displayTitle: formatProductTitle(store.orderGoodsName, item.name)
+  }))
+)
+
+const currencySymbol = computed(() => {
+  const symbols = { th: '฿', kz: '₸', ru: '₽', zh: '¥', km: '$', en: '$' }
+  return symbols[getLocale()] || '฿'
+})
+
+const email = ref('')
+const remark = ref('')
+const selectedPayment = ref('online')
+
+const paymentMethods = computed(() => [
+  { id: 'online', icon: '💳', name: tt('checkoutPage.payOnline') },
+  { id: 'wallet', icon: '👛', name: tt('checkoutPage.payWallet') }
+])
+
+const canSubmit = computed(() => {
+  return cart.value.length > 0 && email.value.trim().length > 0
+})
+
+function goBack() {
+  uni.navigateBack()
+}
+
+function goShop() {
+  uni.reLaunch({ url: '/pages/cart/index' })
+}
+
+function handleSubmit() {
+  if (!canSubmit.value) {
+    uni.showToast({ title: tt('checkoutPage.emailRequired'), icon: 'none' })
+    return
+  }
+  // 模拟提交：实际接入支付时替换
+  uni.showModal({
+    title: tt('checkoutPage.confirmTitle'),
+    content: tt('checkoutPage.confirmContent'),
+    success: (res) => {
+      if (res.confirm) {
+        // 只清除已结算的选中商品
+        selectedIds.value.forEach(id => store.removeFromCart(id))
+        try { uni.removeStorageSync('checkout_selected_ids') } catch (e) {}
+        uni.showToast({ title: tt('checkoutPage.success'), icon: 'success' })
+        setTimeout(() => {
+          uni.reLaunch({ url: '/pages/cart/index' })
+        }, 1500)
+      }
+    }
+  })
+}
+</script>
+
+<style scoped>
+.page {
+  min-height: 100vh;
+  background: #F5F5F0;
+  padding-bottom: 180rpx;
+}
+
+.checkout-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 32rpx;
+  background: #FFFFFF;
+  border-bottom: 1px solid #E8E8E8;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.back-btn {
+  padding: 12rpx 16rpx;
+  cursor: pointer;
+}
+
+.back-icon {
+  font-size: 36rpx;
+  color: #1A1A1A;
+}
+
+.header-title {
+  font-size: 34rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+}
+
+.header-placeholder {
+  width: 64rpx;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 200rpx;
+  gap: 24rpx;
+}
+
+.empty-icon {
+  font-size: 96rpx;
+}
+
+.empty-text {
+  font-size: 30rpx;
+  color: #999999;
+}
+
+.back-shop-btn {
+  margin-top: 32rpx;
+  background: #1A1A1A;
+  padding: 20rpx 48rpx;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.back-shop-text {
+  color: #FFFFFF;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+/* 主体 */
+.checkout-body {
+  padding: 24rpx 32rpx;
+}
+
+.section {
+  background: #FFFFFF;
+  border-radius: 16px;
+  padding: 32rpx;
+  margin-bottom: 24rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+  display: block;
+  margin-bottom: 24rpx;
+}
+
+/* 商品清单 */
+.order-items {
+  margin-bottom: 20rpx;
+}
+
+.order-item {
+  display: flex;
+  align-items: center;
+  padding: 16rpx 0;
+  border-bottom: 1px solid #F0F0F0;
+  gap: 16rpx;
+}
+
+.order-item:last-child {
+  border-bottom: none;
+}
+
+.order-item-icon {
+  width: 72rpx;
+  height: 72rpx;
+  background: #1A1A1A;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.icon-letter {
+  color: #FFFFFF;
+  font-size: 28rpx;
+  font-weight: 800;
+}
+
+.order-item-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4rpx;
+}
+
+.order-item-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1A1A1A;
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.order-item-sub {
+  font-size: 24rpx;
+  color: #666666;
+}
+
+.order-item-price {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+}
+
+.order-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 20rpx;
+  border-top: 1px solid #F0F0F0;
+}
+
+.order-total-label {
+  font-size: 28rpx;
+  color: #666666;
+}
+
+.order-total-value {
+  font-size: 36rpx;
+  font-weight: 800;
+  color: #1A1A1A;
+}
+
+/* 表单 */
+.form-group {
+  margin-bottom: 20rpx;
+}
+
+.form-group:last-child {
+  margin-bottom: 0;
+}
+
+.form-label {
+  font-size: 26rpx;
+  color: #666666;
+  display: block;
+  margin-bottom: 12rpx;
+}
+
+.form-input {
+  width: 100%;
+  padding: 20rpx 24rpx;
+  background: #F5F5F0;
+  border-radius: 10px;
+  font-size: 28rpx;
+  color: #1A1A1A;
+  border: 1px solid #E8E8E8;
+}
+
+/* 支付方式 */
+.payment-options {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.payment-option {
+  display: flex;
+  align-items: center;
+  padding: 24rpx;
+  background: #F5F5F0;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  gap: 16rpx;
+}
+
+.payment-option.active {
+  border-color: #1A1A1A;
+  background: #FFFFFF;
+}
+
+.payment-icon {
+  font-size: 32rpx;
+}
+
+.payment-name {
+  flex: 1;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1A1A1A;
+}
+
+.payment-radio {
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  border: 2px solid #CCCCCC;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.payment-option.active .payment-radio {
+  border-color: #1A1A1A;
+}
+
+.radio-dot {
+  width: 20rpx;
+  height: 20rpx;
+  border-radius: 50%;
+  background: #1A1A1A;
+}
+
+/* 须知 */
+.notice-section {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  gap: 12rpx;
+  background: #FFFBE6;
+  border: 1px solid #F0E6A8;
+}
+
+.notice-icon {
+  font-size: 28rpx;
+  flex-shrink: 0;
+}
+
+.notice-text {
+  font-size: 24rpx;
+  color: #7A6A20;
+  line-height: 1.6;
+}
+
+/* 底部 */
+.checkout-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: #FFFFFF;
+  border-top: 1px solid #E8E8E8;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24rpx 32rpx;
+  z-index: 100;
+}
+
+.footer-left {
+  display: flex;
+  align-items: baseline;
+  gap: 12rpx;
+}
+
+.footer-label {
+  font-size: 26rpx;
+  color: #666666;
+}
+
+.footer-price {
+  font-size: 40rpx;
+  font-weight: 800;
+  color: #1A1A1A;
+}
+
+.submit-btn {
+  background: #1A1A1A;
+  padding: 20rpx 56rpx;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.submit-btn:hover {
+  opacity: 0.85;
+}
+
+.submit-btn.disabled {
+  background: #CCCCCC;
+  cursor: not-allowed;
+}
+
+.submit-text {
+  color: #FFFFFF;
+  font-size: 28rpx;
+  font-weight: 600;
+}
+
+@media screen and (max-width: 750px) {
+  .checkout-body {
+    padding: 16rpx 24rpx;
+  }
+
+  .section {
+    padding: 24rpx;
+  }
+}
+</style>

@@ -1,0 +1,13 @@
+# uniapp / HBuilderX 编译产物
+unpackage/
+
+# IDE 本地配置
+.hbuilderx/
+
+# Node / 依赖
+node_modules/
+
+# 日志 / 系统文件
+*.log
+.DS_Store
+Thumbs.db
