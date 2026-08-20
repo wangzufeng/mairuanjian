@@ -34,7 +34,7 @@
         </view>
         <view class="item-info">
           <text class="item-name">{{ item.displayTitle }}</text>
-          <text class="item-subtitle">{{ item.subtitle }}</text>
+          <text class="item-subtitle">{{ item.displaySubtitle }}</text>
           <text class="item-price">{{ currencySymbol }}{{ item.price }}</text>
         </view>
         <view class="item-actions">
@@ -78,7 +78,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useStore } from '../../store/index.js'
-import { useShopI18n, formatProductTitle } from '../../common_th_user/shop-i18n.js'
+import { useShopI18n, formatProductTitle, productSubtitleKey } from '../../common_th_user/shop-i18n.js'
 import { getLocale } from '@/i18n_th_user.js'
 
 const store = useStore()
@@ -90,10 +90,15 @@ const cart = computed(() => store.cart)
 const selectedIds = ref([...store.cart.map(item => item.id)])
 
 const cartItems = computed(() =>
-  cart.value.map(item => ({
-    ...item,
-    displayTitle: formatProductTitle(store.orderGoodsName, item.name)
-  }))
+  cart.value.map(item => {
+    const key = productSubtitleKey(item.id)
+    const text = tt(key)
+    return {
+      ...item,
+      displayTitle: formatProductTitle(store.orderGoodsName, item.name),
+      displaySubtitle: text && text !== key ? text : item.subtitle
+    }
+  })
 )
 
 const currencySymbol = computed(() => {

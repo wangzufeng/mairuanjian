@@ -28,7 +28,7 @@
             </view>
             <view class="order-item-info">
               <text class="order-item-name">{{ item.displayTitle }}</text>
-              <text class="order-item-sub">{{ item.subtitle }} × {{ item.quantity }}</text>
+              <text class="order-item-sub">{{ item.displaySubtitle }} × {{ item.quantity }}</text>
             </view>
             <text class="order-item-price">{{ currencySymbol }}{{ item.price * item.quantity }}</text>
           </view>
@@ -111,7 +111,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { useStore } from '../../store/index.js'
-import { useShopI18n, formatProductTitle } from '../../common_th_user/shop-i18n.js'
+import { useShopI18n, formatProductTitle, productSubtitleKey } from '../../common_th_user/shop-i18n.js'
 import { getLocale } from '@/i18n_th_user.js'
 
 import { onShow } from '@dcloudio/uni-app'
@@ -119,7 +119,7 @@ import { onShow } from '@dcloudio/uni-app'
 const store = useStore()
 const { tt } = useShopI18n()
 
-// 只结算购物车页选中的商品
+// 选中的商品 ID 列表
 const selectedIds = ref([])
 
 function syncSelectedIds() {
@@ -152,10 +152,15 @@ const cartTotal = computed(() =>
   cart.value.reduce((sum, item) => sum + item.price * item.quantity, 0)
 )
 const cartItems = computed(() =>
-  cart.value.map(item => ({
-    ...item,
-    displayTitle: formatProductTitle(store.orderGoodsName, item.name)
-  }))
+  cart.value.map(item => {
+    const key = productSubtitleKey(item.id)
+    const text = tt(key)
+    return {
+      ...item,
+      displayTitle: formatProductTitle(store.orderGoodsName, item.name),
+      displaySubtitle: text && text !== key ? text : item.subtitle
+    }
+  })
 )
 
 const currencySymbol = computed(() => {

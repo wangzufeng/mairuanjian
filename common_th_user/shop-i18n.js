@@ -65,9 +65,19 @@ export function productTagKey(tag) {
     '销量第一': 'shop.tags.bestSeller',
     '效率之选': 'shop.tags.efficiencyPick',
     '上新优惠': 'shop.tags.newOffer',
-    '最新授权': 'shop.tags.latestLicense'
+    '最新授权': 'shop.tags.latestLicense',
+    '单设备授权': 'shop.tags.singleDevice',
+    '双设备授权': 'shop.tags.dualDevice',
+    '3席位协作版': 'shop.tags.threeSeats',
+    '4席位商业版': 'shop.tags.fourSeats',
+    '5席位团队版': 'shop.tags.fiveSeats',
+    '6席位企业版': 'shop.tags.sixSeats'
   }
   return map[tag] || ''
+}
+
+export function productSubtitleKey(id) {
+  return `shop.subtitles.sub${id}`
 }
 
 /** 手机名 + 软件名：表示该软件是此手机对应的系统/应用 */

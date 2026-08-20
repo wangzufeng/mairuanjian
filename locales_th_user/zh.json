@@ -377,7 +377,21 @@
             "bestSeller": "销量第一",
             "efficiencyPick": "效率之选",
             "newOffer": "上新优惠",
-            "latestLicense": "最新授权"
+            "latestLicense": "最新授权",
+            "singleDevice": "单设备授权",
+            "dualDevice": "双设备授权",
+            "threeSeats": "3席位协作版",
+            "fourSeats": "4席位商业版",
+            "fiveSeats": "5席位团队版",
+            "sixSeats": "6席位企业版"
+        },
+        "subtitles": {
+            "sub1": "1台设备·个人专业版",
+            "sub2": "2台设备·双端协同版",
+            "sub3": "3席位·小组协作版",
+            "sub4": "4席位·工作室商业版",
+            "sub5": "5席位·企业团队版",
+            "sub6": "6席位·全生态旗舰版"
         },
         "categories": {
             "all": "全部",

@@ -16,7 +16,7 @@
         <text class="tag-text">{{ tagText }}</text>
       </view>
       <text class="card-name">{{ displayTitle }}</text>
-      <text class="card-desc">{{ product.subtitle }}</text>
+      <text class="card-desc">{{ subtitleText }}</text>
       <view class="card-rating">
         <text class="rating-star">★</text>
         <text class="rating-text">{{ product.rating }} · {{ tt('shop.sold', { count: product.soldCount.toLocaleString() }) }}</text>
@@ -40,7 +40,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { useShopI18n, productTagKey, formatProductTitle } from '../common_th_user/shop-i18n.js'
+import { useShopI18n, productTagKey, productSubtitleKey, formatProductTitle } from '../common_th_user/shop-i18n.js'
 import { useStore } from '../store/index.js'
 
 const props = defineProps({
@@ -68,6 +68,12 @@ const currencySymbol = computed(() => ({
 const tagText = computed(() => {
   const key = productTagKey(props.product.tag)
   return key ? tt(key) : props.product.tag
+})
+
+const subtitleText = computed(() => {
+  const key = productSubtitleKey(props.product.id)
+  const text = tt(key)
+  return text && text !== key ? text : props.product.subtitle
 })
 
 function goDetail() {

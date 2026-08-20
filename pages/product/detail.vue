@@ -41,7 +41,7 @@
               </view>
             </view>
 
-            <text class="product-subtitle">{{ product?.subtitle || tt('product.defaultSubtitle') }}</text>
+            <text class="product-subtitle">{{ subtitleText }}</text>
             <text class="product-name">{{ product?.name || tt('product.defaultName') }}</text>
 
             <view class="product-stats">
@@ -71,8 +71,8 @@
               <text class="version-title">{{ tt('product.selectVersion') }}</text>
               <view class="version-card selected">
                 <view class="version-left">
-                  <text class="version-name">{{ tt('product.lifetimeVersion') }}</text>
-                  <text class="version-desc">{{ tt('product.licenseDesc') }}</text>
+                  <text class="version-name">{{ subtitleText }}</text>
+                  <text class="version-desc">{{ tagText }}</text>
                 </view>
                 <text class="version-price">{{ currencySymbol }}{{ product?.price || 129 }}</text>
               </view>
@@ -131,7 +131,7 @@ import TopBanner from '../../components/TopBanner.vue'
 import NavBar from '../../components/NavBar.vue'
 import AppFooter from '../../components/Footer.vue'
 import { useStore } from '../../store/index.js'
-import { useShopI18n, categoryLabelKey, productTagKey } from '../../common_th_user/shop-i18n.js'
+import { useShopI18n, categoryLabelKey, productTagKey, productSubtitleKey } from '../../common_th_user/shop-i18n.js'
 
 const store = useStore()
 const { tt, currentLocale } = useShopI18n()
@@ -154,6 +154,13 @@ const tagText = computed(() => {
   const tag = product.value && product.value.tag
   const key = productTagKey(tag)
   return key ? tt(key) : tag
+})
+
+const subtitleText = computed(() => {
+  if (!product.value) return tt('product.defaultSubtitle')
+  const key = productSubtitleKey(product.value.id)
+  const text = tt(key)
+  return text && text !== key ? text : product.value.subtitle
 })
 
 onMounted(() => {

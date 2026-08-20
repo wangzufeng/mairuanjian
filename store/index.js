@@ -24,13 +24,13 @@ function saveToStorage(key, value) {
   } catch (e) {}
 }
 
-// 商品数据
+// 商品数据（方案一：多设备席位 / 授权版本体系）
 const productsData = [
   {
     id: 1,
     name: 'AI写作助手 FlowWrite Pro',
-    subtitle: '终身版·即买即用',
-    description: '从选题、长文到营销文案，一套工作流完成高质量内容创作。专为中文用户与真实工作场景设计，开箱即可使用。',
+    subtitle: '1台设备·个人专业版',
+    description: '专为单台个人设备设计，从选题、长文到营销文案，一套工作流完成高质量内容创作。',
     price: 129,
     originalPrice: 199,
     rating: 4.9,
@@ -38,15 +38,15 @@ const productsData = [
     goodRate: 98,
     category: 'AI办公',
     icon: 'FW',
-    tag: '本周热卖',
+    tag: '单设备授权',
     delivery: '激活码即时交付',
-    features: ['AI智能写作', '多场景模板', '中文优化', '终身更新']
+    features: ['1台设备授权', 'AI智能写作', '多场景模板', '终身免费更新']
   },
   {
     id: 2,
     name: 'AI视觉套件 PixelForge AI',
-    subtitle: '1年授权·创作无限',
-    description: '一站式AI视觉创作工具，支持图片生成、编辑、风格迁移，让你的创意瞬间变为现实。',
+    subtitle: '2台设备·双端协同版',
+    description: '支持电脑+手机双设备同步授权，一站式AI视觉创作、图片生成与风格迁移。',
     price: 199,
     originalPrice: 399,
     rating: 4.8,
@@ -54,15 +54,15 @@ const productsData = [
     goodRate: 96,
     category: '图像创作',
     icon: 'PF',
-    tag: '编辑精选',
+    tag: '双设备授权',
     delivery: '激活码即时交付',
-    features: ['AI图片生成', '风格迁移', '批量处理', '专业导出']
+    features: ['2台设备同步', '双端云同步', 'AI批量处理', '专业导出']
   },
   {
     id: 3,
     name: '提示词系统 Prompt OS 3.0',
-    subtitle: '永久更新·效率翻倍',
-    description: '系统化的提示词框架，覆盖写作、编程、营销等场景，让你的AI对话效率提升300%。',
+    subtitle: '3席位·小组协作版',
+    description: '包含3个独立授权席位，系统化提示词框架覆盖写作、编程、营销，多人共享效率提升300%。',
     price: 59,
     originalPrice: 129,
     rating: 4.6,
@@ -70,15 +70,15 @@ const productsData = [
     goodRate: 95,
     category: '提示词',
     icon: 'PO',
-    tag: '销量第一',
+    tag: '3席位协作版',
     delivery: '文档即时交付',
-    features: ['500+提示词', '场景化模板', '持续更新', '社区支持']
+    features: ['3个独立席位', '500+提示词库', '团队共享空间', '持续更新']
   },
   {
     id: 4,
     name: '工作流自动化 AutoPilot',
-    subtitle: '1年授权·解放双手',
-    description: '将重复性工作交给AI，自动连接你的工具链，构建智能工作流，解放你的时间。',
+    subtitle: '4席位·工作室商业版',
+    description: '提供4席位商业授权，将重复性工作交给AI，自动连接多工具链，助力团队高效运作。',
     price: 89,
     originalPrice: 159,
     rating: 4.7,
@@ -86,15 +86,15 @@ const productsData = [
     goodRate: 94,
     category: '自动化',
     icon: 'AP',
-    tag: '效率之选',
+    tag: '4席位商业版',
     delivery: '激活码即时交付',
-    features: ['工作流引擎', '200+连接器', '可视化编排', '定时任务']
+    features: ['4席位商业授权', '200+连接器', '工作流引擎', '定时自动化']
   },
   {
     id: 5,
     name: '营销文案生成 SmartCopy',
-    subtitle: '终身版·一键生成',
-    description: '一键生成高转化营销文案，支持广告、社交媒体、邮件营销等多种场景。',
+    subtitle: '5席位·企业团队版',
+    description: '面向5人企业营销团队，支持品牌统一语调、多渠道文案A/B测试与批量生成。',
     price: 79,
     originalPrice: 149,
     rating: 4.5,
@@ -102,15 +102,15 @@ const productsData = [
     goodRate: 93,
     category: 'AI办公',
     icon: 'SC',
-    tag: '上新优惠',
+    tag: '5席位团队版',
     delivery: '激活码即时交付',
-    features: ['多场景模板', 'A/B测试', '品牌语调', '数据分析']
+    features: ['5席位企业授权', '品牌语调统一', '多渠道矩阵', '数据分析']
   },
   {
     id: 6,
     name: '品牌设计系统 BrandLogic',
-    subtitle: '终身授权·专业品牌',
-    description: '从Logo到VI系统，AI辅助完成全套品牌设计，快速建立专业品牌形象。',
+    subtitle: '6席位·全生态旗舰版',
+    description: '6席位全生态商业授权，从Logo到VI全套品牌设计资产库，支持企业级全流程交付。',
     price: 149,
     originalPrice: 299,
     rating: 4.8,
@@ -118,9 +118,9 @@ const productsData = [
     goodRate: 97,
     category: '图像创作',
     icon: 'BL',
-    tag: '最新授权',
+    tag: '6席位企业版',
     delivery: '激活码即时交付',
-    features: ['Logo生成', 'VI系统', '品牌指南', '终身授权']
+    features: ['6席位全生态授权', '全套VI系统', '企业品牌库', '优先技术支持']
   }
 ]
 
@@ -183,10 +183,20 @@ export const useStore = defineStore('main', () => {
   // 订单设备名称（从本地缓存恢复）
   const orderGoodsName = ref(loadFromStorage(STORAGE_KEY_GOODS_NAME, ''))
 
-  // 商品价格倍率：一半、1倍、2倍、3倍、4倍、5倍
-  const priceRatios = [0.5, 1, 2, 3, 4, 5]
+  // 商品价格倍率：严格整数倍数 1倍、2倍、3倍、4倍、5倍、6倍
+  const priceRatios = [1, 2, 3, 4, 5, 6]
 
-  // 商品列表（动态价格：基于手机订单月租 × 倍率）
+  // 参考划线原价计算（取整到百位或十位，呈现自然拟真的电商指导价）
+  function getReferenceOriginalPrice(price) {
+    if (!price || price <= 0) return 0
+    const raw = price * 1.45
+    if (raw >= 1000) {
+      return Math.round(raw / 100) * 100
+    }
+    return Math.round(raw / 10) * 10
+  }
+
+  // 商品列表（动态价格：基于手机订单月租 × 严格整数倍率）
   const products = computed(() => {
     const rent = Number(orderRent.value) || 0
     if (rent <= 0) {
@@ -196,8 +206,7 @@ export const useStore = defineStore('main', () => {
     return productsData.map((p, index) => {
       const ratio = priceRatios[index] !== undefined ? priceRatios[index] : (index + 1)
       const dynamicPrice = Math.round(rent * ratio)
-      // 原价按 1.5 倍动态价展示
-      const dynamicOriginalPrice = Math.round(dynamicPrice * 1.5)
+      const dynamicOriginalPrice = getReferenceOriginalPrice(dynamicPrice)
       return {
         ...p,
         price: dynamicPrice,

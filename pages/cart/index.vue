@@ -3,8 +3,8 @@
     <TopBanner />
     <NavBar />
 
-    <!-- ===== 我的租赁订单（登录后落地内容，顶替原订单详情页） ===== -->
-    <view v-if="orderInfo" class="order-section">
+    <!-- ===== 我的租赁订单（登录后落地内容，已按需隐藏） ===== -->
+    <view v-if="false" class="order-section">
       <view class="order-inner">
         <!-- 平台公告 -->
         <view v-if="noticeText && !noticeClosed" class="order-notice">
