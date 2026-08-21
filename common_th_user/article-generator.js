@@ -753,11 +753,30 @@ function generateForeignMultiModal(topic, module, genre, tone, length, lang) {
 /**
  * 主生成入口
  */
-export function generateArticle({ topic, module = 'article', genre = 'insight', tone = 'professional', length = 'medium', lang = 'zh' }) {
-  if (lang === 'zh') {
-    return generateZhMultiModal(topic, module, genre, tone, length)
+function applyBriefToResult(result, brief) {
+  if (!result || !brief) return result
+  const details = []
+  if (brief.audience) details.push(`面向${brief.audience}`)
+  if (brief.purpose) details.push(`服务于${brief.purpose}`)
+  if (brief.platform) details.push(`适配${brief.platform}`)
+  if (brief.keywords) details.push(`重点覆盖：${brief.keywords}`)
+  if (details.length === 0) return result
+
+  const briefText = `本篇创作简报：${details.join('，')}。${brief.includeCase ? '内容将尽量加入场景案例。' : ''}${brief.includeData ? '表达将补充数据化论据。' : ''}${brief.includeCTA ? '结尾保留明确行动建议。' : ''}`
+  const blocks = result.blocks.map(block => ({ ...block }))
+  const targetIndex = blocks.findIndex((block, index) => index > 0 && (block.type === 'intro' || block.type === 'paragraph'))
+  if (targetIndex >= 0) {
+    blocks[targetIndex].text = `${briefText}\n\n${blocks[targetIndex].text}`
   }
-  return generateForeignMultiModal(topic, module, genre, tone, length, lang)
+  const content = blocks.map(block => block.text).join('\n\n')
+  return { ...result, blocks, content, wordCount: content.length, brief: { ...brief } }
+}
+
+export function generateArticle({ topic, module = 'article', genre = 'insight', tone = 'professional', length = 'medium', lang = 'zh', brief = null }) {
+  const result = lang === 'zh'
+    ? generateZhMultiModal(topic, module, genre, tone, length)
+    : generateForeignMultiModal(topic, module, genre, tone, length, lang)
+  return applyBriefToResult(result, brief)
 }
 
 /**
@@ -1355,5 +1374,109 @@ export function getWritingReport(fullText) {
     ],
     stats: { length: len, paragraphs, sentences: sentences.length, avgSentence },
     tips
+  }
+}
+
+
+// ============ AI 助手与多平台适配工具 ============
+export const WRITING_PLATFORMS = [
+  { key: 'wechat', label: '微信公众号', icon: '💬', limit: 2200 },
+  { key: 'xhs', label: '小红书笔记', icon: '📕', limit: 1000 },
+  { key: 'zhihu', label: '知乎回答', icon: '🧠', limit: 3000 },
+  { key: 'video', label: '短视频口播', icon: '🎬', limit: 600 },
+  { key: 'weibo', label: '微博短文', icon: '🌐', limit: 180 },
+  { key: 'email', label: '商务邮件', icon: '✉️', limit: 1200 }
+]
+
+function shortenText(text, maxLength) {
+  const value = (text || '').trim()
+  if (value.length <= maxLength) return value
+  return value.substring(0, Math.max(0, maxLength - 18)).trim() + '……（已按平台长度压缩）'
+}
+
+export function adaptForPlatform(fullText, platform = 'wechat', topic = '') {
+  const source = (fullText || '').trim()
+  const t = (topic || '核心主题').trim()
+  if (!source) {
+    return { title: t, content: '', note: '请先生成正文后再进行平台适配。', limit: 0 }
+  }
+
+  const firstBlock = source.split(/\n\n/).filter(Boolean)[0] || t
+  const body = source.replace(firstBlock, '').trim()
+  const platformConfig = WRITING_PLATFORMS.find(item => item.key === platform) || WRITING_PLATFORMS[0]
+  let title = firstBlock.replace(/^【[^】]+】\s*/, '').trim()
+  let content = source
+  let note = ''
+
+  if (platform === 'xhs') {
+    title = shortenText(title.replace(/[。！？.!?]+$/, ''), 28)
+    content = `✨ ${title}\n\n${shortenText(body || source, 780)}\n\n💬 你对「${t}」有什么 体验或问题？欢迎评论区聊聊～\n\n#${t.replace(/\s+/g, '')} #干货分享 #经验总结 #效率提升`
+    note = '已转换为小红书笔记：短段落、生活化语气、互动提问和话题标签。'
+  } else if (platform === 'zhihu') {
+    title = title.replace(/^📱|^🔥|^✨/g, '').trim() || `如何理解「${t}」？`
+    content = `问题：${title}\n\n谢邀。关于这个问题，我想先给出一个明确结论：\n\n${shortenText(body || source, 2700)}\n\n以上是我的分析。真正重要的不是记住一个答案，而是建立一套能够反复验证的判断方法。`
+    note = '已转换为知乎回答：补充问题引入、结论先行和理性收束。'
+  } else if (platform === 'video') {
+    title = `🎬 60秒口播：${shortenText(title, 36)}`
+    const spoken = shortenText(body || source, 450)
+    content = `【0-3秒钩子】\n你是不是也在为「${t}」发愁？今天用一分钟讲清楚。\n\n【核心内容】\n${spoken}\n\n【结尾行动】\n如果这段内容对你有帮助，先收藏，下次遇到同样问题可以直接照着做。`
+    note = '已转换为短视频口播：增加开场钩子、核心信息和行动号召。'
+  } else if (platform === 'weibo') {
+    title = shortenText(title, 30)
+    content = shortenText(`${title}\n\n${body || source}\n\n#${t.replace(/\s+/g, '')}# #成长思考#`, 180)
+    note = '已压缩为微博短文：保留核心观点、降低阅读门槛。'
+  } else if (platform === 'email') {
+    title = `关于「${t}」的沟通与建议`
+    content = `主题：${title}\n\n尊敬的 [收件人]：\n\n您好！现就「${t}」相关内容与您同步如下：\n\n${shortenText(body || source, 850)}\n\n烦请您审阅，并于 [日期] 前反馈意见。如有任何问题，欢迎随时沟通。\n\n此致\n敬礼\n[姓名]`
+    note = '已转换为商务邮件：补充主题、称呼、推进动作和正式落款。'
+  } else {
+    title = title || `关于「${t}」的深度分享`
+    content = `${title}\n\n${shortenText(body || source, 2050)}`
+    note = '已整理为公众号长文：保留完整结构并控制篇幅。'
+  }
+
+  return { title, content, note, limit: platformConfig.limit, platform: platformConfig.label }
+}
+
+export function getWritingAssistantReply(input, context = {}) {
+  const query = (input || '').trim()
+  const topic = (context.topic || '当前主题').trim()
+  const text = context.text || ''
+  const blocks = context.blocks || []
+  const activeBlock = blocks.find(block => block.id === context.activeBlockId) || blocks.find(block => block.type === 'paragraph')
+
+  if (!query) {
+    return { text: '告诉我你想怎么改，例如“生成标题”“帮我扩写第二段”“改成小红书风格”或“检查风险词”。', action: '', payload: null }
+  }
+  if (/标题|题目|title/i.test(query)) {
+    return { text: `我根据「${topic}」生成了 10 个标题，你可以在右侧结果卡中选择一个直接替换当前标题。`, action: 'titles', payload: generateTitleOptions(topic) }
+  }
+  if (/大纲|结构|框架/.test(query)) {
+    return { text: `已为「${topic}」生成一套可编辑大纲，请点击“打开大纲编辑器”继续调整章节。`, action: 'outline', payload: generateOutlineDraft(topic) }
+  }
+  if (/续写|继续写|接着写/.test(query)) {
+    if (!text) return { text: '请先生成正文，我才能根据当前内容继续续写。', action: '', payload: null }
+    return { text: '我已根据当前文章语气准备好续写内容，点击“追加到正文”即可使用。', action: 'continue', payload: continueWriting(text, topic) }
+  }
+  if (/风险|违禁|敏感|合规/.test(query)) {
+    const result = checkRiskyWords(text)
+    return { text: result.count ? result.advice : '当前文章暂未检测到内置风险词。发布前仍建议根据具体平台规则人工复核。', action: 'risk', payload: result }
+  }
+  if (/总结|摘要|概括/.test(query)) {
+    const result = analyzeTextHealth(text)
+    return { text: result ? `文章当前约 ${text.length} 字，关键词包括 ${result.seoKeywords.join('、')}。已提取一条核心金句，可从质检卡片查看详情。` : '请先生成正文，我再帮你提炼摘要。', action: 'report', payload: result }
+  }
+  if (/润色|改写|口语|自然|专业/.test(query)) {
+    if (!activeBlock) return { text: '请先生成正文并选中一个段落，我才能进行局部改写。', action: '', payload: null }
+    const action = /口语|自然/.test(query) ? 'oral' : 'polish'
+    return { text: '我已按当前指令生成局部改写预览，点击“采用这次修改”即可替换选中的段落。', action: 'rewrite', payload: rewriteBlock(activeBlock, action, topic, context.lang || 'zh') }
+  }
+  if (/小红书|知乎|公众号|微博|口播|邮件|平台/.test(query)) {
+    return { text: '可以使用右侧“多平台适配”选择目标平台，我会保留原稿并生成独立版本。', action: 'adapt', payload: null }
+  }
+  return {
+    text: `我已理解你的需求。当前离线助手可以处理：标题生成、大纲规划、局部润色、智能续写、风险检测、写作体检和多平台适配。你可以直接说“帮我生成标题”或“把这篇改成小红书”。`,
+    action: '',
+    payload: null
   }
 }

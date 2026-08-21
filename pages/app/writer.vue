@@ -165,6 +165,52 @@
                 </view>
               </view>
 
+              <!-- AI 创作简报 -->
+              <view class="brief-card">
+                <view class="brief-head" @tap="briefExpanded = !briefExpanded">
+                  <view>
+                    <text class="brief-title">🧭 AI 创作简报</text>
+                    <text class="brief-sub">让生成内容更贴近读者、平台和实际目标</text>
+                  </view>
+                  <text class="brief-toggle">{{ briefExpanded ? '收起 ▲' : '展开 ▼' }}</text>
+                </view>
+                <view v-if="briefExpanded" class="brief-body">
+                  <text class="brief-label">目标读者</text>
+                  <view class="brief-options">
+                    <view v-for="item in briefAudienceOptions" :key="item" class="brief-option" :class="{ active: brief.audience === item }" @tap="brief.audience = item">
+                      <text class="brief-option-text">{{ item }}</text>
+                    </view>
+                  </view>
+                  <text class="brief-label">发布平台</text>
+                  <view class="brief-options">
+                    <view v-for="item in briefPlatformOptions" :key="item" class="brief-option" :class="{ active: brief.platform === item }" @tap="brief.platform = item">
+                      <text class="brief-option-text">{{ item }}</text>
+                    </view>
+                  </view>
+                  <text class="brief-label">写作目的</text>
+                  <view class="brief-options">
+                    <view v-for="item in briefPurposeOptions" :key="item" class="brief-option" :class="{ active: brief.purpose === item }" @tap="brief.purpose = item">
+                      <text class="brief-option-text">{{ item }}</text>
+                    </view>
+                  </view>
+                  <view class="brief-input-row">
+                    <input class="brief-input" v-model="brief.keywords" placeholder="必须包含的关键词（可选）" />
+                    <input class="brief-input" v-model="brief.avoidWords" placeholder="尽量避免的词语（可选）" />
+                  </view>
+                  <view class="brief-checks">
+                    <view class="brief-check" :class="{ active: brief.includeData }" @tap="brief.includeData = !brief.includeData">
+                      <text class="brief-check-icon">{{ brief.includeData ? '✓' : '○' }}</text><text class="brief-check-text">加入数据</text>
+                    </view>
+                    <view class="brief-check" :class="{ active: brief.includeCase }" @tap="brief.includeCase = !brief.includeCase">
+                      <text class="brief-check-icon">{{ brief.includeCase ? '✓' : '○' }}</text><text class="brief-check-text">加入案例</text>
+                    </view>
+                    <view class="brief-check" :class="{ active: brief.includeCTA }" @tap="brief.includeCTA = !brief.includeCTA">
+                      <text class="brief-check-icon">{{ brief.includeCTA ? '✓' : '○' }}</text><text class="brief-check-text">行动号召</text>
+                    </view>
+                  </view>
+                </view>
+              </view>
+
               <!-- 开始生成按钮 -->
               <view class="generate-btn" :class="{ disabled: isGenerating }" @tap="startGenerate">
                 <text class="gen-btn-icon">{{ isGenerating ? '⏳' : '✨' }}</text>
@@ -284,6 +330,46 @@
 
           <!-- 右侧：生成展示与交互微调工作台 -->
           <view class="panel-right">
+            <!-- 右侧 AI 协作助手 -->
+            <view class="assistant-card">
+              <view class="assistant-head">
+                <view class="assistant-title-wrap">
+                  <view class="assistant-avatar">✦</view>
+                  <view>
+                    <text class="assistant-title">FlowWrite AI 协作助手</text>
+                    <text class="assistant-status">离线智能引擎 · 已读取当前创作上下文</text>
+                  </view>
+                </view>
+                <text class="assistant-clear" @tap="clearAssistantMessages">清空</text>
+              </view>
+              <view class="assistant-messages">
+                <view v-for="message in assistantMessages" :key="message.id" class="assistant-message" :class="message.role === 'user' ? 'assistant-user' : 'assistant-bot'">
+                  <text class="assistant-message-text">{{ message.text }}</text>
+                  <view v-if="message.role === 'assistant' && message.action" class="assistant-action-row">
+                    <view v-if="message.action === 'titles'" class="assistant-action-btn" @tap="applyAssistantAction(message)"><text>打开标题方案</text></view>
+                    <view v-else-if="message.action === 'outline'" class="assistant-action-btn" @tap="applyAssistantAction(message)"><text>打开大纲编辑器</text></view>
+                    <view v-else-if="message.action === 'continue'" class="assistant-action-btn" @tap="applyAssistantAction(message)"><text>追加到正文</text></view>
+                    <view v-else-if="message.action === 'rewrite'" class="assistant-action-btn" @tap="applyAssistantAction(message)"><text>采用这次修改</text></view>
+                    <view v-else-if="message.action === 'risk'" class="assistant-action-btn" @tap="applyAssistantAction(message)"><text>查看风险检测</text></view>
+                    <view v-else-if="message.action === 'adapt'" class="assistant-action-btn" @tap="adapterOpen = true"><text>打开平台适配</text></view>
+                  </view>
+                </view>
+                <view v-if="assistantLoading" class="assistant-message assistant-bot">
+                  <text class="assistant-message-text assistant-typing">正在根据当前文章整理建议…</text>
+                </view>
+              </view>
+              <view class="assistant-suggestions">
+                <view v-for="suggestion in assistantSuggestions" :key="suggestion" class="assistant-suggestion" @tap="askAssistant(suggestion)">
+                  <text>{{ suggestion }}</text>
+                </view>
+              </view>
+              <view class="assistant-input-row">
+                <input class="assistant-input" v-model="assistantInput" placeholder="告诉 AI 你想怎么写或怎么改..." @confirm="sendAssistantMessage" />
+                <view class="assistant-send" @tap="sendAssistantMessage"><text>↑</text></view>
+              </view>
+              <text class="assistant-disclaimer">当前为离线写作助手，建议对数据、引用和事实进行人工复核。</text>
+            </view>
+
             <!-- 快捷 AI 工具条 -->
             <view class="quick-tools-card">
               <text class="quick-tools-title">⚡ 快捷 AI 工具</text>
@@ -299,6 +385,9 @@
                 </view>
                 <view class="qt-btn" @tap="runQuickTool('tags')">
                   <text class="qt-btn-text"># 生成话题标签</text>
+                </view>
+                <view class="qt-btn" :class="{ active: adapterOpen }" @tap="openPlatformAdapter">
+                  <text class="qt-btn-text">📤 多平台适配</text>
                 </view>
                 <view class="qt-btn" :class="{ active: showReport }" @tap="runQuickTool('report')">
                   <text class="qt-btn-text">🩺 写作体检报告</text>
@@ -324,7 +413,10 @@
             <view class="qt-result-card" v-if="quickToolType === 'outline'">
               <view class="qt-result-head">
                 <text class="qt-result-title">🗂️ AI 生成的写作大纲</text>
-                <text class="qt-result-close" @tap="closeQuickResult">✕</text>
+                <view class="qt-result-head-actions">
+                  <text class="qt-result-open" @tap="openOutlineEditor">✏️ 编辑</text>
+                  <text class="qt-result-close" @tap="closeQuickResult">✕</text>
+                </view>
               </view>
               <view class="qt-outline-list">
                 <view
@@ -334,6 +426,62 @@
                   :class="'qt-lv-' + o.level"
                 >
                   <text class="qt-outline-text">{{ o.level === 1 ? '📌' : (o.level === 2 ? '■' : '·') }} {{ o.text }}</text>
+                </view>
+              </view>
+            </view>
+
+            <!-- 可编辑 AI 大纲 -->
+            <view class="editable-outline-card" v-if="outlineEditorOpen">
+              <view class="editable-outline-head">
+                <view>
+                  <text class="editable-outline-title">✏️ AI 大纲编辑器</text>
+                  <text class="editable-outline-sub">修改章节顺序和内容后，可按大纲生成正文</text>
+                </view>
+                <text class="qt-result-close" @tap="closeOutlineEditor">✕</text>
+              </view>
+              <view class="editable-outline-list">
+                <view v-for="(item, oi) in editableOutline" :key="oi" class="editable-outline-item" :class="'editable-level-' + item.level">
+                  <text class="editable-outline-level">L{{ item.level }}</text>
+                  <input class="editable-outline-input" v-model="item.text" />
+                  <view class="editable-outline-actions">
+                    <text @tap="moveOutlineItem(oi, 'up')">↑</text>
+                    <text @tap="moveOutlineItem(oi, 'down')">↓</text>
+                    <text class="editable-delete" @tap="removeOutlineItem(oi)">×</text>
+                  </view>
+                </view>
+              </view>
+              <view class="editable-outline-footer">
+                <view class="outline-add-btn" @tap="addOutlineItem(2)"><text>＋ 添加章节</text></view>
+                <view class="outline-add-btn" @tap="addOutlineItem(3)"><text>＋ 添加要点</text></view>
+                <view class="outline-generate-btn" @tap="generateFromEditableOutline"><text>✨ 按此大纲生成正文</text></view>
+              </view>
+            </view>
+
+            <!-- 多平台内容适配 -->
+            <view class="platform-adapter-card" v-if="adapterOpen">
+              <view class="platform-adapter-head">
+                <view>
+                  <text class="platform-adapter-title">📤 多平台内容适配</text>
+                  <text class="platform-adapter-sub">保留原稿，生成独立发布版本</text>
+                </view>
+                <text class="qt-result-close" @tap="adapterOpen = false">✕</text>
+              </view>
+              <view class="platform-options">
+                <view v-for="platform in WRITING_PLATFORMS" :key="platform.key" class="platform-option" :class="{ active: selectedAdaptPlatform === platform.key }" @tap="selectAdaptPlatform(platform.key)">
+                  <text class="platform-icon">{{ platform.icon }}</text>
+                  <text class="platform-label">{{ platform.label }}</text>
+                </view>
+              </view>
+              <view v-if="adaptedResult" class="adapted-result">
+                <view class="adapted-result-title-row">
+                  <text class="adapted-result-title">{{ adaptedResult.title }}</text>
+                  <text class="adapted-result-count">{{ adaptedResult.content.length }}/{{ adaptedResult.limit }} 字</text>
+                </view>
+                <text class="adapted-result-note">{{ adaptedResult.note }}</text>
+                <textarea class="adapted-result-text" v-model="adaptedResult.content" :maxlength="-1" />
+                <view class="adapted-actions">
+                  <view class="adapted-copy-btn" @tap="copyAdaptedContent"><text>📋 复制适配版本</text></view>
+                  <view class="adapted-copy-btn secondary" @tap="generatePlatformVersion"><text>🔄 重新适配</text></view>
                 </view>
               </view>
             </view>
@@ -512,7 +660,7 @@
                     <text class="empty-icon-large">✨</text>
                   </view>
                   <text class="empty-headline">准备好开启高质感创作了吗？</text>
-                  <text class="empty-desc">上方可点击【🔥 爆款案例模板】一键载入，也可选择 5 大场景任意自由创作，支持段落独立微调与批量单字替换。</text>
+                  <text class="empty-desc">上方可点击【🔥 爆款案例模板】一键载入，也可选择 7 大场景自由创作；支持创作简报、AI 协作、大纲编辑、段落微调与多平台适配。</text>
                   <view class="quick-try-btn" @tap="quickStartDemo">
                     <text class="quick-try-text">🚀 立即生成一份示例长文</text>
                   </view>
@@ -644,7 +792,10 @@ import {
   continueWriting,
   generateHashtags,
   checkRiskyWords,
-  getWritingReport
+  getWritingReport,
+  WRITING_PLATFORMS,
+  getWritingAssistantReply,
+  adaptForPlatform
 } from '../../common_th_user/article-generator.js'
 
 const { tt, currentLocale } = useShopI18n()
@@ -655,6 +806,22 @@ const selectedGenre = ref('insight')
 const selectedTone = ref('professional')
 const selectedLength = ref('medium')
 const topicText = ref('')
+
+// AI 创作简报：控制受众、平台、目的与内容要求
+const briefExpanded = ref(true)
+const brief = ref({
+  audience: '大众读者',
+  platform: '微信公众号',
+  purpose: '知识分享',
+  keywords: '',
+  avoidWords: '',
+  includeData: false,
+  includeCase: true,
+  includeCTA: true
+})
+const briefAudienceOptions = ['大众读者', '专业人士', '管理层', '学生群体', '潜在消费者']
+const briefPlatformOptions = ['微信公众号', '小红书', '知乎', '短视频口播', '商务邮件', '论文/报告']
+const briefPurposeOptions = ['知识分享', '产品种草', '销售转化', '工作汇报', '观点说服', '品牌传播']
 
 // 自定义查找替换
 const customFindWord = ref('')
@@ -671,6 +838,23 @@ const quickTitles = ref([])
 const quickOutline = ref([])
 const quickTags = ref([])
 const showReport = ref(false)
+
+// 右侧离线 AI 协作助手
+const assistantMessages = ref([
+  { id: 'assistant_welcome', role: 'assistant', text: '你好，我是 FlowWrite AI 协作助手。你可以让我生成标题、规划大纲、续写正文、润色段落或检查风险表述。' }
+])
+const assistantInput = ref('')
+const assistantLoading = ref(false)
+const assistantSuggestions = ['帮我生成 10 个标题', '把当前文章改成小红书风格', '帮我续写下一段', '检查全文风险词']
+
+// 可编辑大纲
+const editableOutline = ref([])
+const outlineEditorOpen = ref(false)
+
+// 多平台适配
+const adapterOpen = ref(false)
+const selectedAdaptPlatform = ref('wechat')
+const adaptedResult = ref(null)
 
 // 生成与打字机控制
 const isGenerating = ref(false)
@@ -848,7 +1032,168 @@ function closeQuickResult() {
   quickToolType.value = ''
 }
 
-// 写作体检报告
+// ===== AI 协作助手 =====
+function askAssistant(text) {
+  assistantInput.value = text
+  sendAssistantMessage()
+}
+
+function clearAssistantMessages() {
+  assistantMessages.value = [{ id: `assistant_welcome_${Date.now()}`, role: 'assistant', text: '对话已清空。请告诉我你想生成、修改或检查什么内容。' }]
+}
+
+function sendAssistantMessage() {
+  const query = assistantInput.value.trim()
+  if (!query || assistantLoading.value) return
+  assistantMessages.value.push({ id: `assistant_user_${Date.now()}`, role: 'user', text: query })
+  assistantInput.value = ''
+  assistantLoading.value = true
+  const context = {
+    topic: topicText.value.trim() || currentInspirations.value[0],
+    text: fullTextContent.value,
+    blocks: articleBlocks.value,
+    activeBlockId: activeBlockId.value,
+    lang: currentLocale.value || 'zh'
+  }
+  setTimeout(() => {
+    const reply = getWritingAssistantReply(query, context)
+    assistantMessages.value.push({ id: `assistant_reply_${Date.now()}`, role: 'assistant', ...reply })
+    if (reply.action === 'titles') {
+      quickTitles.value = reply.payload || []
+      quickToolType.value = 'titles'
+    } else if (reply.action === 'outline') {
+      quickOutline.value = reply.payload || []
+      editableOutline.value = JSON.parse(JSON.stringify(reply.payload || []))
+      outlineEditorOpen.value = true
+      quickToolType.value = 'outline'
+    } else if (reply.action === 'risk') {
+      showReport.value = false
+    }
+    assistantLoading.value = false
+  }, 260)
+}
+
+function applyAssistantAction(message) {
+  if (!message || !message.action) return
+  if (message.action === 'titles') {
+    quickTitles.value = message.payload || []
+    quickToolType.value = 'titles'
+  } else if (message.action === 'outline') {
+    quickOutline.value = message.payload || []
+    editableOutline.value = JSON.parse(JSON.stringify(message.payload || []))
+    outlineEditorOpen.value = true
+    quickToolType.value = 'outline'
+  } else if (message.action === 'continue') {
+    articleBlocks.value.push({ id: `b_assistant_${Date.now()}`, type: 'paragraph', text: message.payload || '' })
+    syncFullTextFromBlocks()
+    uni.showToast({ title: '已追加 AI 续写内容', icon: 'none' })
+  } else if (message.action === 'rewrite') {
+    const block = articleBlocks.value.find(item => item.id === activeBlockId.value) || articleBlocks.value.find(item => item.type === 'paragraph')
+    if (block && message.payload) {
+      block.text = message.payload
+      syncFullTextFromBlocks()
+      uni.showToast({ title: '已采用 AI 修改', icon: 'none' })
+    }
+  } else if (message.action === 'risk') {
+    uni.showToast({ title: message.payload && message.payload.count ? '请查看风险检测卡片' : '暂未发现内置风险词', icon: 'none' })
+  } else if (message.action === 'adapt') {
+    adapterOpen.value = true
+  }
+}
+
+// ===== 可编辑大纲 =====
+function openOutlineEditor() {
+  if (quickOutline.value.length === 0) {
+    const topic = topicText.value.trim() || currentInspirations.value[0]
+    quickOutline.value = generateOutlineDraft(topic)
+  }
+  editableOutline.value = JSON.parse(JSON.stringify(quickOutline.value))
+  outlineEditorOpen.value = true
+}
+
+function closeOutlineEditor() {
+  outlineEditorOpen.value = false
+}
+
+function addOutlineItem(level = 2) {
+  editableOutline.value.push({ level, text: level === 1 ? '新的文章主题' : '新的章节标题' })
+}
+
+function removeOutlineItem(index) {
+  editableOutline.value.splice(index, 1)
+}
+
+function moveOutlineItem(index, direction) {
+  const target = direction === 'up' ? index - 1 : index + 1
+  if (target < 0 || target >= editableOutline.value.length) return
+  const list = editableOutline.value
+  ;[list[index], list[target]] = [list[target], list[index]]
+}
+
+function generateFromEditableOutline() {
+  const outline = editableOutline.value.filter(item => item.text && item.text.trim())
+  if (outline.length === 0) {
+    uni.showToast({ title: '请先填写至少一个大纲节点', icon: 'none' })
+    return
+  }
+  const topic = topicText.value.trim() || currentInspirations.value[0]
+  const result = generateArticle({
+    topic,
+    module: currentModule.value,
+    genre: selectedGenre.value,
+    tone: selectedTone.value,
+    length: selectedLength.value,
+    lang: currentLocale.value || 'zh',
+    brief: brief.value
+  })
+  const headings = outline.filter(item => item.level <= 2)
+  let cursor = 0
+  const blocks = result.blocks.map(block => {
+    if ((block.type === 'title' || block.type === 'heading') && headings[cursor]) {
+      return { ...block, text: headings[cursor++].text }
+    }
+    return { ...block }
+  })
+  articleBlocks.value = blocks
+  syncFullTextFromBlocks()
+  isEditMode.value = false
+  outlineEditorOpen.value = false
+  uni.showToast({ title: '已按当前大纲生成正文结构', icon: 'none' })
+}
+
+// ===== 多平台适配 =====
+function openPlatformAdapter() {
+  if (!fullTextContent.value) {
+    uni.showToast({ title: '请先生成正文，再进行平台适配', icon: 'none' })
+    return
+  }
+  adapterOpen.value = true
+  generatePlatformVersion()
+}
+
+function generatePlatformVersion() {
+  if (!fullTextContent.value) return
+  adaptedResult.value = adaptForPlatform(
+    fullTextContent.value,
+    selectedAdaptPlatform.value,
+    topicText.value.trim() || currentInspirations.value[0]
+  )
+}
+
+function selectAdaptPlatform(platformKey) {
+  selectedAdaptPlatform.value = platformKey
+  generatePlatformVersion()
+}
+
+function copyAdaptedContent() {
+  if (!adaptedResult.value || !adaptedResult.value.content) return
+  uni.setClipboardData({
+    data: adaptedResult.value.content,
+    success: () => uni.showToast({ title: '平台适配版本已复制', icon: 'none' })
+  })
+}
+
+
 const writingReport = computed(() => {
   if (!fullTextContent.value) return null
   return getWritingReport(fullTextContent.value)
@@ -934,7 +1279,8 @@ function startGenerate() {
       genre: selectedGenre.value,
       tone: selectedTone.value,
       length: selectedLength.value,
-      lang
+      lang,
+      brief: brief.value
     })
 
     articleBlocks.value = result.blocks
@@ -947,6 +1293,7 @@ function startGenerate() {
       module: currentModule.value,
       blocks: JSON.parse(JSON.stringify(result.blocks)),
       content: result.content,
+      brief: JSON.parse(JSON.stringify(brief.value)),
       wordCount: result.wordCount,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
     }
@@ -1047,6 +1394,7 @@ function loadDraft(draft) {
   if (isGenerating.value) return
   currentDraftId.value = draft.id
   if (draft.module) currentModule.value = draft.module
+  if (draft.brief) brief.value = { ...brief.value, ...JSON.parse(JSON.stringify(draft.brief)) }
   if (draft.blocks && draft.blocks.length > 0) {
     articleBlocks.value = JSON.parse(JSON.stringify(draft.blocks))
   } else if (draft.content) {
@@ -2922,5 +3270,445 @@ onUnmounted(() => {
   font-size: 21rpx;
   color: #C8FF3E;
   font-weight: 600;
+}
+/* ===== AI 创作简报 ===== */
+.brief-card {
+  margin-top: 20rpx;
+  padding: 22rpx;
+  border-radius: 14rpx;
+  background: #FAFAF7;
+  border: 1px solid #E7E7DF;
+}
+.brief-head,
+.assistant-head,
+.platform-adapter-head,
+.editable-outline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.brief-title,
+.assistant-title,
+.platform-adapter-title,
+.editable-outline-title {
+  display: block;
+  font-size: 25rpx;
+  font-weight: 800;
+  color: #1A1A1A;
+}
+.brief-sub,
+.assistant-status,
+.platform-adapter-sub,
+.editable-outline-sub {
+  display: block;
+  margin-top: 5rpx;
+  font-size: 20rpx;
+  color: #999999;
+}
+.brief-toggle,
+.assistant-clear,
+.qt-result-open {
+  font-size: 21rpx;
+  color: #5A788B;
+  font-weight: 700;
+  cursor: pointer;
+}
+.brief-body {
+  margin-top: 20rpx;
+}
+.brief-label {
+  display: block;
+  margin: 14rpx 0 9rpx;
+  font-size: 22rpx;
+  color: #555555;
+  font-weight: 700;
+}
+.brief-options,
+.brief-checks,
+.platform-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+.brief-option {
+  padding: 8rpx 14rpx;
+  border-radius: 100rpx;
+  background: #FFFFFF;
+  border: 1px solid #E4E4DC;
+  cursor: pointer;
+}
+.brief-option.active {
+  background: #1A1A1A;
+  border-color: #1A1A1A;
+}
+.brief-option-text {
+  font-size: 20rpx;
+  color: #666666;
+}
+.brief-option.active .brief-option-text {
+  color: #C8FF3E;
+}
+.brief-input-row {
+  display: flex;
+  gap: 10rpx;
+  margin-top: 14rpx;
+}
+.brief-input {
+  flex: 1;
+  min-width: 0;
+  height: 58rpx;
+  padding: 0 14rpx;
+  background: #FFFFFF;
+  border: 1px solid #E4E4DC;
+  border-radius: 8rpx;
+  font-size: 21rpx;
+  color: #333333;
+}
+.brief-checks {
+  margin-top: 14rpx;
+}
+.brief-check {
+  display: flex;
+  align-items: center;
+  gap: 5rpx;
+  padding: 7rpx 12rpx;
+  border-radius: 8rpx;
+  background: #FFFFFF;
+  cursor: pointer;
+}
+.brief-check.active {
+  background: rgba(200, 255, 62, 0.28);
+}
+.brief-check-icon {
+  font-size: 22rpx;
+  color: #5A788B;
+  font-weight: 800;
+}
+.brief-check-text {
+  font-size: 20rpx;
+  color: #555555;
+}
+
+/* ===== AI 协作助手 ===== */
+.assistant-card {
+  margin-bottom: 24rpx;
+  padding: 26rpx 28rpx;
+  border-radius: 18rpx;
+  background: linear-gradient(145deg, #FFFFFF 0%, #F7FBF2 100%);
+  border: 1px solid #DFE8D8;
+  box-shadow: 0 3rpx 16rpx rgba(40, 70, 45, 0.06);
+}
+.assistant-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+.assistant-avatar {
+  width: 54rpx;
+  height: 54rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16rpx;
+  background: #1A1A1A;
+  color: #C8FF3E;
+  font-size: 32rpx;
+  font-weight: 800;
+}
+.assistant-messages {
+  max-height: 310rpx;
+  overflow-y: auto;
+  margin-top: 20rpx;
+  padding: 6rpx 2rpx;
+}
+.assistant-message {
+  max-width: 88%;
+  margin-bottom: 12rpx;
+  padding: 14rpx 16rpx;
+  border-radius: 12rpx;
+}
+.assistant-bot {
+  margin-right: auto;
+  background: #FFFFFF;
+  border: 1px solid #E5EADF;
+}
+.assistant-user {
+  margin-left: auto;
+  background: #1A1A1A;
+}
+.assistant-message-text {
+  display: block;
+  font-size: 22rpx;
+  line-height: 1.65;
+  color: #444444;
+}
+.assistant-user .assistant-message-text {
+  color: #C8FF3E;
+}
+.assistant-typing {
+  color: #789080;
+  animation: assistantPulse 1.2s infinite;
+}
+.assistant-action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-top: 12rpx;
+}
+.assistant-action-btn {
+  padding: 7rpx 12rpx;
+  border-radius: 8rpx;
+  background: #1A1A1A;
+  cursor: pointer;
+}
+.assistant-action-btn text {
+  font-size: 19rpx;
+  color: #C8FF3E;
+  font-weight: 700;
+}
+.assistant-suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  margin-top: 4rpx;
+}
+.assistant-suggestion {
+  padding: 7rpx 12rpx;
+  border-radius: 100rpx;
+  background: #FFFFFF;
+  border: 1px solid #DFE8D8;
+  cursor: pointer;
+}
+.assistant-suggestion text {
+  font-size: 19rpx;
+  color: #5A788B;
+}
+.assistant-input-row {
+  display: flex;
+  gap: 10rpx;
+  margin-top: 14rpx;
+}
+.assistant-input {
+  flex: 1;
+  min-width: 0;
+  height: 66rpx;
+  padding: 0 18rpx;
+  border-radius: 10rpx;
+  background: #FFFFFF;
+  border: 1px solid #DDE5D8;
+  font-size: 22rpx;
+  color: #333333;
+}
+.assistant-send {
+  width: 66rpx;
+  height: 66rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10rpx;
+  background: #1A1A1A;
+  cursor: pointer;
+}
+.assistant-send text {
+  font-size: 32rpx;
+  color: #C8FF3E;
+  font-weight: 800;
+}
+.assistant-disclaimer {
+  display: block;
+  margin-top: 12rpx;
+  font-size: 18rpx;
+  line-height: 1.5;
+  color: #9AA59A;
+}
+@keyframes assistantPulse {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 1; }
+}
+
+/* ===== 大纲编辑器 ===== */
+.qt-result-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+.editable-outline-card,
+.platform-adapter-card {
+  margin-bottom: 24rpx;
+  padding: 26rpx 28rpx;
+  border-radius: 16rpx;
+  background: #FFFFFF;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);
+}
+.editable-outline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+  margin-top: 20rpx;
+}
+.editable-outline-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  padding: 9rpx 10rpx;
+  border-radius: 9rpx;
+  background: #FAFAF7;
+}
+.editable-level-1 { border-left: 5rpx solid #1A1A1A; }
+.editable-level-2 { margin-left: 20rpx; border-left: 5rpx solid #C8FF3E; }
+.editable-level-3 { margin-left: 40rpx; border-left: 5rpx solid #D9D9D0; }
+.editable-outline-level {
+  width: 34rpx;
+  font-size: 18rpx;
+  color: #999999;
+  font-weight: 700;
+}
+.editable-outline-input {
+  flex: 1;
+  min-width: 0;
+  height: 52rpx;
+  padding: 0 10rpx;
+  background: #FFFFFF;
+  border: 1px solid #E5E5DF;
+  border-radius: 7rpx;
+  font-size: 21rpx;
+  color: #333333;
+}
+.editable-outline-actions {
+  display: flex;
+  gap: 8rpx;
+}
+.editable-outline-actions text {
+  width: 34rpx;
+  height: 34rpx;
+  line-height: 34rpx;
+  text-align: center;
+  border-radius: 6rpx;
+  background: #FFFFFF;
+  color: #5A788B;
+  font-size: 22rpx;
+  cursor: pointer;
+}
+.editable-outline-actions .editable-delete { color: #C0392B; }
+.editable-outline-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 18rpx;
+}
+.outline-add-btn,
+.outline-generate-btn {
+  padding: 11rpx 16rpx;
+  border-radius: 9rpx;
+  background: #F5F5F0;
+  cursor: pointer;
+}
+.outline-add-btn text {
+  font-size: 20rpx;
+  color: #5A788B;
+  font-weight: 700;
+}
+.outline-generate-btn {
+  background: #1A1A1A;
+  margin-left: auto;
+}
+.outline-generate-btn text {
+  font-size: 20rpx;
+  color: #C8FF3E;
+  font-weight: 700;
+}
+
+/* ===== 多平台适配 ===== */
+.platform-options {
+  margin-top: 20rpx;
+}
+.platform-option {
+  display: flex;
+  align-items: center;
+  gap: 6rpx;
+  padding: 10rpx 15rpx;
+  border-radius: 100rpx;
+  background: #F5F5F0;
+  border: 1px solid transparent;
+  cursor: pointer;
+}
+.platform-option.active {
+  background: #1A1A1A;
+  border-color: #1A1A1A;
+}
+.platform-icon { font-size: 21rpx; }
+.platform-label {
+  font-size: 20rpx;
+  color: #666666;
+  font-weight: 700;
+}
+.platform-option.active .platform-label { color: #C8FF3E; }
+.adapted-result {
+  margin-top: 18rpx;
+  padding-top: 18rpx;
+  border-top: 1px solid #F0F0EB;
+}
+.adapted-result-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12rpx;
+}
+.adapted-result-title {
+  flex: 1;
+  font-size: 24rpx;
+  color: #1A1A1A;
+  font-weight: 800;
+}
+.adapted-result-count {
+  font-size: 19rpx;
+  color: #999999;
+  white-space: nowrap;
+}
+.adapted-result-note {
+  display: block;
+  margin-top: 7rpx;
+  font-size: 20rpx;
+  line-height: 1.5;
+  color: #788878;
+}
+.adapted-result-text {
+  width: 100%;
+  min-height: 260rpx;
+  box-sizing: border-box;
+  margin-top: 14rpx;
+  padding: 14rpx;
+  border-radius: 9rpx;
+  background: #FAFAF7;
+  font-size: 21rpx;
+  line-height: 1.65;
+  color: #444444;
+}
+.adapted-actions {
+  display: flex;
+  gap: 10rpx;
+  margin-top: 12rpx;
+}
+.adapted-copy-btn {
+  padding: 11rpx 16rpx;
+  border-radius: 8rpx;
+  background: #1A1A1A;
+  cursor: pointer;
+}
+.adapted-copy-btn text {
+  font-size: 20rpx;
+  color: #C8FF3E;
+  font-weight: 700;
+}
+.adapted-copy-btn.secondary {
+  background: #F5F5F0;
+}
+.adapted-copy-btn.secondary text { color: #5A788B; }
+
+@media screen and (max-width: 750px) {
+  .brief-input-row { flex-direction: column; }
+  .outline-generate-btn { margin-left: 0; }
+  .assistant-card { padding: 22rpx; }
+  .assistant-messages { max-height: 360rpx; }
 }
 </style>
