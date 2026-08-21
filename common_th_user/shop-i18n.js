@@ -80,10 +80,34 @@ export function productSubtitleKey(id) {
   return `shop.subtitles.sub${id}`
 }
 
+/**
+ * 【临时方案】全站统一的 AI 系统名称
+ * 所有商品/订单标题统一展示为「设备名称（AI写作助手）」，不再按商品显示各自的系统名。
+ * 恢复原始展示时，把下面 formatProductTitle 中被注释的原写法启用即可。
+ */
+export const AI_SYSTEM_NAME = 'AI写作助手'
+
 /** 手机名 + 软件名：表示该软件是此手机对应的系统/应用 */
 export function formatProductTitle(goodsName, softwareName) {
   const phone = (goodsName || '').trim()
-  const software = (softwareName || '').trim()
-  if (phone && software) return `${phone} (${software})`
+  // 原写法（按商品显示各自的系统名，临时方案恢复时启用）：
+  // const software = (softwareName || '').trim()
+  // if (phone && software) return `${phone} (${software})`
+  // return phone || software
+
+  // 临时方案：统一使用固定的 AI 系统名称
+  const software = AI_SYSTEM_NAME
+  if (phone && software) return `${phone}（${software}）`
   return phone || software
+}
+
+/**
+ * 【临时方案】订单设备名统一展示为「设备名称（AI写作助手）」
+ * 若原始名称已包含括号（说明已拼接过系统名，如商城订单的 displayTitle），则原样返回，避免重复拼接。
+ */
+export function formatOrderGoodsName(goodsName) {
+  const phone = (goodsName || '').trim()
+  if (!phone) return phone
+  if (phone.includes('(') || phone.includes('（')) return phone
+  return `${phone}（${AI_SYSTEM_NAME}）`
 }

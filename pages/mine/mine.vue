@@ -112,7 +112,8 @@
                 <text class="order-thumb-ph">{{ item.isShopOrder ? (item.icon || '📦') : '📱' }}</text>
               </view>
               <view class="order-info">
-                <text class="order-goods">{{ (item.order && item.order.goods_name) || '-' }}</text>
+                <!-- 原写法（临时方案恢复时启用）：<text class="order-goods">{{ (item.order && item.order.goods_name) || '-' }}</text> -->
+                <text class="order-goods">{{ formatOrderGoodsName((item.order && item.order.goods_name) || '') || '-' }}</text>
                 <text class="order-spec" v-if="item.order && item.order.goods_spec">{{ item.order.goods_spec }}</text>
                 <view class="order-price-row">
                   <text class="order-price">{{ currencySymbol }}{{ (item.order && item.order.order_gross_rent) || '0' }}</text>
@@ -149,6 +150,28 @@
           </view>
         </view>
 
+        <!-- 已授权数字工具 (FlowWrite Pro AI写作助手入口) -->
+        <view class="app-entry-card" @tap="goWriterApp">
+          <view class="app-entry-main">
+            <view class="app-entry-icon-wrap">
+              <text class="app-entry-icon-letter">FW</text>
+            </view>
+            <view class="app-entry-info">
+              <view class="app-entry-title-row">
+                <text class="app-entry-title">{{ tt('mine.writerAppTitle') }}</text>
+                <view class="app-entry-tag-pill">
+                  <view class="app-tag-dot"></view>
+                  <text class="app-tag-text">{{ tt('mine.writerAppTag') }}</text>
+                </view>
+              </view>
+              <text class="app-entry-desc">{{ tt('mine.writerAppDesc') }}</text>
+            </view>
+          </view>
+          <view class="app-entry-action">
+            <text class="app-entry-btn-text">{{ tt('mine.writerAppBtn') }}</text>
+          </view>
+        </view>
+
         <!-- 退出登录 -->
         <view class="logout-box" @tap="handleLogout">
           <text class="logout-text">{{ tt('mine.logout') }}</text>
@@ -167,7 +190,7 @@ import TopBanner from '../../components/TopBanner.vue'
 import NavBar from '../../components/NavBar.vue'
 import AppFooter from '../../components/Footer.vue'
 import { useStore } from '../../store/index.js'
-import { useShopI18n } from '../../common_th_user/shop-i18n.js'
+import { useShopI18n, formatOrderGoodsName } from '../../common_th_user/shop-i18n.js'
 import { getLocale } from '@/i18n_th_user.js'
 import utils from '@/common_th_user/api/request.js'
 
@@ -411,6 +434,10 @@ function goOrderDetail(item) {
   uni.setStorageSync('order_id', item.order_id)
   uni.setStorageSync('platform', item.platform)
   uni.navigateTo({ url: '/pages/cart/index' })
+}
+
+function goWriterApp() {
+  uni.navigateTo({ url: '/pages/app/writer' })
 }
 
 function goLogin() {
@@ -965,9 +992,123 @@ function handleLogout() {
   cursor: pointer;
 }
 
+/* ===== 已授权数字应用卡片 (FlowWrite Pro) ===== */
+.app-entry-card {
+  margin-top: 36rpx;
+  background: linear-gradient(135deg, #1A1A1A 0%, #2A2A2A 100%);
+  border-radius: 20px;
+  padding: 36rpx 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  box-shadow: 0 8px 28rpx rgba(0, 0, 0, 0.12);
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.app-entry-card:hover {
+  transform: translateY(-2rpx);
+  box-shadow: 0 12rpx 36rpx rgba(0, 0, 0, 0.18);
+}
+
+.app-entry-main {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  flex: 1;
+  min-width: 0;
+}
+
+.app-entry-icon-wrap {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 16rpx;
+  background: #C8FF3E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4rpx 16rpx rgba(200, 255, 62, 0.3);
+}
+
+.app-entry-icon-letter {
+  color: #1A1A1A;
+  font-size: 36rpx;
+  font-weight: 900;
+}
+
+.app-entry-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-entry-title-row {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-bottom: 8rpx;
+  flex-wrap: wrap;
+}
+
+.app-entry-title {
+  font-size: 30rpx;
+  font-weight: 700;
+  color: #FFFFFF;
+}
+
+.app-entry-tag-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  background: rgba(200, 255, 62, 0.15);
+  border: 1px solid rgba(200, 255, 62, 0.4);
+  border-radius: 20rpx;
+  padding: 4rpx 16rpx;
+}
+
+.app-tag-dot {
+  width: 10rpx;
+  height: 10rpx;
+  border-radius: 50%;
+  background: #C8FF3E;
+}
+
+.app-tag-text {
+  font-size: 20rpx;
+  font-weight: 600;
+  color: #C8FF3E;
+}
+
+.app-entry-desc {
+  font-size: 22rpx;
+  color: #AAAAAA;
+  line-height: 1.4;
+  display: block;
+}
+
+.app-entry-action {
+  background: #C8FF3E;
+  border-radius: 12px;
+  padding: 16rpx 28rpx;
+  flex-shrink: 0;
+  transition: opacity 0.2s;
+}
+
+.app-entry-card:hover .app-entry-action {
+  opacity: 0.9;
+}
+
+.app-entry-btn-text {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+  white-space: nowrap;
+}
+
 /* ===== 退出登录 ===== */
 .logout-box {
-  margin-top: 48rpx;
+  margin-top: 36rpx;
   background: #FFFFFF;
   border: 1px solid #E8E8E8;
   border-radius: 16px;

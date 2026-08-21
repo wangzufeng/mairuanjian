@@ -54,7 +54,8 @@
                 <!-- 订单 -->
                 <view v-else-if="msg.type === MESSAGE_TYPE.ORDER && msg.orderInfo" class="chat-order-card">
                   <text class="chat-order-title">我要咨询这笔订单</text>
-                  <text class="chat-order-name">{{ msg.orderInfo.goods_name }}</text>
+                  <!-- 原写法（临时方案恢复时启用）：<text class="chat-order-name">{{ msg.orderInfo.goods_name }}</text> -->
+                  <text class="chat-order-name">{{ displayGoodsName(msg.orderInfo.goods_name) }}</text>
                   <text class="chat-order-id">订单号：{{ msg.orderInfo.order_id }}</text>
                 </view>
                 <!-- 其他 -->
@@ -164,6 +165,13 @@ export default {
     close(3000)
   },
   methods: {
+    // 【临时方案】订单设备名统一展示为「设备名称（AI写作助手）」；已含括号则不重复拼接
+    displayGoodsName(name) {
+      const phone = (name || '').trim()
+      if (!phone) return phone
+      if (phone.includes('(') || phone.includes('（')) return phone
+      return `${phone}（AI写作助手）`
+    },
     goBack() { uni.navigateBack({ delta: 1 }) },
 
     /** 初始化：对齐 bfzj 流程 getChatId → token → self → list → onlineUserIds → history → replyList */

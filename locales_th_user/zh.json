@@ -482,7 +482,11 @@
         "recentOrders": "我的订单",
         "viewAll": "查看全部",
         "loading": "加载中...",
-        "logout": "退出登录"
+        "logout": "退出登录",
+        "writerAppTitle": "AI 写作助手 · FlowWrite Pro",
+        "writerAppTag": "已激活 · 随时可用",
+        "writerAppDesc": "从选题、深度大纲到万字长文，一站式智能文章创作工作台",
+        "writerAppBtn": "进入创作工作台 →"
     },
     "commonShop": {
         "languageNames": {

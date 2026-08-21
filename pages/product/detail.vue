@@ -11,7 +11,8 @@
           <text class="crumb-sep">></text>
           <text class="crumb-link">{{ categoryText }}</text>
           <text class="crumb-sep">></text>
-          <text class="crumb-current">{{ product?.name || tt('product.defaultName') }}</text>
+          <!-- 原写法（临时方案恢复时启用）：<text class="crumb-current">{{ product?.name || tt('product.defaultName') }}</text> -->
+          <text class="crumb-current">{{ displayName }}</text>
         </view>
 
         <!-- 双栏布局 -->
@@ -42,7 +43,8 @@
             </view>
 
             <text class="product-subtitle">{{ subtitleText }}</text>
-            <text class="product-name">{{ product?.name || tt('product.defaultName') }}</text>
+            <!-- 原写法（临时方案恢复时启用）：<text class="product-name">{{ product?.name || tt('product.defaultName') }}</text> -->
+            <text class="product-name">{{ displayName }}</text>
 
             <view class="product-stats">
               <text class="stat-rating">★ {{ product?.rating || '4.9' }}</text>
@@ -131,7 +133,7 @@ import TopBanner from '../../components/TopBanner.vue'
 import NavBar from '../../components/NavBar.vue'
 import AppFooter from '../../components/Footer.vue'
 import { useStore } from '../../store/index.js'
-import { useShopI18n, categoryLabelKey, productTagKey, productSubtitleKey } from '../../common_th_user/shop-i18n.js'
+import { useShopI18n, categoryLabelKey, productTagKey, productSubtitleKey, formatProductTitle } from '../../common_th_user/shop-i18n.js'
 
 const store = useStore()
 const { tt, currentLocale } = useShopI18n()
@@ -148,6 +150,12 @@ const currencySymbol = computed(() => ({
 const categoryText = computed(() => {
   const category = product.value && product.value.category
   return category ? tt(categoryLabelKey(category)) : tt('product.defaultCategory')
+})
+
+// 【临时方案】商品标题统一展示为「设备名称（AI系统名称）」，与首页卡片保持一致
+const displayName = computed(() => {
+  const software = (product.value && product.value.name) || tt('product.defaultName')
+  return formatProductTitle(store.orderGoodsName, software)
 })
 
 const tagText = computed(() => {

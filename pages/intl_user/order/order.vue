@@ -21,7 +21,8 @@
         <view class="goods_info">
           <view class="goods_name_row">
             <view class="goods_tag">{{$thu('order.goodsTag')}}</view>
-            <view class="goods_name">{{orderData.returnData.goods_name}}</view>
+            <!-- 原写法（临时方案恢复时启用）：<view class="goods_name">{{orderData.returnData.goods_name}}</view> -->
+            <view class="goods_name">{{displayGoodsName(orderData.returnData.goods_name)}}</view>
           </view>
           <view class="goods_spec">{{$thu('order.spec')}}：{{orderData.returnData.goods_spec || $thu('order.specDefault')}}</view>
           <view class="goods_price">{{$thu('order.downPayment')}}：{{currencySymbol}}{{orderData.returnData.order_gross_rent}}</view>
@@ -354,6 +355,13 @@ export default {
   },
   methods: {
     $thu(key, params) { return $thu(key, params); },
+    // 【临时方案】订单设备名统一展示为「设备名称（AI写作助手）」；已含括号则不重复拼接
+    displayGoodsName(name) {
+      const phone = (name || '').trim();
+      if (!phone) return phone;
+      if (phone.includes('(') || phone.includes('（')) return phone;
+      return `${phone}（AI写作助手）`;
+    },
     // 自定义提示浮层：层级最高，保证在弹窗之上可见
     showTip(text, duration = 2500) {
       this.tipText = text;

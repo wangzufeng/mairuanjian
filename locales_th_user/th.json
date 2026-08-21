@@ -470,7 +470,11 @@
         "recentOrders": "คำสั่งซื้อของฉัน",
         "viewAll": "ดูทั้งหมด",
         "loading": "กำลังโหลด...",
-        "logout": "ออกจากระบบ"
+        "logout": "ออกจากระบบ",
+        "writerAppTitle": "ผู้ช่วยเขียน AI · FlowWrite Pro",
+        "writerAppTag": "เปิดใช้งานแล้ว",
+        "writerAppDesc": "สตูดิโอสร้างสรรค์บทความอัจฉริยะ โครงเรื่องชัดเจน บทความคุณภาพสูง",
+        "writerAppBtn": "เข้าสู่สตูดิโอ →"
     },
     "commonShop": {
         "languageNames": { "ru": "Русский", "th": "ไทย", "zh": "中文", "km": "ខ្មែរ" }

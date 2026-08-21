@@ -468,7 +468,11 @@
         "recentOrders": "Мои заказы",
         "viewAll": "Смотреть все",
         "loading": "Загрузка...",
-        "logout": "Выйти"
+        "logout": "Выйти",
+        "writerAppTitle": "AI-помощник для письма · FlowWrite Pro",
+        "writerAppTag": "Активно · Доступно",
+        "writerAppDesc": "Интеллектуальная студия для написания статей, эссе и глубокой аналитики",
+        "writerAppBtn": "Открыть студию →"
     },
     "commonShop": {
         "languageNames": { "ru": "Русский", "th": "ไทย", "zh": "中文", "km": "ខ្មែរ" }

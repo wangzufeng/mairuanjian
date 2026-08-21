@@ -466,7 +466,11 @@
         "recentOrders": "ការបញ្ជាទិញរបស់ខ្ញុំ",
         "viewAll": "មើលទាំងអស់",
         "loading": "កំពុងផ្ទុក...",
-        "logout": "ចាកចេញ"
+        "logout": "ចាកចេញ",
+        "writerAppTitle": "ជំនួយការសរសេរ AI · FlowWrite Pro",
+        "writerAppTag": "សកម្ម · អាចប្រើបាន",
+        "writerAppDesc": "ស្ទូឌីយោសរសេរអត្ថបទឆ្លាតវៃ រចនាសម្ព័ន្ធច្បាស់លាស់",
+        "writerAppBtn": "បើកកម្មវិធី →"
     },
     "commonShop": {
         "languageNames": { "ru": "Русский", "th": "ไทย", "zh": "中文", "km": "ខ្មែរ" }

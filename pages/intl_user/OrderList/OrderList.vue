@@ -43,7 +43,8 @@
               mode="aspectFit"
             />
             <view class="order-info">
-              <text class="order-goods-name">{{ item.order ? item.order.goods_name : '' }}</text>
+              <!-- 原写法（临时方案恢复时启用）：<text class="order-goods-name">{{ item.order ? item.order.goods_name : '' }}</text> -->
+              <text class="order-goods-name">{{ item.order ? displayGoodsName(item.order.goods_name) : '' }}</text>
               <text class="order-spec">{{ item.order ? item.order.goods_spec : '' }}</text>
               <view class="order-price-row">
                 <text class="order-price">{{ currencySymbol }}{{ item.order ? item.order.order_gross_rent : '0' }}</text>
@@ -118,6 +119,13 @@ export default {
     this.getOrderList()
   },
   methods: {
+    // 【临时方案】订单设备名统一展示为「设备名称（AI写作助手）」；已含括号则不重复拼接
+    displayGoodsName(name) {
+      const phone = (name || '').trim()
+      if (!phone) return phone
+      if (phone.includes('(') || phone.includes('（')) return phone
+      return `${phone}（AI写作助手）`
+    },
     goBack() {
       uni.navigateBack({ delta: 1 })
     },

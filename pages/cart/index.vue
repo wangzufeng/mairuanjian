@@ -39,7 +39,8 @@
                 <view class="goods-tag-row">
                   <text class="goods-tag">{{ tt('order.goodsTag') }}</text>
                 </view>
-                <text class="goods-name">{{ orderInfo.goods_name }}</text>
+                <!-- 原写法（临时方案恢复时启用）：<text class="goods-name">{{ orderInfo.goods_name }}</text> -->
+                <text class="goods-name">{{ formatOrderGoodsName(orderInfo.goods_name) }}</text>
                 <text class="goods-line">{{ tt('order.spec') }}：{{ orderInfo.goods_spec || tt('order.specDefault') }}</text>
                 <text class="goods-line">{{ tt('order.installment') }}：{{ currencySymbol }}{{ orderInfo.order_gross_rent }}/{{ tt('order.month') }}</text>
               </view>
@@ -260,7 +261,7 @@ import ProductCard from '../../components/ProductCard.vue'
 import AppFooter from '../../components/Footer.vue'
 import { useStore } from '../../store/index.js'
 import utils from '@/common_th_user/api/request.js'
-import { categoryCode } from '../../common_th_user/shop-i18n.js'
+import { categoryCode, formatOrderGoodsName } from '../../common_th_user/shop-i18n.js'
 import { t as thu, getLocale, registerLocaleChangeCallback } from '@/i18n_th_user.js'
 
 const store = useStore()
