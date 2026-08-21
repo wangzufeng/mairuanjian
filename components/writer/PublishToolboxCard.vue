@@ -22,11 +22,15 @@ const { open, toolkit, exportFormat } = toRefs(props)
 </script>
 
 <style scoped>
-.publish-toolbox-card { margin-bottom: 24rpx; padding: 26rpx 28rpx; border-radius: 16rpx; background: #FFFFFF; box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05); }
+.publish-toolbox-card { margin-bottom: 24rpx; padding: 26rpx 28rpx; border-radius: 16rpx; background: #FFFFFF; box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);  box-sizing: border-box; width: 100%; max-width: 100%; }
 .publish-toolbox-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16rpx; } .publish-toolbox-title { display: block; color: #1A1A1A; font-size: 26rpx; font-weight: 800; } .publish-toolbox-sub { display: block; margin-top: 7rpx; color: #888888; font-size: 20rpx; }
 .publish-toolbox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14rpx; margin-top: 22rpx; } .toolbox-field { min-width: 0; } .toolbox-field-wide { grid-column: 1 / -1; } .toolbox-label { display: block; margin-bottom: 8rpx; color: #444444; font-size: 21rpx; font-weight: 700; }
 .toolbox-input, .toolbox-textarea { box-sizing: border-box; width: 100%; border: 2rpx solid #E8E8E2; border-radius: 9rpx; background: #FAFAF7; color: #333333; font-size: 21rpx; } .toolbox-input { height: 66rpx; padding: 0 14rpx; } .toolbox-textarea { min-height: 112rpx; padding: 12rpx 14rpx; line-height: 1.55; } .toolbox-textarea.small { min-height: 96rpx; }
 .toolbox-actions { margin-top: 18rpx; } .toolbox-regenerate-btn { padding: 13rpx; border-radius: 9rpx; background: #F0F7D8; color: #5E7E00; text-align: center; font-size: 21rpx; font-weight: 700; } .toolbox-export-head { display: flex; align-items: center; justify-content: space-between; gap: 12rpx; margin-top: 24rpx; padding-top: 20rpx; border-top: 2rpx solid #F0F0EC; } .toolbox-export-note { color: #999999; font-size: 19rpx; } .toolbox-export-row { display: flex; flex-wrap: wrap; gap: 10rpx; margin-top: 12rpx; } .toolbox-export-btn { padding: 11rpx 14rpx; border-radius: 8rpx; background: #F5F5F0; color: #666666; font-size: 20rpx; } .toolbox-export-btn.active { background: #1A1A1A; color: #C8FF3E; }
 .qt-result-close { color: #AAAAAA; font-size: 22rpx; cursor: pointer; }
-@media screen and (max-width: 750px) { .publish-toolbox-grid { grid-template-columns: 1fr; } .toolbox-field-wide { grid-column: auto; } }
+@media screen and (max-width: 750px) {
+  .publish-toolbox-card { padding: 20rpx; border-radius: 14rpx; }
+  .publish-toolbox-grid { grid-template-columns: 1fr; }
+  .toolbox-field-wide { grid-column: auto; }
+}
 </style>

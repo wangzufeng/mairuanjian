@@ -158,7 +158,7 @@ function togglePreview(issue) {
 </script>
 
 <style scoped>
-.audit-center-card { margin-bottom: 24rpx; padding: 26rpx 28rpx; background: #FFFFFF; border-radius: 16rpx; box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05); }
+.audit-center-card { margin-bottom: 24rpx; padding: 26rpx 28rpx; background: #FFFFFF; border-radius: 16rpx; box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);  box-sizing: border-box; width: 100%; max-width: 100%; }
 .audit-center-head { display: flex; align-items: center; justify-content: space-between; gap: 18rpx; cursor: pointer; }
 .audit-center-heading { min-width: 0; }
 .audit-center-title { display: block; color: #1A1A1A; font-size: 27rpx; font-weight: 800; }
@@ -204,8 +204,10 @@ function togglePreview(issue) {
 .audit-preview-content { margin-top: 8rpx; color: #4D4D4D; font-size: 20rpx; line-height: 1.55; word-break: break-all; }
 .audit-issue-actions { display: flex; flex-wrap: wrap; gap: 8rpx; margin-top: 14rpx; }
 @media screen and (max-width: 680px) {
+  .audit-center-card { padding: 20rpx; border-radius: 14rpx; }
   .audit-center-head { align-items: flex-start; flex-direction: column; }
   .audit-center-head-meta { width: 100%; justify-content: space-between; }
   .audit-preview { flex-direction: column; }
+  .audit-actions { flex-wrap: wrap; }
 }
 </style>

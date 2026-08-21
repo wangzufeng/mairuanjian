@@ -57,7 +57,7 @@ const { open, materialTypes, materialDraft, workspaceMaterials, selectedMaterial
 </script>
 
 <style scoped>
-.asset-card { margin-top: 24rpx; padding: 26rpx 28rpx; background: #FFFFFF; border-radius: 18rpx; border: 1px solid #E4EBDD; box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04); }
+.asset-card { margin-top: 24rpx; padding: 26rpx 28rpx; background: #FFFFFF; border-radius: 18rpx; border: 1px solid #E4EBDD; box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);  box-sizing: border-box; width: 100%; max-width: 100%; }
 .asset-card-head { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
 .asset-card-title, .asset-section-title { display: block; color: #1A1A1A; font-size: 26rpx; font-weight: 800; }
 .asset-card-sub { display: block; margin-top: 5rpx; color: #999999; font-size: 19rpx; }
@@ -99,4 +99,10 @@ const { open, materialTypes, materialDraft, workspaceMaterials, selectedMaterial
 .asset-empty { display: block; margin-top: 10rpx; color: #AAAAAA; font-size: 19rpx; }
 .brand-voice-heading { margin-top: 24rpx; }
 .brand-voice-profile { display: block; margin-top: 10rpx; padding: 10rpx 12rpx; border-left: 3rpx solid #C8FF3E; background: #FAFCF3; color: #68804B; font-size: 19rpx; line-height: 1.5; }
+@media screen and (max-width: 750px) {
+  .asset-card { padding: 20rpx; border-radius: 14rpx; }
+  .asset-input-row { flex-direction: column; gap: 8rpx; }
+  .asset-type-select { width: 100%; }
+  .asset-action-row { flex-wrap: wrap; }
+}
 </style>

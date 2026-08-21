@@ -13,6 +13,8 @@ const { tt } = useShopI18n()
 <style scoped>
 .top-banner {
   width: 100%;
+  max-width: 100vw;
+  box-sizing: border-box;
   background: linear-gradient(135deg, #C8FF3E, #B8F030);
   padding: 16rpx 20rpx;
   text-align: center;
@@ -24,6 +26,8 @@ const { tt } = useShopI18n()
   color: #1A1A1A;
   font-weight: 500;
   letter-spacing: 1rpx;
+  word-break: break-word;
+  display: block;
 }
 
 @media screen and (max-width: 750px) {

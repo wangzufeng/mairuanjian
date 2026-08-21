@@ -8,9 +8,9 @@
         <!-- 头部产品横幅与面包屑 -->
         <view class="header-box">
           <view class="breadcrumb">
-            <text class="crumb-link" @tap="goHome">{{ tt('product.home') || '首页' }}</text>
+            <text class="crumb-link" @tap="goHome">{{ tt('product.home') }}</text>
             <text class="crumb-sep">></text>
-            <text class="crumb-link" @tap="goMine">{{ tt('mine.title') || '我的' }}</text>
+            <text class="crumb-link" @tap="goMine">{{ tt('mine.title') }}</text>
             <text class="crumb-sep">></text>
             <text class="crumb-current">{{ tt('writer.ui.productName') }}</text>
           </view>
@@ -81,7 +81,7 @@
             @tap="handleWorkflowStep(step.key)"
           >
             <text class="workflow-step-icon">{{ workflowStepDone(step.key) ? '✓' : step.icon }}</text>
-            <text class="workflow-step-label">{{ step.label }}</text>
+            <text class="workflow-step-label">{{ workflowLabel(step) }}</text>
           </view>
         </view>
 
@@ -132,10 +132,10 @@
               @tap="applyPresetTemplate(tmpl)"
             >
               <view class="tmpl-badge">
-                <text class="tmpl-badge-text">{{ tmpl.genre }}</text>
+                <text class="tmpl-badge-text">{{ templateGenreLabel(tmpl) }}</text>
               </view>
-              <text class="tmpl-card-title">{{ tmpl.title }}</text>
-              <text class="tmpl-card-desc">{{ tmpl.desc }}</text>
+              <text class="tmpl-card-title">{{ templateText(tmpl, 'title') }}</text>
+              <text class="tmpl-card-desc">{{ templateText(tmpl, 'desc') }}</text>
             </view>
           </view>
           <view class="custom-template-panel">
@@ -675,7 +675,7 @@
               <view v-if="batchAdapterOpen" class="batch-adapter-body">
                 <view class="batch-platform-options">
                   <view v-for="platform in WRITING_PLATFORMS" :key="platform.key" class="batch-platform-option" :class="{ active: selectedAdaptPlatforms.includes(platform.key) }" @tap="toggleAdaptPlatform(platform.key)">
-                    <text>{{ selectedAdaptPlatforms.includes(platform.key) ? '✓' : '○' }} {{ platform.icon }} {{ platform.label }}</text>
+                    <text>{{ selectedAdaptPlatforms.includes(platform.key) ? '✓' : '○' }} {{ platform.icon }} {{ writingPlatformLabel(platform) }}</text>
                   </view>
                 </view>
                 <view class="batch-adapter-actions">
@@ -685,8 +685,8 @@
                 <view v-if="adaptedResults.length" class="batch-result-list">
                   <view v-for="result in adaptedResults" :key="result.platformKey" class="batch-result-item">
                     <view class="batch-result-head">
-                      <text class="batch-result-title">{{ result.platform }}</text>
-                      <text class="batch-result-count" :class="{ over: result.content.length > result.limit }">{{ result.content.length }}/{{ result.limit }} 字</text>
+                      <text class="batch-result-title">{{ platformDisplay(result.platform) }}</text>
+                      <text class="batch-result-count" :class="{ over: result.content.length > result.limit }">{{ tt('writer.ui.characterCount', { count: result.content.length, limit: result.limit }) }}</text>
                     </view>
                     <text class="batch-result-note">{{ result.content.length > result.limit ? tt('writer.ui.overLimit') : result.note }}</text>
                     <textarea class="batch-result-text" v-model="result.content" :maxlength="-1" />
@@ -697,13 +697,13 @@
               <view class="platform-options">
                 <view v-for="platform in WRITING_PLATFORMS" :key="platform.key" class="platform-option" :class="{ active: selectedAdaptPlatform === platform.key }" @tap="selectAdaptPlatform(platform.key)">
                   <text class="platform-icon">{{ platform.icon }}</text>
-                  <text class="platform-label">{{ platform.label }}</text>
+                  <text class="platform-label">{{ writingPlatformLabel(platform) }}</text>
                 </view>
               </view>
               <view v-if="adaptedResult" class="adapted-result">
                 <view class="adapted-result-title-row">
                   <text class="adapted-result-title">{{ adaptedResult.title }}</text>
-                  <text class="adapted-result-count">{{ adaptedResult.content.length }}/{{ adaptedResult.limit }} 字</text>
+                  <text class="adapted-result-count">{{ tt('writer.ui.characterCount', { count: adaptedResult.content.length, limit: adaptedResult.limit }) }}</text>
                 </view>
                 <text class="adapted-result-note">{{ adaptedResult.note }}</text>
                 <textarea class="adapted-result-text" v-model="adaptedResult.content" :maxlength="-1" />
@@ -777,10 +777,10 @@
                 </view>
               </view>
               <view class="report-stats">
-                <text class="report-stat">总字数 {{ writingReport.stats.length }}</text>
-                <text class="report-stat">段落 {{ writingReport.stats.paragraphs }}</text>
-                <text class="report-stat">句子 {{ writingReport.stats.sentences }}</text>
-                <text class="report-stat">平均句长 {{ writingReport.stats.avgSentence }} 字</text>
+                <text class="report-stat">{{ tt('writer.ui.reportWords', { count: writingReport.stats.length }) }}</text>
+                <text class="report-stat">{{ tt('writer.ui.reportParagraphs', { count: writingReport.stats.paragraphs }) }}</text>
+                <text class="report-stat">{{ tt('writer.ui.reportSentences', { count: writingReport.stats.sentences }) }}</text>
+                <text class="report-stat">{{ tt('writer.ui.reportAvgSentence', { count: writingReport.stats.avgSentence }) }}</text>
               </view>
               <view class="report-tips">
                 <text class="report-tips-title">{{ tt('writer.ui.optimizationTips') }}</text>
@@ -860,13 +860,13 @@
                 </view>
                 <view class="analysis-meta">
                   <view class="analysis-line">
-                    <text class="meta-label">📖 可读性：</text>
+                    <text class="meta-label">{{ tt('writer.ui.readability') }}</text>
                     <text class="meta-val highlight">{{ textAnalysis.readability }}</text>
-                    <text class="meta-label" style="margin-left: 20rpx;">🎭 情感基调：</text>
+                    <text class="meta-label" style="margin-left: 20rpx;">{{ tt('writer.ui.emotionalTone') }}</text>
                     <text class="meta-val">{{ textAnalysis.emotionalTone }}</text>
                   </view>
                   <view class="tags-row">
-                    <text class="meta-label">🏷️ 提取关键词：</text>
+                    <text class="meta-label">{{ tt('writer.ui.extractedKeywords') }}</text>
                     <view class="seo-tag" v-for="tag in textAnalysis.seoKeywords" :key="tag">
                       <text class="seo-tag-text">#{{ tag }}</text>
                     </view>
@@ -877,8 +877,8 @@
               <!-- 社交金句卡片预览 -->
               <view class="golden-quote-banner" v-if="textAnalysis.goldenQuote">
                 <view class="quote-header">
-                  <text class="quote-tag">✨ 自动提炼核心金句海报文案</text>
-                  <text class="quote-copy-link" @tap="copyQuoteText">复制金句</text>
+                  <text class="quote-tag">{{ tt('writer.ui.goldenQuote') }}</text>
+                  <text class="quote-copy-link" @tap="copyQuoteText">{{ tt('writer.ui.copyQuote') }}</text>
                 </view>
                 <text class="quote-main-text">“ {{ textAnalysis.goldenQuote }} ”</text>
               </view>
@@ -887,7 +887,7 @@
             <!-- 文章大纲/目录自动提取 -->
             <view class="outline-card" v-if="articleOutline.length > 0">
               <view class="outline-head">
-                <text class="outline-title">📑 文章结构大纲 ({{ articleOutline.length }})</text>
+                <text class="outline-title">{{ tt('writer.ui.outlineTitle', { count: articleOutline.length }) }}</text>
               </view>
               <view class="outline-list">
                 <view
@@ -906,7 +906,7 @@
             <!-- 全文词频统计TOP榜 -->
             <view class="wordfreq-card" v-if="wordFreqList.length > 0">
               <view class="wordfreq-head">
-                <text class="wordfreq-title">📊 词频统计 TOP {{ wordFreqList.length }}</text>
+                <text class="wordfreq-title">{{ tt('writer.ui.wordFrequency', { count: wordFreqList.length }) }}</text>
               </view>
               <view class="wordfreq-list">
                 <view v-for="(wf, idx) in wordFreqList" :key="wf.word" class="wordfreq-item">
@@ -915,7 +915,7 @@
                   <view class="wf-bar-bg">
                     <view class="wf-bar-fill" :style="{ width: (wf.count / wordFreqMax * 100) + '%' }"></view>
                   </view>
-                  <text class="wf-count">{{ wf.count }}次</text>
+                  <text class="wf-count">{{ tt('writer.ui.frequencyCount', { count: wf.count }) }}</text>
                 </view>
               </view>
             </view>
@@ -930,22 +930,22 @@
                     <text class="state-badge-text">{{ stateLabel }}</text>
                   </view>
                   <text class="stat-meta-text" v-if="fullTextContent">
-                    {{ fullTextContent.length }} 字 · {{ readingTimeText }}
+                    {{ tt('writer.ui.singleCharacterCount', { count: fullTextContent.length }) }} · {{ readingTimeText }}
                   </text>
                 </view>
 
                 <view class="output-actions" v-if="fullTextContent">
                   <view class="action-btn" :class="{ active: isEditMode }" @tap="toggleEditMode">
-                    <text class="action-btn-text">{{ isEditMode ? '👁️ 预览分段' : '✏️ 自由全篇编辑' }}</text>
+                    <text class="action-btn-text">{{ isEditMode ? tt('writer.ui.previewBlocks') : tt('writer.ui.editFullText') }}</text>
                   </view>
                   <view class="action-btn" @tap="copyContent">
-                    <text class="action-btn-text">📋 复制全文</text>
+                    <text class="action-btn-text">{{ tt('writer.ui.copyFullText') }}</text>
                   </view>
                   <view class="action-btn" @tap="exportMarkdown">
-                    <text class="action-btn-text">📑 导出 Markdown</text>
+                    <text class="action-btn-text">{{ tt('writer.ui.exportMarkdown') }}</text>
                   </view>
                   <view class="action-btn action-btn-primary" @tap="regenerate">
-                    <text class="action-btn-text">🔄 重新创作</text>
+                    <text class="action-btn-text">{{ tt('writer.ui.regenerate') }}</text>
                   </view>
                 </view>
               </view>
@@ -957,10 +957,10 @@
                   <view class="empty-illustration">
                     <text class="empty-icon-large">✨</text>
                   </view>
-                  <text class="empty-headline">准备好开启高质感创作了吗？</text>
-                  <text class="empty-desc">上方可点击【🔥 爆款案例模板】一键载入，也可选择 7 大场景自由创作；支持创作简报、AI 协作、大纲编辑、段落微调与多平台适配。</text>
+                  <text class="empty-headline">{{ tt('writer.ui.emptyHeadline') }}</text>
+                  <text class="empty-desc">{{ tt('writer.ui.emptyDescription') }}</text>
                   <view class="quick-try-btn" @tap="quickStartDemo">
-                    <text class="quick-try-text">🚀 立即生成一份示例长文</text>
+                    <text class="quick-try-text">{{ tt('writer.ui.quickStart') }}</text>
                   </view>
                 </view>
 
@@ -977,7 +977,7 @@
                 <view v-else class="interactive-blocks-container">
                   <!-- 顶层提示条 -->
                   <view class="hint-bar" v-if="!isGenerating && articleBlocks.length > 0">
-                    <text class="hint-bar-text">💡 提示：每个段落支持 9 种 AI 微调 —— 润色 / 扩写 / 精炼 / 犀利化 / 加数据 / 加案例 / 口语化 / 加金句 / 重写，并可上下调序</text>
+                    <text class="hint-bar-text">{{ tt('writer.ui.blockHint') }}</text>
                   </view>
 
                   <!-- 渲染各个段落 Block -->
@@ -1011,43 +1011,43 @@
                     <!-- 单段局部 AI 微调工具栏 (操作浮层) -->
                     <view class="block-toolbar" v-if="!isGenerating && block.type !== 'title'">
                       <view class="tool-chip" @tap.stop="handleBlockAction(block, bIndex, 'polish')">
-                        <text class="tool-chip-text">✨ 润色</text>
+                        <text class="tool-chip-text">{{ tt('writer.ui.blockPolish') }}</text>
                       </view>
                       <view class="tool-chip" @tap.stop="handleBlockAction(block, bIndex, 'expand')">
-                        <text class="tool-chip-text">➕ 扩写</text>
+                        <text class="tool-chip-text">{{ tt('writer.ui.blockExpand') }}</text>
                       </view>
                       <view class="tool-chip" @tap.stop="handleBlockAction(block, bIndex, 'summarize')">
-                        <text class="tool-chip-text">➖ 精炼</text>
+                        <text class="tool-chip-text">{{ tt('writer.ui.blockSummarize') }}</text>
                       </view>
                       <view class="tool-chip" @tap.stop="handleBlockAction(block, bIndex, 'sharp')">
-                        <text class="tool-chip-text">⚡ 犀利化</text>
+                        <text class="tool-chip-text">{{ tt('writer.ui.blockSharp') }}</text>
                       </view>
                       <view class="tool-chip" @tap.stop="handleBlockAction(block, bIndex, 'addData')">
-                        <text class="tool-chip-text">📊 加数据</text>
+                        <text class="tool-chip-text">{{ tt('writer.ui.blockData') }}</text>
                       </view>
                       <view class="tool-chip" @tap.stop="handleBlockAction(block, bIndex, 'addCase')">
-                        <text class="tool-chip-text">💡 加案例</text>
+                        <text class="tool-chip-text">{{ tt('writer.ui.blockCase') }}</text>
                       </view>
                       <view class="tool-chip" @tap.stop="handleBlockAction(block, bIndex, 'oral')">
-                        <text class="tool-chip-text">🗣️ 口语化</text>
+                        <text class="tool-chip-text">{{ tt('writer.ui.blockOral') }}</text>
                       </view>
                       <view class="tool-chip" @tap.stop="handleBlockAction(block, bIndex, 'addQuote')">
-                        <text class="tool-chip-text">✨ 加金句</text>
+                        <text class="tool-chip-text">{{ tt('writer.ui.blockQuote') }}</text>
                       </view>
                       <view class="tool-chip tool-chip-refresh" @tap.stop="handleBlockAction(block, bIndex, 'random')">
-                        <text class="tool-chip-text">🔄 重写</text>
+                        <text class="tool-chip-text">{{ tt('writer.ui.blockRewrite') }}</text>
                       </view>
                       <view class="tool-chip tool-chip-move" @tap.stop="handleMoveBlock(bIndex, 'up')" v-if="bIndex > 1">
-                        <text class="tool-chip-text">⬆️ 上移</text>
+                        <text class="tool-chip-text">{{ tt('writer.ui.blockUp') }}</text>
                       </view>
                       <view class="tool-chip tool-chip-move" @tap.stop="handleMoveBlock(bIndex, 'down')" v-if="bIndex < articleBlocks.length - 1">
-                        <text class="tool-chip-text">⬇️ 下移</text>
+                        <text class="tool-chip-text">{{ tt('writer.ui.blockDown') }}</text>
                       </view>
                     </view>
 
                     <view v-if="block.type !== 'title'" class="inline-block-sources">
-                      <text class="inline-block-sources-label">本段引用了哪些来源：</text>
-                      <text v-if="getBlockSources(block.id).length === 0" class="inline-block-sources-empty">未关联</text>
+                      <text class="inline-block-sources-label">{{ tt('writer.ui.inlineSources') }}</text>
+                      <text v-if="getBlockSources(block.id).length === 0" class="inline-block-sources-empty">{{ tt('writer.ui.notLinked') }}</text>
                       <text v-for="source in getBlockSources(block.id)" :key="source.id" class="inline-block-source">{{ source.title }}</text>
                     </view>
                   </view>
@@ -1056,7 +1056,7 @@
 
               <!-- 底部保障栏 -->
               <view class="output-footer">
-                <text class="footer-tip">🔒 FlowWrite Pro 离线创作引擎 · 隐私安全 · 极速生成无需排队与外部Token</text>
+                <text class="footer-tip">{{ tt('writer.ui.footerTip') }}</text>
               </view>
             </view>
           </view>
@@ -1069,7 +1069,7 @@
 </template>
 
 <script setup>
-import { ref, computed, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import TopBanner from '../../components/TopBanner.vue'
 import NavBar from '../../components/NavBar.vue'
 import AppFooter from '../../components/Footer.vue'
@@ -1108,7 +1108,7 @@ import {
   INSPIRATION_TOPICS,
   SYNONYM_DICTIONARY,
   PROMPT_CATEGORIES,
-  PROMPT_LIBRARY,
+  getLocalizedPromptLibrary,
   generateArticle,
   rewriteBlock,
   analyzeTextHealth,
@@ -1136,25 +1136,28 @@ const aiProviderOpen = ref(false)
 const aiProviderConfig = ref(loadProviderConfig())
 const aiProviderConnected = ref(aiProviderConfig.value.mode === 'offline')
 const aiProviderTesting = ref(false)
-const aiProviderMessage = ref(aiProviderConfig.value.mode === 'offline' ? '当前使用离线规则引擎，不发送网络请求。' : '尚未测试模型连接。')
+const aiProviderMessage = ref(aiProviderConfig.value.mode === 'offline' ? tt('writer.components.ai.offlineMessage') : tt('writer.components.ai.notTested'))
 const maskedAiApiKey = computed(() => maskApiKey(aiProviderConfig.value.apiKey))
 const aiProviderStatusLabel = computed(() => {
-  if (aiProviderConfig.value.mode === 'offline') return '离线规则引擎 · 不联网'
+  if (aiProviderConfig.value.mode === 'offline') return tt('writer.components.ai.offlineStatus')
   const mode = AI_MODES.find(item => item.key === aiProviderConfig.value.mode)
-  return `${mode ? mode.label : '模型'} · ${aiProviderConnected.value ? '已连接' : '未连接'}`
+  const label = mode ? tt(`writer.options.ai.${mode.key}`) : tt('writer.components.ai.selectMode')
+  return aiProviderConnected.value
+    ? tt('writer.components.ai.connected', { mode: label })
+    : tt('writer.components.ai.notConnected', { mode: label })
 })
 
 function updateAiProviderConfig(config) {
   aiProviderConfig.value = { ...aiProviderConfig.value, ...config }
   aiProviderConnected.value = aiProviderConfig.value.mode === 'offline'
-  aiProviderMessage.value = aiProviderConfig.value.mode === 'offline' ? '当前使用离线规则引擎，不发送网络请求。' : '配置已变更，请重新测试连接。'
+  aiProviderMessage.value = aiProviderConfig.value.mode === 'offline' ? tt('writer.components.ai.offlineMessage') : tt('writer.components.ai.configChanged')
 }
 
 function saveAiProvider() {
   aiProviderConfig.value = saveProviderConfig(aiProviderConfig.value)
   aiProviderConnected.value = aiProviderConfig.value.mode === 'offline'
-  aiProviderMessage.value = aiProviderConfig.value.mode === 'offline' ? '离线配置已保存，不会发送网络请求。' : '配置已保存，请点击“测试连接”确认服务状态。'
-  uni.showToast({ title: '模型配置已保存', icon: 'none' })
+  aiProviderMessage.value = aiProviderConfig.value.mode === 'offline' ? tt('writer.components.ai.savedOffline') : tt('writer.components.ai.savedNeedTest')
+  uni.showToast({ title: tt('writer.components.ai.configSavedToast'), icon: 'none' })
 }
 
 async function testAiProvider() {
@@ -1162,14 +1165,14 @@ async function testAiProvider() {
   aiProviderConfig.value = saveProviderConfig(aiProviderConfig.value)
   if (aiProviderConfig.value.mode === 'offline') {
     aiProviderConnected.value = true
-    aiProviderMessage.value = '离线模式无需连接模型服务。'
+    aiProviderMessage.value = tt('writer.components.ai.noConnectionNeeded')
     return
   }
   aiProviderTesting.value = true
-  aiProviderMessage.value = '正在测试模型连接…'
+  aiProviderMessage.value = tt('writer.components.ai.testingConnection')
   const result = await testConnection(aiProviderConfig.value)
   aiProviderConnected.value = Boolean(result.ok)
-  aiProviderMessage.value = result.message || (result.ok ? '模型连接成功。' : '模型连接失败。')
+  aiProviderMessage.value = result.message || (result.ok ? tt('writer.components.ai.connectionSuccess') : tt('writer.components.ai.connectionFailed'))
   aiProviderTesting.value = false
 }
 
@@ -1216,6 +1219,43 @@ const workflowSteps = [
   { key: 'check', label: '质量检测', icon: '⑥' },
   { key: 'publish', label: '导出发布', icon: '⑦' }
 ]
+
+const briefOptionKeys = {
+  audience: { '大众读者': 'general', '专业人士': 'professional', '管理层': 'management', '学生群体': 'student', '潜在消费者': 'consumer' },
+  platform: { '微信公众号': 'wechat', '小红书': 'xhs', '知乎': 'zhihu', '短视频口播': 'video', '商务邮件': 'email', '论文/报告': 'paper' },
+  purpose: { '知识分享': 'knowledge', '产品种草': 'product', '销售转化': 'sales', '工作汇报': 'report', '观点说服': 'persuade', '品牌传播': 'brand' },
+  style: { '专业可信': 'professional', '轻松口语': 'casual', '犀利观点': 'sharp', '温暖故事': 'warm', '简洁高效': 'concise', '品牌高级': 'premium' },
+  person: { '第一人称': 'first', '第二人称': 'second', '第三人称': 'third', '客观叙述': 'objective' },
+  density: { '轻阅读': 'light', '标准': 'standard', '深度': 'deep' },
+  creativity: { '严谨': 'strict', '平衡': 'balanced', '脑洞': 'creative' }
+}
+
+function briefOptionLabel(group, value) {
+  const key = briefOptionKeys[group]?.[value]
+  return key ? tt(`writer.options.brief.${group}.${key}`) : value
+}
+
+function workflowLabel(step) {
+  return tt(`writer.options.workflow.${step.key}`)
+}
+
+function templateGenreLabel(template) {
+  const genre = (SUB_GENRES[template.module] || []).find(item => item.key === template.genre)
+  return genre ? getLocalText(genre) : template.genre
+}
+
+function templateText(template, field) {
+  return tt(`writer.templates.${template.id}.${field}`)
+}
+
+function writingPlatformLabel(platform) {
+  return platform?.key ? tt(`writer.options.platform.${platform.key}`) : platform?.label || ''
+}
+
+function platformDisplay(value) {
+  const platform = WRITING_PLATFORMS.find(item => item.key === value || item.label === value)
+  return writingPlatformLabel(platform) || value
+}
 
 // 项目记忆：长期内容按工作区保存，本次注入只由页面临时开关控制。
 const projectMemoryList = ref([])
@@ -1333,18 +1373,18 @@ const {
 
 const activeProjectMemory = computed(() => getProjectMemory(projectMemoryList.value, activeWorkspaceId.value))
 const memoryInjectionSummary = computed(() => {
-  if (!memoryInjectionEnabled.value) return '本次生成不会带入项目记忆，长期记忆不会被删除。'
+  if (!memoryInjectionEnabled.value) return tt('writer.components.memory.disabledSummary')
   const memory = activeProjectMemory.value
   const parts = []
-  if (memory.positioning) parts.push('定位')
-  if (memory.targetReader) parts.push('读者')
-  if (memory.glossary.length) parts.push(`${memory.glossary.length} 条术语`)
-  if (memory.bannedWords.length) parts.push(`${memory.bannedWords.length} 条禁用词`)
-  if (memory.sellingPoints.length) parts.push(`${memory.sellingPoints.length} 条卖点`)
-  if (memory.toneNotes) parts.push('语气')
-  if (memory.structurePrefs) parts.push('结构偏好')
-  if (memory.confirmedFacts.length) parts.push(`${memory.confirmedFacts.length} 条人工确认事实`)
-  return parts.length ? `本次将带入：${parts.join(' / ')}` : '当前工作区暂无可带入的项目记忆。'
+  if (memory.positioning) parts.push(tt('writer.components.memory.summaryPositioning'))
+  if (memory.targetReader) parts.push(tt('writer.components.memory.summaryReader'))
+  if (memory.glossary.length) parts.push(tt('writer.components.memory.summaryGlossary', { count: memory.glossary.length }))
+  if (memory.bannedWords.length) parts.push(tt('writer.components.memory.summaryBanned', { count: memory.bannedWords.length }))
+  if (memory.sellingPoints.length) parts.push(tt('writer.components.memory.summarySelling', { count: memory.sellingPoints.length }))
+  if (memory.toneNotes) parts.push(tt('writer.components.memory.summaryTone'))
+  if (memory.structurePrefs) parts.push(tt('writer.components.memory.summaryStructure'))
+  if (memory.confirmedFacts.length) parts.push(tt('writer.components.memory.summaryFacts', { count: memory.confirmedFacts.length }))
+  return parts.length ? tt('writer.components.memory.summaryWith', { parts: parts.join(' / ') }) : tt('writer.components.memory.emptySummary')
 })
 
 function loadProjectMemory() {
@@ -1362,7 +1402,7 @@ function updateProjectMemory(memory) {
 function saveCurrentProjectMemory() {
   updateProjectMemory(activeProjectMemory.value)
   saveProjectMemory()
-  uni.showToast({ title: '项目记忆已保存', icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.projectMemorySaved'), icon: 'none' })
 }
 
 function toggleMemoryInjection() {
@@ -1373,14 +1413,14 @@ function addProjectConfirmedFact(text) {
   const memory = addConfirmedFact(activeProjectMemory.value, text, activeWorkspaceId.value)
   updateProjectMemory(memory)
   saveProjectMemory()
-  uni.showToast({ title: '已添加人工确认事实', icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.confirmedFactAdded'), icon: 'none' })
 }
 
 function deleteProjectConfirmedFact(factId) {
   const memory = removeConfirmedFact(activeProjectMemory.value, factId, activeWorkspaceId.value)
   updateProjectMemory(memory)
   saveProjectMemory()
-  uni.showToast({ title: '已删除人工确认事实', icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.confirmedFactDeleted'), icon: 'none' })
 }
 
 // 内容日历与选题库
@@ -1414,7 +1454,7 @@ const customReplaceWord = ref('')
 // 提示词库
 const promptCategory = ref('writing')
 const promptExpanded = ref(true)
-const currentPrompts = computed(() => PROMPT_LIBRARY[promptCategory.value] || PROMPT_LIBRARY.writing)
+const currentPrompts = computed(() => getLocalizedPromptLibrary(currentLocale.value || 'zh')[promptCategory.value] || getLocalizedPromptLibrary(currentLocale.value || 'zh').writing)
 
 // 快捷 AI 工具结果
 const quickToolType = ref('')
@@ -1429,16 +1469,30 @@ const titleLabGenerating = ref(false)
 const showReport = ref(false)
 
 // 右侧离线 AI 协作助手
+const assistantWelcomeMessage = computed(() => tt('writer.ui.assistantWelcome'))
 const assistantMessages = ref([
-  { id: 'assistant_welcome', role: 'assistant', text: '你好，我是 FlowWrite AI 协作助手。你可以让我生成标题、规划大纲、续写正文、润色段落或检查风险表述。' }
+  { id: 'assistant_welcome', role: 'assistant', text: assistantWelcomeMessage.value }
 ])
 const assistantInput = ref('')
 const assistantLoading = ref(false)
-const assistantSuggestions = ['帮我生成 10 个标题', '把当前文章改成小红书风格', '帮我续写下一段', '检查全文风险词']
+const assistantSuggestions = computed(() => [
+  tt('writer.ui.assistantSuggestionTitles'),
+  tt('writer.ui.assistantSuggestionStyle'),
+  tt('writer.ui.assistantSuggestionContinue'),
+  tt('writer.ui.assistantSuggestionRisk')
+])
+watch(currentLocale, (locale, previousLocale) => {
+  if (locale === previousLocale || assistantMessages.value.length !== 1 || assistantMessages.value[0].id !== 'assistant_welcome') return
+  assistantMessages.value[0].text = assistantWelcomeMessage.value
+})
+
+watch(currentLocale, locale => {
+  instructionExamples.value = getInstructionExamples(locale || 'zh')
+})
 
 // 快捷指令：解析、确认和批次执行状态独立于普通助手与单次生成锁。
 const instructionInput = ref('')
-const instructionExamples = ref(getInstructionExamples())
+const instructionExamples = ref(getInstructionExamples(currentLocale.value || 'zh'))
 const instructionParsing = ref(false)
 const instructionParseState = ref({ status: 'idle', confidence: 0, message: '', unresolved: [] })
 const instructionPlan = ref([])
@@ -1518,6 +1572,7 @@ function cloneInstructionValue(value) {
 
 function getInstructionContext() {
   return {
+    locale: currentLocale.value || 'zh',
     topic: topicText.value.trim() || currentInspirations.value[0] || '',
     hasText: Boolean(fullTextContent.value.trim() || articleBlocks.value.length),
     activeBlockId: activeBlockId.value,
@@ -1621,7 +1676,7 @@ async function parseInstructionRequest() {
   if (instructionParsing.value || instructionExecution.value.status === 'running') return
   const input = instructionInput.value.trim()
   if (!input) {
-    parseInstructionContextError('请输入一条快捷指令', ['例如：生成 5 个标题'])
+    parseInstructionContextError(tt('writer.ui.messages.instructionInputRequired'), [tt('writer.ui.messages.instructionExample')])
     return
   }
   instructionParsing.value = true
@@ -1632,19 +1687,19 @@ async function parseInstructionRequest() {
   if (aiProviderConfig.value.mode === 'offline') {
     result = parseInstruction(input, context)
   } else if (!instructionProviderConnected.value) {
-    result = { ok: false, confidence: 0, plan: [], unresolved: ['当前模型尚未通过连接测试，不能进行联网指令解析'] }
+    result = { ok: false, confidence: 0, plan: [], unresolved: [tt('writer.ui.messages.instructionConnectionRequired')] }
   } else {
     const providerResult = await runAiTask('parseIntent', { input, ...context }, aiProviderConfig.value)
     result = providerResult.ok
       ? parseProviderPlan(providerResult.content, context)
-      : { ok: false, confidence: 0, plan: [], unresolved: [providerResult.error?.message || '模型指令解析失败'] }
+      : { ok: false, confidence: 0, plan: [], unresolved: [providerResult.error?.message || tt('writer.ui.messages.instructionParseFailed')] }
   }
   instructionParsing.value = false
   instructionPlan.value = result.plan || []
   instructionParseState.value = {
     status: result.plan && result.plan.length ? 'review' : 'error',
     confidence: Number(result.confidence || 0),
-    message: result.ok ? '计划已生成，请确认后执行。' : (result.unresolved || []).join('；') || '没有完全理解，请确认或改写指令。',
+    message: result.ok ? tt('writer.ui.messages.instructionPlanReady') : (result.unresolved || []).join(currentLocale.value === 'ru' ? '; ' : '；') || tt('writer.ui.messages.instructionFallback'),
     unresolved: result.unresolved || []
   }
   instructionExecution.value = { status: 'idle', currentIndex: -1, completedCount: 0, currentDescription: '', message: '' }
@@ -1652,7 +1707,7 @@ async function parseInstructionRequest() {
 
 function confirmInstructionPlan() {
   if (instructionParseState.value.status !== 'review' || instructionParseState.value.confidence < 0.7 || instructionParseState.value.unresolved.length || instructionPlan.value.length === 0) {
-    uni.showToast({ title: '没有完全理解，请确认或改写指令', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.instructionNotUnderstood'), icon: 'none' })
     return
   }
   if (instructionExecution.value.status === 'running') return
@@ -1674,7 +1729,7 @@ function executeNextInstructionStep() {
   if (!isInstructionBatchValid()) return
   const index = instructionExecution.value.currentIndex
   if (index >= instructionPlan.value.length) {
-    instructionExecution.value = { ...instructionExecution.value, status: 'completed', currentIndex: -1, currentDescription: '', message: '快捷指令已完成，可选择整体回滚。' }
+    instructionExecution.value = { ...instructionExecution.value, status: 'completed', currentIndex: -1, currentDescription: '', message: tt('writer.ui.messages.instructionCompleted') }
     instructionRunTimer = null
     return
   }
@@ -1683,7 +1738,7 @@ function executeNextInstructionStep() {
   instructionExecution.value = { ...instructionExecution.value, currentIndex: index, currentDescription: step.description, message: '' }
   try {
     const result = executeInstructionStep(step)
-    instructionStepResults.value = [...instructionStepResults.value, { index, action: step.action, status: 'completed', message: result || '步骤已完成' }]
+    instructionStepResults.value = [...instructionStepResults.value, { index, action: step.action, status: 'completed', message: result || tt('writer.ui.messages.instructionStepDone') }]
     instructionExecution.value = { ...instructionExecution.value, completedCount: index + 1 }
     instructionRunTimer = setTimeout(() => {
       instructionRunTimer = null
@@ -1693,15 +1748,15 @@ function executeNextInstructionStep() {
       }
     }, 120)
   } catch (error) {
-    instructionExecution.value = { ...instructionExecution.value, status: 'failed', currentDescription: step.description, message: error?.message || '步骤执行失败' }
-    instructionStepResults.value = [...instructionStepResults.value, { index, action: step.action, status: 'failed', message: error?.message || '步骤执行失败' }]
+    instructionExecution.value = { ...instructionExecution.value, status: 'failed', currentDescription: step.description, message: error?.message || tt('writer.ui.messages.instructionStepFailed') }
+    instructionStepResults.value = [...instructionStepResults.value, { index, action: step.action, status: 'failed', message: error?.message || tt('writer.ui.messages.instructionStepFailed') }]
     instructionRunTimer = null
   }
 }
 
 function replaceInstructionText(text, reasonText) {
   const value = String(text || '').trim()
-  if (!value) throw new Error('没有可采用的正文结果')
+  if (!value) throw new Error(tt('writer.ui.messages.instructionNoTextResult'))
   const parts = value.split('\n\n').filter(part => part.trim())
   articleBlocks.value = reuseBlockIds(parts.map((part, index) => ({
     type: index === 0 ? 'title' : (/^(?:一、|二、|三、|四、|五、|六、|七、|八、|九、|十、|\d+\.)/.test(part.trim()) ? 'heading' : 'paragraph'),
@@ -1728,63 +1783,62 @@ function executeInstructionStep(step) {
     syncFullTextFromBlocks()
     isEditMode.value = false
     saveCurrentVersion({ silent: true, reasonType: 'instruction', reasonText: step.description })
-    return '正文已更新并保存为新版本'
+    return tt('writer.ui.messages.instructionGenerated')
   }
   if (step.action === 'rewriteBlock' || step.action === 'expand') {
     const block = articleBlocks.value.find(item => item.id === step.params.blockId) || articleBlocks.value.find(item => item.id === activeBlockId.value)
-    if (!block) throw new Error('当前计划找不到要改写的段落')
+    if (!block) throw new Error(tt('writer.ui.messages.instructionBlockMissing'))
     block.text = rewriteBlock(block, step.params.action || (step.action === 'expand' ? 'expand' : 'polish'), topic, lang)
     syncFullTextFromBlocks()
     saveCurrentVersion({ silent: true, reasonType: 'instruction', reasonText: step.description, blockId: block.id })
-    return '目标段落已更新并保存为新版本'
+    return tt('writer.ui.messages.instructionBlockUpdated')
   }
   if (step.action === 'compress') {
     if (step.params.target === 'fullText') {
       const reply = getWritingAssistantReply(`压缩全文到 ${step.params.maxLength || 500} 字`, { topic, text: fullTextContent.value, blocks: articleBlocks.value, lang })
-      if (reply.action !== 'compress' || !reply.payload) throw new Error('本地规则未生成可采用的压缩结果')
+      if (reply.action !== 'compress' || !reply.payload) throw new Error(tt('writer.ui.messages.instructionCompressFailed'))
       replaceInstructionText(reply.payload, step.description)
-      return '全文压缩结果已采用并保存为新版本'
+      return tt('writer.ui.messages.instructionFullCompressed')
     }
     const block = articleBlocks.value.find(item => item.id === step.params.blockId) || articleBlocks.value.find(item => item.id === activeBlockId.value)
-    if (!block) throw new Error('当前计划找不到要压缩的段落')
+    if (!block) throw new Error(tt('writer.ui.messages.instructionBlockMissing'))
     block.text = rewriteBlock(block, 'summarize', topic, lang)
     syncFullTextFromBlocks()
     saveCurrentVersion({ silent: true, reasonType: 'instruction', reasonText: step.description, blockId: block.id })
-    return '目标段落已压缩并保存为新版本'
+    return tt('writer.ui.messages.instructionCompressed')
   }
   if (step.action === 'adapt') {
-    if (!fullTextContent.value) throw new Error('平台转换需要先有正文')
+    if (!fullTextContent.value) throw new Error(tt('writer.ui.messages.instructionNeedBodyForAdapt'))
     selectedAdaptPlatform.value = step.params.platform
-    adaptedResult.value = adaptForPlatform(fullTextContent.value, step.params.platform, topic)
+    adaptedResult.value = adaptForPlatform(fullTextContent.value, step.params.platform, topic, lang)
     adapterOpen.value = true
-    return '已生成独立平台适配预览，原稿未覆盖'
+    return tt('writer.ui.messages.instructionAdapted')
   }
   if (step.action === 'titles') {
     generateTitleLabResults('titles')
     if (step.params.count) titleLabTitles.value = titleLabTitles.value.slice(0, step.params.count)
-    return '标题候选已生成，等待手动采用'
+    return tt('writer.ui.messages.instructionTitlesGenerated')
   }
   if (step.action === 'outline') {
-    quickOutline.value = generateOutlineDraft(topic)
-    editableOutline.value = JSON.parse(JSON.stringify(quickOutline.value))
+    quickOutline.value = generateOutlineDraft(topic, lang)
     outlineEditorOpen.value = true
     quickToolType.value = 'outline'
-    return '大纲预览已生成，正文未覆盖'
+    return tt('writer.ui.messages.instructionOutlineGenerated')
   }
   if (step.action === 'publish') {
-    if (!fullTextContent.value) throw new Error('生成发布物料需要先有正文')
+    if (!fullTextContent.value) throw new Error(tt('writer.ui.messages.instructionNeedBodyForPublish'))
     publishToolOpen.value = true
     generatePublishToolkit()
-    return '发布工具箱已更新，不会自动发布'
+    return tt('writer.ui.messages.instructionPublishUpdated')
   }
   if (step.action === 'template') {
     const templates = [...customTemplates.value, ...PRESET_TEMPLATES]
     const template = templates.find(item => item.title === step.params.templateName || item.id === step.params.templateName)
-    if (!template) throw new Error(`未找到模板“${step.params.templateName}”`)
+    if (!template) throw new Error(tt('writer.ui.messages.instructionTemplateMissing', { name: step.params.templateName }))
     applyTemplateConfig(template, false)
-    return '创作配置已套用，尚未自动生成正文'
+    return tt('writer.ui.messages.instructionTemplateApplied')
   }
-  throw new Error('计划动作不在页面执行白名单中')
+  throw new Error(tt('writer.ui.messages.instructionActionBlocked'))
 }
 
 function cancelInstructionBatch() {
@@ -1792,7 +1846,7 @@ function cancelInstructionBatch() {
   instructionRunTimer = null
   if (instructionCancelToken) instructionCancelToken.cancelled = true
   if (instructionExecution.value.status === 'running') {
-    instructionExecution.value = { ...instructionExecution.value, status: 'cancelled', message: `已中断，已完成 ${instructionExecution.value.completedCount || 0} 步，可整体回滚。` }
+    instructionExecution.value = { ...instructionExecution.value, status: 'cancelled', message: tt('writer.ui.messages.instructionCancelled', { count: instructionExecution.value.completedCount || 0 }) }
   }
 }
 
@@ -1801,7 +1855,7 @@ function rollbackInstructionBatch() {
   cancelInstructionBatch()
   applyInstructionSnapshot(instructionBaseline.value)
   instructionStepResults.value = instructionStepResults.value.map(item => ({ ...item, status: 'rolled_back' }))
-  instructionExecution.value = { status: 'rolled_back', currentIndex: -1, completedCount: 0, currentDescription: '', message: '已回滚到快捷指令执行前的状态。' }
+  instructionExecution.value = { status: 'rolled_back', currentIndex: -1, completedCount: 0, currentDescription: '', message: tt('writer.ui.messages.instructionRolledBack') }
   instructionBaseline.value = null
   instructionUndoStack.value = []
 }
@@ -1852,21 +1906,21 @@ function applyAuditSnapshot(snapshot) {
 
 function acceptAuditIssue(issue) {
   if (!issue || !issue.suggestion || isEditMode.value) {
-    if (isEditMode.value) uni.showToast({ title: '请先切回预览分段，再接受规则建议', icon: 'none' })
+    if (isEditMode.value) uni.showToast({ title: tt('writer.ui.messages.editModeAuditWarning'), icon: 'none' })
     return
   }
   const block = articleBlocks.value.find(item => item.id === issue.blockId)
   if (!block) {
-    uni.showToast({ title: '当前建议无法定位原段落，请先刷新自检结果', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.auditBlockNotFound'), icon: 'none' })
     return
   }
   ensureAuditOriginalSnapshot()
   auditUndoStack.value.push(createAuditSnapshot())
   block.text = issue.suggestion
   syncFullTextFromBlocks()
-  saveCurrentVersion({ silent: true, reasonType: 'audit', reasonText: `接受规则建议：${issue.title}`, blockId: issue.blockId, auditIssueIds: [issue.id] })
+  saveCurrentVersion({ silent: true, reasonType: 'audit', reasonText: tt('writer.ui.messages.reasonAcceptRule', { title: issue.title }), blockId: issue.blockId, auditIssueIds: [issue.id] })
   if (!auditAcceptedIssueIds.value.includes(issue.id)) auditAcceptedIssueIds.value.push(issue.id)
-  uni.showToast({ title: '已接受规则建议，原稿快照已保存', icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.auditAccepted'), icon: 'none' })
 }
 
 function ignoreAuditIssue(issue) {
@@ -1878,14 +1932,14 @@ function undoAuditChange() {
   if (auditUndoStack.value.length === 0) return
   const snapshot = auditUndoStack.value.pop()
   applyAuditSnapshot(snapshot)
-  uni.showToast({ title: '已撤销上一步规则修改', icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.auditUndone'), icon: 'none' })
 }
 
 function restoreAuditOriginal() {
   if (!auditOriginalSnapshot.value) return
   applyAuditSnapshot(auditOriginalSnapshot.value)
   auditUndoStack.value = []
-  uni.showToast({ title: '已还原进入自检前的原稿', icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.auditRestored'), icon: 'none' })
 }
 
 function applyAuditSuggestion(currentText, originalText, issue) {
@@ -1910,12 +1964,12 @@ function applyAuditSuggestion(currentText, originalText, issue) {
 
 function acceptAllHighAuditIssues() {
   if (isEditMode.value) {
-    uni.showToast({ title: '请先切回预览分段，再接受规则建议', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.editModeAuditWarning'), icon: 'none' })
     return
   }
   const highIssues = writingAuditIssues.value.filter(issue => issue.severity === 'high' && issue.suggestion && !auditIgnoredIssueIds.value.includes(issue.id))
   if (highIssues.length === 0) {
-    uni.showToast({ title: '当前没有可自动接受的高危建议', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.auditNoHighSuggestions'), icon: 'none' })
     return
   }
   ensureAuditOriginalSnapshot()
@@ -1947,26 +2001,26 @@ function acceptAllHighAuditIssues() {
   })
   if (changedBlockIds.length === 0) {
     auditUndoStack.value.pop()
-    uni.showToast({ title: '当前高危建议均无法安全合并到正文', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.auditCannotMerge'), icon: 'none' })
     return
   }
   syncFullTextFromBlocks()
   saveCurrentVersion({
     silent: true,
     reasonType: 'audit',
-    reasonText: '批量接受高危规则建议',
+    reasonText: tt('writer.ui.messages.reasonBatchAcceptHigh'),
     changedBlockIds: [...new Set(changedBlockIds)],
     changeReason: appliedIssues.map(issue => ({
       blockId: issue.blockId,
       type: 'audit',
-      text: `接受规则建议：${issue.title}`,
+      text: tt('writer.ui.messages.reasonAcceptRule', { title: issue.title }),
       auditIssueIds: [issue.id]
     }))
   })
   appliedIssues.forEach(issue => {
     if (!auditAcceptedIssueIds.value.includes(issue.id)) auditAcceptedIssueIds.value.push(issue.id)
   })
-  uni.showToast({ title: `已批量接受 ${appliedIssues.length} 条高危建议，原稿快照已保存`, icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.auditBatchAccepted', { count: appliedIssues.length }), icon: 'none' })
 }
 
 const {
@@ -2023,7 +2077,7 @@ function loadDraft(draft) {
 function branchFromDraft(draft) {
   if (!draft) return
   loadDraft(draft)
-  uni.showToast({ title: `已载入第${draft.round || 1}轮，下一次修改将从此版本分支`, icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.draftBranched', { round: draft.round || 1 }), icon: 'none' })
 }
 
 let typingTimer = null
@@ -2054,7 +2108,7 @@ function applyPresetTemplate(tmpl) {
 
 const currentModuleName = computed(() => {
   const mod = CREATION_MODULES.find(m => m.key === currentModule.value)
-  return mod ? mod.zh : '深度长文'
+  return mod ? getLocalText(mod) : tt('writer.ui.defaultScene')
 })
 
 const recallTopic = computed(() => [topicText.value, brief.value.keywords, currentModuleName.value].map(item => String(item || '').trim()).filter(Boolean).join(' '))
@@ -2087,10 +2141,10 @@ const citationEntries = computed(() => {
   return workspaceSources.value.filter(source => sourceIds.has(source.id)).map(source => {
     const claimCount = (claimIdsBySource[source.id] || []).length
     const blockCount = (blockIdsBySource[source.id] || []).length
-    const status = source.verified ? '已人工核对' : '待人工核对'
-    const relationParts = [`来源状态：${status}`]
-    if (claimCount) relationParts.push(`人工关联事实 ${claimCount} 项`)
-    if (blockCount) relationParts.push(`段落映射 ${blockCount} 段`)
+    const status = source.verified ? tt('writer.components.source.verifiedState') : tt('writer.components.source.pendingState')
+    const relationParts = [tt('writer.ui.messages.citationStatus', { status })]
+    if (claimCount) relationParts.push(tt('writer.ui.messages.citationConfirmed', { count: claimCount }))
+    if (blockCount) relationParts.push(tt('writer.ui.messages.citationBlocks', { count: blockCount }))
     return { source, citation: buildSourceCitation(source), relationText: relationParts.join(' · ') }
   })
 })
@@ -2099,18 +2153,11 @@ const currentSubGenres = computed(() => {
   return SUB_GENRES[currentModule.value] || SUB_GENRES.article
 })
 
-const currentTopicPlaceholder = computed(() => {
-  if (currentModule.value === 'social') return '例如：打工人如何高效自律、好用的AI神器安利、我的独居生活...'
-  if (currentModule.value === 'workplace') return '例如：关于数字商城系统推进汇报、年度个人业绩总结、业务合作提案...'
-  if (currentModule.value === 'ecommerce') return '例如：智能AI软件终身授权、人体工学机械键盘、降噪无线耳机...'
-  if (currentModule.value === 'academic') return '例如：数字化转型对组织韧性的影响机制、用户行为的多维影响因素...'
-  if (currentModule.value === 'life') return '例如：公司年会演讲、给长辈的新年祝福、事假申请说明、产品经理岗求职...'
-  return '例如：AI工具重塑个人生产力、现代人的深度思考法、自律与自由的底层逻辑...'
-})
+const currentTopicPlaceholder = computed(() => tt(`writer.ui.topicPlaceholder.${currentModule.value}`))
 
 const textAnalysis = computed(() => {
   if (!fullTextContent.value) return null
-  return analyzeTextHealth(fullTextContent.value)
+  return analyzeTextHealth(fullTextContent.value, currentLocale.value || 'zh')
 })
 
 const currentSynonyms = computed(() => {
@@ -2120,7 +2167,7 @@ const currentSynonyms = computed(() => {
 
 const currentInspirations = computed(() => {
   const loc = currentLocale.value || 'zh'
-  return INSPIRATION_TOPICS[loc] || INSPIRATION_TOPICS.zh
+  return INSPIRATION_TOPICS[loc] || INSPIRATION_TOPICS.en || INSPIRATION_TOPICS.zh
 })
 
 const workspaceIdeas = computed(() => contentIdeas.value.filter(item => !item.workspaceId || item.workspaceId === activeWorkspaceId.value))
@@ -2128,14 +2175,15 @@ const filteredContentIdeas = computed(() => ideaStatusFilter.value === 'all' ? w
 const workspaceTemplates = computed(() => customTemplates.value.filter(item => !item.workspaceId || item.workspaceId === activeWorkspaceId.value))
 
 function getLocalText(obj) {
+  if (!obj) return ''
   const loc = currentLocale.value || 'zh'
-  return obj[loc] || obj.zh || obj.en
+  return obj[loc] || obj.en || obj.ru || obj.zh || ''
 }
 
 const readingTimeText = computed(() => {
   const count = fullTextContent.value ? fullTextContent.value.length : 0
   const minutes = Math.max(1, Math.ceil(count / 300))
-  return `约 ${minutes} 分钟阅读`
+  return tt('writer.ui.readingTime', { minutes })
 })
 
 const generationState = computed(() => {
@@ -2146,24 +2194,38 @@ const generationState = computed(() => {
 
 const stateLabel = computed(() => {
   if (isGenerating.value) {
-    return isTyping.value ? '流式创作输出中...' : '构思大纲中...'
+    return isTyping.value ? tt('writer.ui.streaming') : tt('writer.ui.outlineThinking')
   }
-  if (articleBlocks.value.length > 0) return '创作完成（支持局部微调）'
-  return '就绪，等待创作'
+  if (articleBlocks.value.length > 0) return tt('writer.ui.completedWithTune')
+  return tt('writer.ui.ready')
 })
 
 function buildProjectMemoryContext(memory) {
+  const separator = currentLocale.value === 'ru' ? ', ' : '、'
+  const clauseSeparator = currentLocale.value === 'ru' ? '; ' : '；'
+  const labels = {
+    positioning: tt('writer.components.memory.context.positioning'),
+    reader: tt('writer.components.memory.context.reader'),
+    glossary: tt('writer.components.memory.context.glossary'),
+    sellingPoints: tt('writer.components.memory.context.sellingPoints'),
+    tone: tt('writer.components.memory.context.tone'),
+    structure: tt('writer.components.memory.context.structure'),
+    constraints: tt('writer.components.memory.context.constraints'),
+    bannedWords: tt('writer.components.memory.context.bannedWords'),
+    confirmedFacts: tt('writer.components.memory.context.confirmedFacts'),
+    title: tt('writer.components.memory.context.title')
+  }
   const lines = []
-  if (memory.positioning) lines.push(`品牌定位：${memory.positioning}`)
-  if (memory.targetReader) lines.push(`目标读者：${memory.targetReader}`)
-  if (memory.glossary.length) lines.push(`常用术语：${memory.glossary.join('、')}`)
-  if (memory.sellingPoints.length) lines.push(`产品卖点：${memory.sellingPoints.join('、')}`)
-  if (memory.toneNotes) lines.push(`品牌语气：${memory.toneNotes}`)
-  if (memory.structurePrefs) lines.push(`常用结构：${memory.structurePrefs}`)
-  if (memory.avoidList.length) lines.push(`创作约束：${memory.avoidList.join('；')}`)
-  if (memory.bannedWords.length) lines.push(`项目禁用词：${memory.bannedWords.join('、')}`)
-  if (memory.confirmedFacts.length) lines.push(`用户已人工确认的事实（仍请按发布场景复核）：${memory.confirmedFacts.map(item => item.text).join('；')}`)
-  return lines.length ? `项目记忆（当前工作区）：\n${lines.join('\n')}` : ''
+  if (memory.positioning) lines.push(`${labels.positioning}: ${memory.positioning}`)
+  if (memory.targetReader) lines.push(`${labels.reader}: ${memory.targetReader}`)
+  if (memory.glossary.length) lines.push(`${labels.glossary}: ${memory.glossary.join(separator)}`)
+  if (memory.sellingPoints.length) lines.push(`${labels.sellingPoints}: ${memory.sellingPoints.join(separator)}`)
+  if (memory.toneNotes) lines.push(`${labels.tone}: ${memory.toneNotes}`)
+  if (memory.structurePrefs) lines.push(`${labels.structure}: ${memory.structurePrefs}`)
+  if (memory.avoidList.length) lines.push(`${labels.constraints}: ${memory.avoidList.join(clauseSeparator)}`)
+  if (memory.bannedWords.length) lines.push(`${labels.bannedWords}: ${memory.bannedWords.join(separator)}`)
+  if (memory.confirmedFacts.length) lines.push(`${labels.confirmedFacts} (${tt('writer.components.memory.context.reviewHint')}): ${memory.confirmedFacts.map(item => item.text).join(clauseSeparator)}`)
+  return lines.length ? `${labels.title}:\n${lines.join('\n')}` : ''
 }
 
 function mergeAvoidWords(existing, bannedWords) {
@@ -2219,13 +2281,13 @@ function getVersionGenerationConfig(type) {
 function useRecalledMaterial(item) {
   if (!item || selectedMaterialIds.value.includes(item.id)) return
   toggleMaterial(item.id)
-  uni.showToast({ title: '已选用推荐素材', icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.materialSelected'), icon: 'none' })
 }
 
 function useRecalledSource(item) {
   if (!item || selectedSourceIds.value.includes(item.id)) return
   toggleSource(item.id)
-  uni.showToast({ title: '已选用推荐来源，请人工确认', icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.sourceSelected'), icon: 'none' })
 }
 
 function confirmClaimSource(payload) {
@@ -2237,13 +2299,13 @@ function confirmClaimSource(payload) {
   const current = claimLinks.value[claimId] || { sourceIds: [], status: 'unverified' }
   const sourceIds = Array.from(new Set([...(current.sourceIds || []), sourceId]))
   claimLinks.value = { ...claimLinks.value, [claimId]: { sourceIds, status: 'confirmed' } }
-  uni.showToast({ title: '已建立人工关联，请继续核对来源', icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.claimLinked'), icon: 'none' })
 }
 
 function markClaimNoSource(claimId) {
   if (!claimId) return
   claimLinks.value = { ...claimLinks.value, [claimId]: { sourceIds: [], status: 'no-source' } }
-  uni.showToast({ title: '已标记为暂无来源，不代表事实成立', icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.claimNoSource'), icon: 'none' })
 }
 
 function toggleBlockSource(payload) {
@@ -2256,7 +2318,7 @@ function toggleBlockSource(payload) {
 }
 
 function refreshClaimMappings() {
-  uni.showToast({ title: '已按当前正文重新提取待核验事实', icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.claimsRefreshed'), icon: 'none' })
 }
 
 function getBlockSources(blockId) {
@@ -2267,15 +2329,16 @@ function getBlockSources(blockId) {
 function copyCitationList(format = 'text') {
   citationExportFormat.value = format
   if (!citationEntries.value.length) {
-    uni.showToast({ title: '暂无可复制的引用清单', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.citationEmpty'), icon: 'none' })
     return
   }
   const lines = citationEntries.value.map((entry, index) => {
     const prefix = `${index + 1}. ${entry.citation}`
     return format === 'markdown' ? `${prefix}\n   - ${entry.relationText}` : `${prefix}\n${entry.relationText}`
   })
-  const output = format === 'markdown' ? `## 引用清单\n\n${lines.join('\n\n')}` : `引用清单\n\n${lines.join('\n\n')}`
-  uni.setClipboardData({ data: output, success: () => uni.showToast({ title: `${format === 'markdown' ? 'Markdown' : '纯文本'}引用清单已复制`, icon: 'none' }) })
+  const output = format === 'markdown' ? `## ${tt('writer.components.claim.citationList')}\n\n${lines.join('\n\n')}` : `${tt('writer.components.claim.citationList')}\n\n${lines.join('\n\n')}`
+  const formatLabel = format === 'markdown' ? tt('writer.ui.messages.formatMarkdown') : tt('writer.ui.messages.formatPlainText')
+  uni.setClipboardData({ data: output, success: () => uni.showToast({ title: tt('writer.ui.messages.citationCopied', { format: formatLabel }), icon: 'none' }) })
 }
 
 const currentWorkflowStep = computed(() => {
@@ -2302,7 +2365,7 @@ function workflowStepDone(key) {
 function handleWorkflowStep(stepKey) {
   if (stepKey === 'topic') {
     briefExpanded.value = true
-    uni.showToast({ title: '请先填写文章主题和创作简报', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.topicAndBriefRequired'), icon: 'none' })
   } else if (stepKey === 'outline') {
     runQuickTool('outline')
     openOutlineEditor()
@@ -2312,12 +2375,12 @@ function handleWorkflowStep(stepKey) {
     const target = articleBlocks.value.find(block => block.type === 'paragraph')
     if (target) {
       activeBlockId.value = target.id
-      uni.showToast({ title: '已选中首个段落，可使用下方 AI 微调工具', icon: 'none' })
+      uni.showToast({ title: tt('writer.ui.messages.firstParagraphSelected'), icon: 'none' })
     } else {
-      uni.showToast({ title: '请先生成正文', icon: 'none' })
+      uni.showToast({ title: tt('writer.ui.messages.bodyRequired'), icon: 'none' })
     }
   } else if (stepKey === 'check') {
-    if (!fullTextContent.value) return uni.showToast({ title: '请先生成正文', icon: 'none' })
+    if (!fullTextContent.value) return uni.showToast({ title: tt('writer.ui.messages.bodyRequired'), icon: 'none' })
     showReport.value = true
   } else if (stepKey === 'publish') {
     openPlatformAdapter()
@@ -2330,10 +2393,10 @@ function selectInspiration(item) {
 
 // ===== 提示词库交互 =====
 function copyPrompt(p) {
-  const text = p.prompt.replace(/\{主题\}/g, topicText.value.trim() || '你的主题')
+  const text = p.prompt.replace(/\{主题\}|\{тема\}/g, topicText.value.trim() || (currentLocale.value === 'ru' ? 'ваша тема' : '你的主题'))
   uni.setClipboardData({
     data: text,
-    success: () => uni.showToast({ title: '提示词已复制，可直接粘贴使用', icon: 'none' })
+    success: () => uni.showToast({ title: tt('writer.ui.messages.promptCopied'), icon: 'none' })
   })
 }
 
@@ -2341,7 +2404,7 @@ function usePromptTopic(p) {
   // 把提示词标题作为创作方向填入主题框，便于直接生成
   const guess = p.title.replace(/生成器|生成|模板|框架|公式/g, '').trim()
   topicText.value = guess || p.title
-  uni.showToast({ title: `已载入：${p.title}`, icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.promptLoaded', { title: p.title }), icon: 'none' })
 }
 
 const STORAGE_KEY_CONTENT_IDEAS = 'flowwrite_content_calendar'
@@ -2360,18 +2423,18 @@ function loadContentIdeas() {
 }
 
 function getIdeaStatusLabel(status) {
-  return ideaStatuses.find(item => item.key === status)?.label || '灵感'
+  return status ? tt(`writer.options.status.${status}`) : tt('writer.components.calendar.inspiration')
 }
 
 function getPlatformLabel(platformKey) {
-  return WRITING_PLATFORMS.find(item => item.key === platformKey)?.label || '未指定平台'
+  return platformKey ? tt(`writer.options.platform.${platformKey}`) : tt('writer.components.calendar.platform')
 }
 
 function saveContentIdea() {
   const title = ideaDraft.value.title.trim()
   const topic = ideaDraft.value.topic.trim()
   if (!title && !topic) {
-    uni.showToast({ title: '请填写选题名称或主题', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.ideaNameRequired'), icon: 'none' })
     return
   }
   const payload = {
@@ -2390,7 +2453,7 @@ function saveContentIdea() {
   saveContentIdeas()
   activeIdeaId.value = ''
   ideaDraft.value = { title: '', topic: '', plannedDate: '', status: 'idea', platformKey: 'wechat', notes: '' }
-  uni.showToast({ title: existing ? '选题已更新' : '选题已保存', icon: 'none' })
+  uni.showToast({ title: existing ? tt('writer.ui.messages.ideaUpdated') : tt('writer.ui.messages.ideaSaved'), icon: 'none' })
 }
 
 function selectContentIdea(idea) {
@@ -2403,7 +2466,7 @@ function selectContentIdea(idea) {
     brief.value.platform = platform.label
     selectedAdaptPlatform.value = platform.key
   }
-  uni.showToast({ title: '已载入选题，可继续编辑简报', icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.ideaLoaded'), icon: 'none' })
 }
 
 function deleteContentIdea(id) {
@@ -2427,7 +2490,7 @@ function loadCustomTemplates() {
 function saveCustomTemplate() {
   const name = customTemplateName.value.trim()
   if (!name) {
-    uni.showToast({ title: '请填写模板名称', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.templateNameRequired'), icon: 'none' })
     return
   }
   customTemplates.value.unshift({
@@ -2446,7 +2509,7 @@ function saveCustomTemplate() {
   customTemplateName.value = ''
   customTemplateDesc.value = ''
   saveCustomTemplates()
-  uni.showToast({ title: '自定义模板已保存', icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.templateSaved'), icon: 'none' })
 }
 
 function applyCustomTemplate(template) {
@@ -2465,13 +2528,13 @@ function runQuickTool(type) {
   const lang = currentLocale.value || 'zh'
 
   if (type === 'titles') {
-    quickTitles.value = generateTitleOptions(topic)
+    quickTitles.value = generateTitleOptions(topic, lang)
     quickToolType.value = ''
     generateTitleLabResults('titles')
     return
   }
   if (type === 'outline') {
-    quickOutline.value = generateOutlineDraft(topic)
+    quickOutline.value = generateOutlineDraft(topic, lang)
     quickToolType.value = 'outline'
     return
   }
@@ -2482,19 +2545,19 @@ function runQuickTool(type) {
   }
   if (type === 'continue') {
     if (articleBlocks.value.length === 0) {
-      uni.showToast({ title: '请先生成正文，再使用续写', icon: 'none' })
+      uni.showToast({ title: tt('writer.ui.messages.bodyBeforeContinue'), icon: 'none' })
       return
     }
-    const added = continueWriting(fullTextContent.value, topic)
+    const added = continueWriting(fullTextContent.value, topic, lang)
     articleBlocks.value.push({ id: createUniqueId('block_continue'), type: 'paragraph', text: added })
     syncFullTextFromBlocks()
-    saveCurrentVersion({ silent: true, reasonType: 'continue', reasonText: '快捷工具续写正文', blockId: articleBlocks.value[articleBlocks.value.length - 1]?.id })
-    uni.showToast({ title: 'AI 已为你续写一段', icon: 'none' })
+    saveCurrentVersion({ silent: true, reasonType: 'continue', reasonText: tt('writer.ui.messages.reasonContinue'), blockId: articleBlocks.value[articleBlocks.value.length - 1]?.id })
+    uni.showToast({ title: tt('writer.ui.messages.continued'), icon: 'none' })
     return
   }
   if (type === 'report') {
     if (!fullTextContent.value) {
-      uni.showToast({ title: '请先生成正文', icon: 'none' })
+      uni.showToast({ title: tt('writer.ui.messages.bodyRequired'), icon: 'none' })
       return
     }
     showReport.value = !showReport.value
@@ -2549,7 +2612,7 @@ function applyTitleLabOpening(candidate) {
     ? introIndex
     : articleBlocks.value.findIndex(block => block && block.type !== 'title' && block.type !== 'heading')
   if (paragraphIndex < 0) {
-    uni.showToast({ title: '请先生成正文，再采用开头方案', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.openingBodyRequired'), icon: 'none' })
     return
   }
   const block = articleBlocks.value[paragraphIndex]
@@ -2558,21 +2621,21 @@ function applyTitleLabOpening(candidate) {
   saveCurrentVersion({
     silent: true,
     reasonType: 'opening_lab',
-    reasonText: `标题实验室采用开头：${candidate.category}`,
+    reasonText: tt('writer.ui.messages.reasonOpening', { category: candidate.category }),
     blockId: block.id
   })
-  uni.showToast({ title: '已采用标题实验室开头方案', icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.openingApplied'), icon: 'none' })
 }
 
 function useQuickTitle(item) {
   if (articleBlocks.value.length > 0 && articleBlocks.value[0].type === 'title') {
     articleBlocks.value[0].text = item.text
     syncFullTextFromBlocks()
-    saveCurrentVersion({ silent: true, reasonType: 'title', reasonText: '快捷工具替换标题', blockId: articleBlocks.value[0].id })
-    uni.showToast({ title: '已替换文章标题', icon: 'none' })
+    saveCurrentVersion({ silent: true, reasonType: 'title', reasonText: tt('writer.ui.messages.reasonReplaceTitle'), blockId: articleBlocks.value[0].id })
+    uni.showToast({ title: tt('writer.ui.messages.titleReplaced'), icon: 'none' })
   } else {
     topicText.value = item.text
-    uni.showToast({ title: '已填入主题框', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.topicFilled'), icon: 'none' })
   }
 }
 
@@ -2580,7 +2643,7 @@ function copyQuickTags() {
   if (quickTags.value.length === 0) return
   uni.setClipboardData({
     data: quickTags.value.join(' '),
-    success: () => uni.showToast({ title: '话题标签已复制', icon: 'none' })
+    success: () => uni.showToast({ title: tt('writer.ui.messages.tagsCopied'), icon: 'none' })
   })
 }
 
@@ -2595,7 +2658,7 @@ function askAssistant(text) {
 }
 
 function clearAssistantMessages() {
-  assistantMessages.value = [{ id: `assistant_welcome_${Date.now()}`, role: 'assistant', text: '对话已清空。请告诉我你想生成、修改或检查什么内容。' }]
+  assistantMessages.value = [{ id: `assistant_welcome_${Date.now()}`, role: 'assistant', text: tt('writer.ui.messages.assistantCleared') }]
 }
 
 function sendAssistantMessage() {
@@ -2609,7 +2672,8 @@ function sendAssistantMessage() {
     text: fullTextContent.value,
     blocks: articleBlocks.value,
     activeBlockId: activeBlockId.value,
-    lang: currentLocale.value || 'zh'
+    lang: currentLocale.value || 'zh',
+    locale: currentLocale.value || 'zh'
   }
   setTimeout(() => {
     const reply = getWritingAssistantReply(query, context)
@@ -2640,8 +2704,8 @@ function replaceFullText(text) {
   })), articleBlocks.value, 'block_assistant')
   syncFullTextFromBlocks()
   isEditMode.value = false
-  saveCurrentVersion({ silent: true, reasonType: 'assistant', reasonText: '协作助手替换全文' })
-  uni.showToast({ title: '已替换当前全文', icon: 'none' })
+  saveCurrentVersion({ silent: true, reasonType: 'assistant', reasonText: tt('writer.ui.messages.reasonAssistantFull') })
+  uni.showToast({ title: tt('writer.ui.messages.assistantFullReplaced'), icon: 'none' })
 }
 
 function applyAssistantAction(message) {
@@ -2658,19 +2722,19 @@ function applyAssistantAction(message) {
     const newBlock = { id: createUniqueId('block_assistant'), type: 'paragraph', text: message.payload || '' }
     articleBlocks.value.push(newBlock)
     syncFullTextFromBlocks()
-    saveCurrentVersion({ silent: true, reasonType: 'assistant', reasonText: '协作助手续写正文', blockId: newBlock.id })
-    uni.showToast({ title: '已追加 AI 续写内容', icon: 'none' })
+    saveCurrentVersion({ silent: true, reasonType: 'assistant', reasonText: tt('writer.ui.messages.reasonAssistantContinue'), blockId: newBlock.id })
+    uni.showToast({ title: tt('writer.ui.messages.assistantContinued'), icon: 'none' })
   } else if (message.action === 'rewrite') {
     const block = articleBlocks.value.find(item => item.id === activeBlockId.value) || articleBlocks.value.find(item => item.type === 'paragraph')
     if (block && message.payload) {
       block.text = message.payload
       syncFullTextFromBlocks()
-      saveCurrentVersion({ silent: true, reasonType: 'assistant', reasonText: '协作助手改写段落', blockId: block.id })
-      uni.showToast({ title: '已采用 AI 修改', icon: 'none' })
+      saveCurrentVersion({ silent: true, reasonType: 'assistant', reasonText: tt('writer.ui.messages.reasonAssistantRewrite'), blockId: block.id })
+      uni.showToast({ title: tt('writer.ui.messages.assistantRewriteApplied'), icon: 'none' })
     }
   } else if (message.action === 'risk') {
     showReport.value = false
-    uni.showToast({ title: message.payload && message.payload.count ? '请查看风险检测卡片' : '暂未发现内置风险词', icon: 'none' })
+    uni.showToast({ title: message.payload && message.payload.count ? tt('writer.ui.messages.riskCard') : tt('writer.ui.messages.riskNone'), icon: 'none' })
   } else if (message.action === 'report') {
     showReport.value = true
   } else if (message.action === 'adapt') {
@@ -2686,7 +2750,7 @@ function applyAssistantAction(message) {
 function openOutlineEditor() {
   if (quickOutline.value.length === 0) {
     const topic = topicText.value.trim() || currentInspirations.value[0]
-    quickOutline.value = generateOutlineDraft(topic)
+    quickOutline.value = generateOutlineDraft(topic, currentLocale.value || 'zh')
   }
   editableOutline.value = JSON.parse(JSON.stringify(quickOutline.value))
   outlineEditorOpen.value = true
@@ -2697,7 +2761,7 @@ function closeOutlineEditor() {
 }
 
 function addOutlineItem(level = 2) {
-  editableOutline.value.push({ level, text: level === 1 ? '新的文章主题' : '新的章节标题' })
+  editableOutline.value.push({ level, text: level === 1 ? tt('writer.ui.messages.outlineNewTopic') : tt('writer.ui.messages.outlineNewSection') })
 }
 
 function generateOutlineSection(index) {
@@ -2715,8 +2779,8 @@ function generateOutlineSection(index) {
     brief: getGenerationBrief()
   })
   const paragraph = result.blocks.find(block => block.type === 'paragraph')
-  item.generatedText = paragraph ? paragraph.text : `围绕「${item.text}」补充具体观点、案例和执行步骤。`
-  outlineNotice.value = `已生成“${item.text}”的单章预览，可在按大纲生成全文时一并采用。`
+  item.generatedText = paragraph ? paragraph.text : tt('writer.ui.messages.outlineFallbackPreview', { title: item.text })
+  outlineNotice.value = tt('writer.ui.messages.outlinePreviewNotice', { title: item.text })
 }
 
 function expandOutlineSection(index) {
@@ -2724,22 +2788,22 @@ function expandOutlineSection(index) {
   if (!item || !item.text.trim()) return
   editableOutline.value.splice(index + 1, 0, {
     level: Math.min(3, Number(item.level || 2) + 1),
-    text: `${item.text}：补充一个具体场景与执行要点`
+    text: `${item.text}：${tt('writer.ui.messages.outlineChildSuffix')}`
   })
-  outlineNotice.value = '已添加一个子要点，可继续修改后生成全文。'
+  outlineNotice.value = tt('writer.ui.messages.outlineChildAdded')
 }
 
 function mergeOutlineSection(index) {
   const current = editableOutline.value[index]
   const next = editableOutline.value[index + 1]
   if (!current || !next) {
-    outlineNotice.value = '当前节点后面没有可合并的章节。'
+    outlineNotice.value = tt('writer.ui.messages.outlineNoMerge')
     return
   }
   current.text = `${current.text}｜${next.text}`
   if (next.generatedText) current.generatedText = [current.generatedText, next.generatedText].filter(Boolean).join('\n\n')
   editableOutline.value.splice(index + 1, 1)
-  outlineNotice.value = '已合并相邻章节，请检查标题和层级后再生成全文。'
+  outlineNotice.value = tt('writer.ui.messages.outlineMerged')
 }
 
 function checkOutlineDuplicates() {
@@ -2752,8 +2816,8 @@ function checkOutlineDuplicates() {
     else seen.set(key, index)
   })
   outlineNotice.value = duplicates.length
-    ? `发现重复或高度相似节点：第 ${duplicates.join('、')} 项，请合并或改写。`
-    : '未发现完全重复的节点；相似表达仍建议人工复核。'
+    ? tt('writer.ui.messages.outlineDuplicateFound', { items: duplicates.join('、') })
+    : tt('writer.ui.messages.outlineDuplicateNone')
 }
 
 function removeOutlineItem(index) {
@@ -2770,7 +2834,7 @@ function moveOutlineItem(index, direction) {
 function generateFromEditableOutline() {
   const outline = editableOutline.value.filter(item => typeof item?.text === 'string' && item.text.trim())
   if (outline.length === 0) {
-    outlineNotice.value = '请至少保留一个有效的大纲节点。'
+    outlineNotice.value = tt('writer.ui.messages.outlineRequired')
     return
   }
   const topic = topicText.value.trim() || currentInspirations.value[0]
@@ -2789,15 +2853,15 @@ function generateFromEditableOutline() {
   articleBlocks.value = result.blocks
   syncFullTextFromBlocks()
   isEditMode.value = false
-  saveCurrentVersion({ silent: true, reasonType: 'outline', reasonText: '按大纲重建正文' })
+  saveCurrentVersion({ silent: true, reasonType: 'outline', reasonText: tt('writer.ui.messages.reasonOutline') })
   outlineEditorOpen.value = false
-  uni.showToast({ title: '已按当前大纲重建正文结构', icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.outlineRebuilt'), icon: 'none' })
 }
 
 // ===== 多平台适配 =====
 function openPlatformAdapter() {
   if (!fullTextContent.value) {
-    uni.showToast({ title: '请先生成正文，再进行平台适配', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.platformBodyRequired'), icon: 'none' })
     return
   }
   adapterOpen.value = true
@@ -2809,7 +2873,8 @@ function generatePlatformVersion() {
   adaptedResult.value = adaptForPlatform(
     fullTextContent.value,
     selectedAdaptPlatform.value,
-    topicText.value.trim() || currentInspirations.value[0]
+    topicText.value.trim() || currentInspirations.value[0],
+    currentLocale.value || 'zh'
   )
 }
 
@@ -2822,7 +2887,7 @@ function copyAdaptedContent() {
   if (!adaptedResult.value || !adaptedResult.value.content) return
   uni.setClipboardData({
     data: adaptedResult.value.content,
-    success: () => uni.showToast({ title: '平台适配版本已复制', icon: 'none' })
+    success: () => uni.showToast({ title: tt('writer.ui.messages.platformCopied'), icon: 'none' })
   })
 }
 
@@ -2834,34 +2899,34 @@ function toggleAdaptPlatform(platformKey) {
 
 function generateBatchPlatformVersions() {
   if (!fullTextContent.value) {
-    uni.showToast({ title: '请先生成正文，再批量适配', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.batchBodyRequired'), icon: 'none' })
     return
   }
   if (selectedAdaptPlatforms.value.length === 0) {
-    uni.showToast({ title: '请至少选择一个平台', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.platformRequired'), icon: 'none' })
     return
   }
   const topic = topicText.value.trim() || currentInspirations.value[0]
   adaptedResults.value = selectedAdaptPlatforms.value.map(platformKey => {
-    const result = adaptForPlatform(fullTextContent.value, platformKey, topic)
+    const result = adaptForPlatform(fullTextContent.value, platformKey, topic, currentLocale.value || 'zh')
     return { ...result, platformKey, actualLength: result.content.length, overLimit: result.content.length > result.limit }
   })
   batchAdapterOpen.value = true
-  uni.showToast({ title: `已生成 ${adaptedResults.value.length} 个平台版本`, icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.batchGenerated', { count: adaptedResults.value.length }), icon: 'none' })
 }
 
 function copySingleBatchResult(result) {
   if (!result || !result.content) return
-  uni.setClipboardData({ data: result.content, success: () => uni.showToast({ title: `${result.platform}版本已复制`, icon: 'none' }) })
+  uni.setClipboardData({ data: result.content, success: () => uni.showToast({ title: tt('writer.ui.messages.batchVersionCopied', { platform: platformDisplay(result.platform) }), icon: 'none' }) })
 }
 
 function copyBatchAdaptedContent() {
   if (!adaptedResults.value.length) {
-    uni.showToast({ title: '请先生成批量平台版本', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.batchRequired'), icon: 'none' })
     return
   }
   const content = adaptedResults.value.map(result => `===== ${result.platform} =====\n${result.content}`).join('\n\n')
-  uni.setClipboardData({ data: content, success: () => uni.showToast({ title: '全部平台版本已复制', icon: 'none' }) })
+  uni.setClipboardData({ data: content, success: () => uni.showToast({ title: tt('writer.ui.messages.allPlatformsCopied'), icon: 'none' }) })
 }
 
 function getPublishSourceContent() {
@@ -2871,27 +2936,28 @@ function getPublishSourceContent() {
 function generatePublishToolkit() {
   const content = getPublishSourceContent()
   if (!content) {
-    uni.showToast({ title: '请先生成正文，再使用发布工具箱', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.publishBodyRequired'), icon: 'none' })
     return
   }
-  const topic = topicText.value.trim() || currentInspirations.value[0] || '当前主题'
+  const topic = topicText.value.trim() || currentInspirations.value[0] || tt('writer.ui.messages.defaultTopic')
   const title = (seoTitle.value.trim() || articleBlocks.value[0]?.text || topic).replace(/^【[^】]+】\s*/, '').trim()
   const summary = content.replace(/\s+/g, ' ').substring(0, 180)
+  const platformLabel = writingPlatformLabel(publishPlatform.value)
   publishToolkit.value = {
     coverTitle: title.substring(0, 24),
     coverSubtitle: summary.substring(0, 46),
-    imagePrompt: `围绕“${topic}”创作一张适合${publishPlatform.value.label}的内容配图，${brief.value.brandStyle}，主体清晰，留出标题排版空间，避免虚构人物、品牌标识和未经授权的素材。`,
+    imagePrompt: tt('writer.ui.publish.imagePrompt', { topic, platform: platformLabel, style: briefOptionLabel('style', brief.value.brandStyle) }),
     summary,
-    authorBio: `专注于${currentModuleName.value}与${brief.value.purpose}，持续分享可实践的思考与方法。`,
-    engagementQuestion: `关于“${topic}”，你最想先解决哪一个问题？欢迎在评论区分享你的经历。`,
-    callToAction: brief.value.includeCTA ? '如果这篇内容对你有帮助，欢迎收藏、转发，并把你的想法留在评论区。' : '欢迎阅读并思考这篇内容，按需选择适合自己的方法。',
-    publishTime: `${publishPlatform.value.label}建议先在工作日午间或晚间测试发布，再根据账号自己的阅读和互动数据调整。`
+    authorBio: tt('writer.ui.publish.authorBio', { module: currentModuleName.value, purpose: briefOptionLabel('purpose', brief.value.purpose) }),
+    engagementQuestion: tt('writer.ui.publish.engagementQuestion', { topic }),
+    callToAction: brief.value.includeCTA ? tt('writer.ui.publish.ctaEnabled') : tt('writer.ui.publish.ctaDisabled'),
+    publishTime: tt('writer.ui.publish.publishTime', { platform: platformLabel })
   }
 }
 
 function openPublishToolkit() {
   if (!fullTextContent.value) {
-    uni.showToast({ title: '请先生成正文，再打开发布工具箱', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.publishOpenBodyRequired'), icon: 'none' })
     return
   }
   publishToolOpen.value = true
@@ -2904,47 +2970,62 @@ function escapeHtml(text) {
 
 function copyPublishExport(format) {
   if (!getPublishSourceContent()) {
-    uni.showToast({ title: '请先生成正文', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.bodyRequired'), icon: 'none' })
     return
   }
   if (!publishToolkit.value.summary) generatePublishToolkit()
   publishExportFormat.value = format
   const content = getPublishSourceContent()
-  const title = publishToolkit.value.coverTitle || seoTitle.value || topicText.value || 'FlowWrite 文章'
+  const title = publishToolkit.value.coverTitle || seoTitle.value || topicText.value || tt('writer.ui.defaultArticleTitle')
   const fields = publishToolkit.value
+  const labels = {
+    summary: tt('writer.ui.publish.summaryLabel'),
+    coverTitle: tt('writer.ui.publish.coverTitleLabel'),
+    coverSubtitle: tt('writer.ui.publish.coverSubtitleLabel'),
+    imagePrompt: tt('writer.ui.publish.imagePromptLabel'),
+    authorBio: tt('writer.ui.publish.authorBioLabel'),
+    engagement: tt('writer.ui.publish.engagementLabel'),
+    cta: tt('writer.ui.publish.ctaLabel'),
+    publishTime: tt('writer.ui.publish.publishTimeLabel'),
+    body: tt('writer.ui.publish.bodyLabel')
+  }
   let output = ''
   if (format === 'markdown') {
-    output = `# ${title}\n\n## 摘要\n${fields.summary}\n\n## 封面文案\n- 标题：${fields.coverTitle}\n- 副标题：${fields.coverSubtitle}\n\n## 配图提示词\n${fields.imagePrompt}\n\n## 作者简介\n${fields.authorBio}\n\n## 互动与行动\n- 互动问题：${fields.engagementQuestion}\n- 行动号召：${fields.callToAction}\n- 发布时间建议：${fields.publishTime}\n\n## 正文\n${content}`
+    output = `# ${title}\n\n## ${labels.summary}\n${fields.summary}\n\n## ${labels.coverTitle}\n- ${labels.coverTitle}：${fields.coverTitle}\n- ${labels.coverSubtitle}：${fields.coverSubtitle}\n\n## ${labels.imagePrompt}\n${fields.imagePrompt}\n\n## ${labels.authorBio}\n${fields.authorBio}\n\n## ${labels.engagement} & ${labels.cta}\n- ${labels.engagement}：${fields.engagementQuestion}\n- ${labels.cta}：${fields.callToAction}\n- ${labels.publishTime}：${fields.publishTime}\n\n## ${labels.body}\n${content}`
   } else if (format === 'html') {
     const paragraphs = content.split(/\n\n/).filter(item => item.trim()).map(item => `<p>${escapeHtml(item)}</p>`).join('')
-    output = `<article><h1>${escapeHtml(title)}</h1><p>${escapeHtml(fields.summary)}</p><h2>正文</h2>${paragraphs}<hr><p><strong>作者简介：</strong>${escapeHtml(fields.authorBio)}</p><p><strong>互动问题：</strong>${escapeHtml(fields.engagementQuestion)}</p><p><strong>行动号召：</strong>${escapeHtml(fields.callToAction)}</p></article>`
+    output = `<article><h1>${escapeHtml(title)}</h1><p>${escapeHtml(fields.summary)}</p><h2>${labels.body}</h2>${paragraphs}<hr><p><strong>${labels.authorBio}：</strong>${escapeHtml(fields.authorBio)}</p><p><strong>${labels.engagement}：</strong>${escapeHtml(fields.engagementQuestion)}</p><p><strong>${labels.cta}：</strong>${escapeHtml(fields.callToAction)}</p></article>`
   } else {
-    output = `【${title}】\n\n摘要：${fields.summary}\n\n封面标题：${fields.coverTitle}\n封面副标题：${fields.coverSubtitle}\n\n配图提示词：${fields.imagePrompt}\n\n作者简介：${fields.authorBio}\n\n互动问题：${fields.engagementQuestion}\n行动号召：${fields.callToAction}\n发布时间建议：${fields.publishTime}\n\n正文：\n${content}`
+    output = `【${title}】\n\n${labels.summary}：${fields.summary}\n\n${labels.coverTitle}：${fields.coverTitle}\n${labels.coverSubtitle}：${fields.coverSubtitle}\n\n${labels.imagePrompt}：${fields.imagePrompt}\n\n${labels.authorBio}：${fields.authorBio}\n\n${labels.engagement}：${fields.engagementQuestion}\n${labels.cta}：${fields.callToAction}\n${labels.publishTime}：${fields.publishTime}\n\n${labels.body}：\n${content}`
   }
+  const formatLabel = format === 'html' ? 'HTML' : format === 'markdown' ? 'Markdown' : tt('writer.ui.messages.formatPlainText')
   uni.setClipboardData({
     data: output,
-    success: () => uni.showToast({ title: `${format === 'html' ? 'HTML' : format === 'markdown' ? 'Markdown' : '纯文本'}已复制`, icon: 'none' })
+    success: () => uni.showToast({ title: tt('writer.ui.publish.exportCopied', { format: formatLabel }), icon: 'none' })
   })
 }
 
 
 const writingReport = computed(() => {
   if (!fullTextContent.value) return null
-  return getWritingReport(fullTextContent.value)
+  return getWritingReport(fullTextContent.value, currentLocale.value || 'zh')
 })
 
 // 违禁词与风险表述检测
 const riskyCheck = computed(() => {
   if (!fullTextContent.value) return null
-  return checkRiskyWords(fullTextContent.value)
+  return checkRiskyWords(fullTextContent.value, currentLocale.value || 'zh')
 })
 
 // 统一规则审计结果，供写作规则自检面板消费；旧风险卡片继续使用 riskyCheck。
 const writingAuditIssues = computed(() => {
   if (!fullTextContent.value) return []
   return auditArticle(fullTextContent.value, articleBlocks.value, {
+    locale: currentLocale.value || 'zh',
+    translate: (key, params) => tt(`writer.audit.${key}`, params),
     topic: topicText.value.trim(),
     platformKey: selectedAdaptPlatform.value,
+    platformLabel: key => tt(`writer.options.platform.${key}`),
     brief: memoryInjectionEnabled.value ? getGenerationBrief() : brief.value,
     bannedWords: memoryInjectionEnabled.value ? activeProjectMemory.value.bannedWords : [],
     sourceVerificationHints: sourceVerificationHints.value,
@@ -2955,7 +3036,7 @@ const writingAuditIssues = computed(() => {
 const seoKeywords = computed(() => textAnalysis.value ? textAnalysis.value.seoKeywords : [])
 const seoTitleSuggestions = computed(() => {
   const topic = topicText.value.trim() || currentInspirations.value[0] || ''
-  return topic ? generateTitleOptions(topic).slice(0, 3) : []
+  return topic ? generateTitleOptions(topic, currentLocale.value || 'zh').slice(0, 3) : []
 })
 const seoKeywordStats = computed(() => seoKeywords.value.map(keyword => ({
   word: keyword,
@@ -2966,17 +3047,21 @@ const seoDescriptionPreview = computed(() => {
   if (seoDescription.value.trim()) return seoDescription.value.trim()
   return (fullTextContent.value || '').replace(/\s+/g, ' ').substring(0, 120)
 })
-const factRiskHints = computed(() => getFactRiskHints(fullTextContent.value))
+const factRiskHints = computed(() => getFactRiskHints(fullTextContent.value, (key, params) => tt(`writer.audit.${key}`, params)))
 const publishPlatform = computed(() => WRITING_PLATFORMS.find(item => item.key === selectedAdaptPlatform.value) || WRITING_PLATFORMS[0])
 const publishingChecks = computed(() => {
   if (!fullTextContent.value) return []
+  const length = fullTextContent.value.length
+  const titleLength = (seoTitle.value.trim() || articleBlocks.value[0]?.text || '').length
+  const platformLabel = writingPlatformLabel(publishPlatform.value)
+  const hasCta = /行动|点击|评论|关注|联系|了解/.test(fullTextContent.value)
   return [
-    { key: 'length', label: '正文长度', detail: `${fullTextContent.value.length} / ${publishPlatform.value.limit} 字`, ok: fullTextContent.value.length <= publishPlatform.value.limit },
-    { key: 'title', label: 'SEO 标题', detail: `${seoTitle.value.trim().length || (articleBlocks.value[0]?.text || '').length} 字`, ok: (seoTitle.value.trim() || articleBlocks.value[0]?.text || '').length <= 30 },
-    { key: 'risk', label: '风险词', detail: riskyCheck.value && riskyCheck.value.count ? `发现 ${riskyCheck.value.count} 处` : '未发现内置风险词', ok: !riskyCheck.value || riskyCheck.value.count === 0 },
-    { key: 'facts', label: '事实来源', detail: factRiskHints.value.length ? `有 ${factRiskHints.value.length} 项待核验` : '未触发来源提示', ok: factRiskHints.value.length === 0 },
-    { key: 'sources', label: '引用核验', detail: sourceVerificationHints.value.length ? `有 ${sourceVerificationHints.value.length} 条待核对` : '选中来源均已核对', ok: sourceVerificationHints.value.length === 0 },
-    { key: 'cta', label: '行动号召', detail: brief.value.includeCTA ? (/行动|点击|评论|关注|联系|了解/.test(fullTextContent.value) ? '已发现行动表达' : '建议补充行动号召') : '简报未要求', ok: !brief.value.includeCTA || /行动|点击|评论|关注|联系|了解/.test(fullTextContent.value) }
+    { key: 'length', label: tt('writer.components.publishCenter.checks.length'), detail: tt('writer.ui.checkDetails.length', { count: length, limit: publishPlatform.value.limit }), ok: length <= publishPlatform.value.limit },
+    { key: 'title', label: tt('writer.components.publishCenter.checks.title'), detail: tt('writer.ui.checkDetails.title', { count: titleLength }), ok: titleLength <= 30 },
+    { key: 'risk', label: tt('writer.components.publishCenter.checks.risk'), detail: riskyCheck.value && riskyCheck.value.count ? tt('writer.ui.checkDetails.riskFound', { count: riskyCheck.value.count }) : tt('writer.ui.checkDetails.riskNone'), ok: !riskyCheck.value || riskyCheck.value.count === 0 },
+    { key: 'facts', label: tt('writer.components.publishCenter.checks.facts'), detail: factRiskHints.value.length ? tt('writer.ui.checkDetails.factsPending', { count: factRiskHints.value.length }) : tt('writer.ui.checkDetails.factsNone'), ok: factRiskHints.value.length === 0 },
+    { key: 'sources', label: tt('writer.components.publishCenter.checks.sources'), detail: sourceVerificationHints.value.length ? tt('writer.ui.checkDetails.sourcesPending', { count: sourceVerificationHints.value.length }) : tt('writer.ui.checkDetails.sourcesNone'), ok: sourceVerificationHints.value.length === 0 },
+    { key: 'cta', label: tt('writer.components.publishCenter.checks.cta'), detail: brief.value.includeCTA ? (hasCta ? tt('writer.ui.checkDetails.ctaFound') : tt('writer.ui.checkDetails.ctaRecommend')) : tt('writer.ui.checkDetails.ctaDisabled'), ok: !brief.value.includeCTA || hasCta, platformLabel }
   ]
 })
 
@@ -2988,10 +3073,15 @@ function useSeoTitle(title) {
 function copySeoPackage() {
   const title = seoTitle.value.trim() || articleBlocks.value[0]?.text || topicText.value
   const description = seoDescriptionPreview.value
-  const keywords = seoKeywords.value.join('、')
+  const keywords = seoKeywords.value.join(currentLocale.value === 'ru' ? ', ' : '、')
+  const labels = {
+    title: tt('writer.components.publishCenter.seoTitle'),
+    description: tt('writer.components.publishCenter.meta'),
+    keywords: tt('writer.components.publishCenter.keywords')
+  }
   uni.setClipboardData({
-    data: `SEO标题：${title}\nMeta Description：${description}\n关键词：${keywords}`,
-    success: () => uni.showToast({ title: 'SEO 发布包已复制', icon: 'none' })
+    data: `${labels.title}: ${title}\n${labels.description}: ${description}\n${labels.keywords}: ${keywords}`,
+    success: () => uni.showToast({ title: tt('writer.ui.messages.seoCopied'), icon: 'none' })
   })
 }
 
@@ -3002,8 +3092,8 @@ function fixRiskyWord(hit) {
     b.text = replaceWordInText(b.text, hit.word, hit.suggest)
   })
   syncFullTextFromBlocks()
-  saveCurrentVersion({ silent: true, reasonType: 'risk_fix', reasonText: `替换风险表述：${hit.word}` })
-  uni.showToast({ title: `已替换为「${hit.suggest}」`, icon: 'none' })
+  saveCurrentVersion({ silent: true, reasonType: 'risk_fix', reasonText: tt('writer.ui.messages.reasonRisk', { word: hit.word }) })
+  uni.showToast({ title: tt('writer.ui.messages.riskReplaced', { suggest: hit.suggest }), icon: 'none' })
 }
 
 function getWordCountInText(word) {
@@ -3017,9 +3107,9 @@ function applyWordReplacement(baseWord, targetWord) {
     b.text = replaceWordInText(b.text, baseWord, targetWord)
   })
   syncFullTextFromBlocks()
-  saveCurrentVersion({ silent: true, reasonType: 'manual_replace', reasonText: `全文替换：${baseWord} → ${targetWord}` })
+  saveCurrentVersion({ silent: true, reasonType: 'manual_replace', reasonText: tt('writer.ui.messages.reasonFullReplace', { from: baseWord, to: targetWord }) })
   uni.showToast({
-    title: `已将【${baseWord}】替换为【${targetWord}】`,
+    title: tt('writer.ui.messages.replaceApplied', { from: baseWord, to: targetWord }),
     icon: 'none'
   })
 }
@@ -3029,12 +3119,12 @@ function handleCustomReplace() {
   const findW = customFindWord.value.trim()
   const repW = customReplaceWord.value.trim()
   if (!findW) {
-    uni.showToast({ title: '请输入要查找的原词', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.replaceWordRequired'), icon: 'none' })
     return
   }
   const count = getWordCountInText(findW)
   if (count === 0) {
-    uni.showToast({ title: `未在文中找到【${findW}】`, icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.replaceWordNotFound', { word: findW }), icon: 'none' })
     return
   }
   applyWordReplacement(findW, repW)
@@ -3047,7 +3137,7 @@ function copyQuoteText() {
   uni.setClipboardData({
     data: textAnalysis.value.goldenQuote,
     success: () => {
-      uni.showToast({ title: '已复制金句！', icon: 'none' })
+      uni.showToast({ title: tt('writer.ui.messages.quoteCopied'), icon: 'none' })
     }
   })
 }
@@ -3088,7 +3178,7 @@ function startGenerate(requestedVersionType = versionType.value) {
     saveCurrentVersion({
       silent: true,
       reasonType: 'generate',
-      reasonText: `生成${getVersionTypeLabel(requestedVersionType)}`,
+      reasonText: tt('writer.ui.messages.reasonGenerate', { label: getVersionTypeLabel(requestedVersionType) }),
       briefOverride: versionConfig.brief,
       generationConfigOverride: {
         module: currentModule.value,
@@ -3108,7 +3198,8 @@ function handleBlockAction(block, bIndex, action) {
   const topic = topicText.value.trim() || currentInspirations.value[0]
   const lang = currentLocale.value || 'zh'
   const newText = rewriteBlock(block, action, topic, lang)
-  const actionLabel = { polish: '润色', expand: '扩写', summarize: '精炼', sharp: '犀利化', addData: '加数据', addCase: '加案例', oral: '口语化', addQuote: '加金句', random: '重写' }[action] || action
+  const actionLabelKeys = { polish: 'blockPolish', expand: 'blockExpand', summarize: 'blockSummarize', sharp: 'blockSharp', addData: 'blockData', addCase: 'blockCase', oral: 'blockOral', addQuote: 'blockQuote', random: 'blockRewrite' }
+  const actionLabel = actionLabelKeys[action] ? tt(`writer.ui.${actionLabelKeys[action]}`) : action
 
   updatingBlockId.value = block.id
   isBlockTyping.value = true
@@ -3126,8 +3217,8 @@ function handleBlockAction(block, bIndex, action) {
       isBlockTyping.value = false
       updatingBlockId.value = ''
       syncFullTextFromBlocks()
-      saveCurrentVersion({ silent: true, reasonType: 'block_action', reasonText: `段落${actionLabel}`, blockId: block.id })
-      uni.showToast({ title: '段落微调完成！', icon: 'none' })
+      saveCurrentVersion({ silent: true, reasonType: 'block_action', reasonText: tt('writer.ui.messages.reasonBlockAction', { action: actionLabel }), blockId: block.id })
+      uni.showToast({ title: tt('writer.ui.messages.blockActionDone'), icon: 'none' })
     } else {
       block.text = newText.substring(0, idx)
     }
@@ -3161,7 +3252,7 @@ function toggleEditMode() {
     }
   }
   isEditMode.value = !isEditMode.value
-  if (!isEditMode.value && fullTextContent.value) saveCurrentVersion({ silent: true, reasonType: 'manual', reasonText: '退出全文编辑并同步分段' })
+  if (!isEditMode.value && fullTextContent.value) saveCurrentVersion({ silent: true, reasonType: 'manual', reasonText: tt('writer.ui.messages.reasonExitEdit') })
 }
 
 function copyContent() {
@@ -3170,7 +3261,7 @@ function copyContent() {
   uni.setClipboardData({
     data: fullTextContent.value,
     success: () => {
-      uni.showToast({ title: '已复制全文到剪贴板！', icon: 'none' })
+      uni.showToast({ title: tt('writer.ui.messages.copiedFullText'), icon: 'none' })
     }
   })
 }
@@ -3178,12 +3269,12 @@ function copyContent() {
 function exportMarkdown() {
   syncFullTextFromBlocks()
   if (!fullTextContent.value) return
-  const md = `# ${articleBlocks.value[0]?.text || 'FlowWrite 文章'}\n\n` + fullTextContent.value
+  const md = `# ${articleBlocks.value[0]?.text || tt('writer.ui.defaultArticleTitle')}\n\n` + fullTextContent.value
   uni.setClipboardData({
     data: md,
     success: () => {
       uni.showModal({
-        title: '已复制 Markdown 格式全文',
+        title: tt('writer.ui.messages.markdownCopied'),
         content: md.substring(0, 100) + '...',
         showCancel: false
       })
@@ -3222,7 +3313,7 @@ function handleMoveBlock(index, direction) {
     articleBlocks.value = moveBlockDown(articleBlocks.value, index)
   }
   syncFullTextFromBlocks()
-  const reasonText = direction === 'up' ? '段落上移' : '段落下移'
+  const reasonText = direction === 'up' ? tt('writer.ui.messages.movedUp') : tt('writer.ui.messages.movedDown')
   saveCurrentVersion({
     silent: true,
     reasonType: 'reorder',
@@ -3230,12 +3321,12 @@ function handleMoveBlock(index, direction) {
     changedBlockIds,
     changeReason: changedBlockIds.map(blockId => ({ blockId, type: 'reorder', text: reasonText, auditIssueIds: [] }))
   })
-  uni.showToast({ title: direction === 'up' ? '已上移' : '已下移', icon: 'none' })
+  uni.showToast({ title: direction === 'up' ? tt('writer.ui.messages.movedUp') : tt('writer.ui.messages.movedDown'), icon: 'none' })
 }
 
 function locateAuditIssue(blockId) {
   if (!blockId) {
-    uni.showToast({ title: '这是全文级问题，无法定位到单独段落', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.fullIssueLocation'), icon: 'none' })
     return
   }
   scrollToBlock(blockId)
@@ -3261,7 +3352,7 @@ function scrollToBlock(blockId) {
         })
     } catch (error) {}
   }
-  uni.showToast({ title: '已定位到该段落', icon: 'none' })
+  uni.showToast({ title: tt('writer.ui.messages.locatedParagraph'), icon: 'none' })
 }
 
 function goHome() {
@@ -3296,22 +3387,34 @@ onUnmounted(() => {
   background: #F5F5F0;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  max-width: 100vw;
+  overflow-x: hidden;
+  box-sizing: border-box;
 }
 
 .writer-container {
   flex: 1;
+  width: 100%;
+  max-width: 100%;
   padding: 32rpx 0 60rpx;
+  box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 .writer-inner {
+  width: 100%;
   max-width: 1260px;
   margin: 0 auto;
   padding: 0 40rpx;
+  box-sizing: border-box;
 }
 
 /* 面包屑与产品头部 */
 .header-box {
   margin-bottom: 24rpx;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .breadcrumb {
@@ -3319,6 +3422,9 @@ onUnmounted(() => {
   align-items: center;
   gap: 12rpx;
   margin-bottom: 24rpx;
+  flex-wrap: wrap;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .crumb-link {
@@ -3350,6 +3456,18 @@ onUnmounted(() => {
   border-radius: 20px;
   padding: 36rpx 40rpx;
   box-shadow: 0 2px 16px rgba(0, 0, 0, 0.04);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+}
+
+.header-left {
+  flex: 1;
+  min-width: 0;
+}
+
+.header-right {
+  flex-shrink: 0;
 }
 
 .app-badge-row {
@@ -3609,9 +3727,11 @@ onUnmounted(() => {
 /* 工作台双栏布局 */
 .workspace-grid {
   display: grid;
-  grid-template-columns: 480rpx 1fr;
+  grid-template-columns: 480rpx minmax(0, 1fr);
   gap: 32rpx;
   align-items: start;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 /* 左侧配置面板 */
@@ -3619,6 +3739,9 @@ onUnmounted(() => {
   display: flex;
   flex-direction: column;
   gap: 24rpx;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .panel-card {
@@ -3626,10 +3749,16 @@ onUnmounted(() => {
   border-radius: 20px;
   padding: 32rpx;
   box-shadow: 0 2px 16px rgba(0, 0, 0, 0.04);
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-width: 0;
 }
 
 .panel-card-head {
   margin-bottom: 28rpx;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .card-head-title {
@@ -3638,15 +3767,19 @@ onUnmounted(() => {
   color: #1A1A1A;
   display: block;
   margin-bottom: 6rpx;
+  word-break: break-word;
 }
 
 .card-head-sub {
   font-size: 22rpx;
   color: #999999;
+  word-break: break-word;
 }
 
 .form-item {
   margin-bottom: 28rpx;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .form-label {
@@ -3661,15 +3794,22 @@ onUnmounted(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 12rpx;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .tag-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: #F5F5F0;
   border: 1px solid transparent;
   border-radius: 10px;
   padding: 10rpx 20rpx;
   cursor: pointer;
   transition: all 0.2s;
+  max-width: 100%;
+  box-sizing: border-box;
 }
 
 .tag-pill:hover {
@@ -3685,6 +3825,8 @@ onUnmounted(() => {
   font-size: 22rpx;
   font-weight: 600;
   color: #555555;
+  word-break: break-word;
+  text-align: center;
 }
 
 .tag-pill.active .tag-pill-text {
@@ -3693,7 +3835,10 @@ onUnmounted(() => {
 
 .select-box {
   display: flex;
+  flex-wrap: wrap;
   gap: 12rpx;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .length-btn {
@@ -5576,21 +5721,314 @@ onUnmounted(() => {
 .batch-result-text { width: 100%; min-height: 150rpx; box-sizing: border-box; margin-top: 10rpx; padding: 10rpx; border: 2rpx solid #E8E8E2; border-radius: 8rpx; background: #FFFFFF; color: #444444; font-size: 19rpx; line-height: 1.55; }
 .batch-result-copy { display: inline-block; margin-top: 10rpx; padding: 8rpx 12rpx; font-size: 18rpx; }
 
-@media screen and (max-width: 750px) {
-  .custom-template-create-row,
-  .source-input-row { align-items: stretch; flex-direction: column; }
-  .custom-template-save-btn { justify-content: center; }
-  .batch-adapter-toolbar { align-items: flex-start; flex-direction: column; }
+@media screen and (max-width: 900px) {
+  .workspace-grid {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    gap: 24rpx;
+  }
+  .panel-left,
+  .panel-right {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+  }
 }
 
 @media screen and (max-width: 750px) {
-  .brief-input-row { flex-direction: column; }
-  .outline-generate-btn { margin-left: 0; }
-  .assistant-card { padding: 22rpx; }
-  .assistant-messages { max-height: 360rpx; }
-  .compare-columns { grid-template-columns: 1fr; }
-  .publish-toolbox-grid { grid-template-columns: 1fr; }
-  .toolbox-field-wide { grid-column: auto; }
+  .writer-container {
+    padding: 16rpx 0 40rpx;
+  }
+  .writer-inner {
+    padding: 0 16rpx;
+  }
+  .breadcrumb {
+    margin-bottom: 16rpx;
+    gap: 8rpx;
+  }
+  .header-main {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 20rpx;
+    padding: 24rpx 20rpx;
+    border-radius: 16px;
+  }
+  .header-left {
+    width: 100%;
+  }
+  .header-title {
+    font-size: 32rpx;
+    line-height: 1.35;
+  }
+  .header-desc {
+    font-size: 22rpx;
+    line-height: 1.5;
+  }
+  .header-right {
+    display: flex;
+    justify-content: flex-start;
+  }
+  .back-btn {
+    padding: 12rpx 24rpx;
+    border-radius: 10px;
+  }
+  .app-badge-row {
+    gap: 10rpx;
+  }
+  .scene-tabs-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 12rpx;
+    margin-bottom: 20rpx;
+    padding-bottom: 8rpx;
+    scrollbar-width: none;
+  }
+  .scene-tabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .scene-tab-item {
+    flex-shrink: 0;
+    padding: 14rpx 22rpx;
+    border-radius: 12px;
+  }
+  .scene-tab-text {
+    font-size: 24rpx;
+  }
+  .scene-tab-icon {
+    font-size: 26rpx;
+  }
+  .workflow-bar {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    gap: 10rpx;
+    padding: 12rpx 14rpx;
+    border-radius: 12px;
+    margin-bottom: 20rpx;
+    scrollbar-width: none;
+  }
+  .workflow-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .workflow-step {
+    flex-shrink: 0;
+    padding: 8rpx 14rpx;
+  }
+  .workflow-step-label {
+    font-size: 20rpx;
+    white-space: nowrap;
+  }
+  .templates-hub {
+    padding: 20rpx;
+    border-radius: 14px;
+    margin-bottom: 20rpx;
+  }
+  .hub-grid {
+    grid-template-columns: 1fr;
+    gap: 12rpx;
+  }
+  .tmpl-card {
+    padding: 14rpx 16rpx;
+    border-radius: 10px;
+  }
+  .tmpl-card-title {
+    font-size: 24rpx;
+  }
+  .tmpl-card-desc {
+    font-size: 20rpx;
+  }
+  .panel-card {
+    padding: 24rpx 20rpx;
+    border-radius: 16px;
+  }
+  .card-head-title {
+    font-size: 28rpx;
+  }
+  .tags-group {
+    gap: 10rpx;
+    flex-wrap: wrap;
+  }
+  .tag-pill {
+    padding: 10rpx 18rpx;
+    font-size: 22rpx;
+    border-radius: 8px;
+  }
+  .select-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10rpx;
+  }
+  .length-btn {
+    flex: 1 1 calc(33.3% - 10rpx);
+    padding: 12rpx 6rpx;
+    text-align: center;
+    justify-content: center;
+    font-size: 20rpx;
+  }
+  .topic-input {
+    height: 150rpx;
+    font-size: 24rpx;
+    padding: 16rpx;
+  }
+  .inspire-tags {
+    gap: 8rpx;
+  }
+  .inspire-tag {
+    padding: 8rpx 14rpx;
+    font-size: 20rpx;
+  }
+  .brief-card {
+    padding: 20rpx;
+    border-radius: 12px;
+  }
+  .brief-options {
+    gap: 8rpx;
+    flex-wrap: wrap;
+  }
+  .brief-option {
+    padding: 8rpx 14rpx;
+    font-size: 20rpx;
+  }
+  .brief-input-row {
+    flex-direction: column;
+    gap: 12rpx;
+  }
+  .brief-checks {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10rpx;
+  }
+  .generate-btn {
+    padding: 22rpx 0;
+    border-radius: 12px;
+  }
+  .gen-btn-text {
+    font-size: 26rpx;
+  }
+  .assistant-card {
+    padding: 20rpx;
+    border-radius: 16px;
+  }
+  .assistant-messages {
+    max-height: 420rpx;
+  }
+  .assistant-suggestions {
+    gap: 8rpx;
+    flex-wrap: wrap;
+  }
+  .assistant-suggestion {
+    padding: 8rpx 14rpx;
+    font-size: 20rpx;
+  }
+  .assistant-input-row {
+    display: flex;
+    gap: 10rpx;
+  }
+  .assistant-input {
+    flex: 1;
+    min-width: 0;
+    font-size: 22rpx;
+    padding: 14rpx;
+  }
+  .quick-tools-card {
+    padding: 20rpx;
+    border-radius: 16px;
+  }
+  .quick-tools-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200rpx, 1fr));
+    gap: 10rpx;
+  }
+  .qt-btn {
+    padding: 12rpx 10rpx;
+    text-align: center;
+    justify-content: center;
+  }
+  .output-card {
+    border-radius: 16px;
+    min-height: 500rpx;
+  }
+  .output-header {
+    padding: 20rpx;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 14rpx;
+  }
+  .output-status-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .output-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8rpx;
+    justify-content: flex-start;
+  }
+  .action-btn {
+    padding: 10rpx 14rpx;
+    font-size: 20rpx;
+  }
+  .output-body {
+    padding: 20rpx;
+  }
+  .article-block-card {
+    padding: 20rpx;
+    border-radius: 12px;
+  }
+  .block-para-text {
+    font-size: 26rpx;
+    line-height: 1.75;
+  }
+  .block-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8rpx;
+    padding: 10rpx;
+    margin-top: 12rpx;
+    border-radius: 8px;
+  }
+  .tool-chip {
+    padding: 8rpx 12rpx;
+    font-size: 19rpx;
+    border-radius: 6px;
+  }
+  .full-text-edit {
+    min-height: 500rpx;
+    font-size: 26rpx;
+    padding: 20rpx;
+  }
+  .custom-template-create-row,
+  .source-input-row {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .custom-template-save-btn {
+    justify-content: center;
+  }
+  .batch-adapter-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .outline-generate-btn {
+    margin-left: 0;
+  }
+  .compare-columns {
+    grid-template-columns: 1fr;
+  }
+  .publish-toolbox-grid {
+    grid-template-columns: 1fr;
+  }
+  .toolbox-field-wide {
+    grid-column: auto;
+  }
 }
 .inline-block-sources { display: flex; flex-wrap: wrap; align-items: center; gap: 7rpx; margin-top: 10rpx; padding-top: 8rpx; border-top: 1px dashed #E7ECE3; }
 .inline-block-sources-label, .inline-block-sources-empty, .inline-block-source { font-size: 16rpx; }

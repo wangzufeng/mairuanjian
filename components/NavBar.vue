@@ -418,27 +418,47 @@ function handleLogout() {
 
 /* 响应式 */
 @media screen and (max-width: 750px) {
+  .navbar {
+    width: 100%;
+    max-width: 100vw;
+    box-sizing: border-box;
+  }
+
   .navbar-inner {
-    padding: 20rpx 24rpx;
+    padding: 16rpx 20rpx;
     height: 100rpx;
-    gap: 12rpx;
+    gap: 8rpx;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
   }
 
   .left-tools {
-    gap: 12rpx;
+    gap: 8rpx;
+    flex-shrink: 1;
+    min-width: 0;
   }
 
   .menu-btn {
     display: flex;
+    flex-shrink: 0;
+    width: 40rpx;
   }
 
   .language-picker {
-    min-width: 108rpx;
-    padding: 10rpx 12rpx;
+    min-width: 0;
+    max-width: 150rpx;
+    padding: 8rpx 10rpx;
+    box-sizing: border-box;
+    flex-shrink: 1;
   }
 
   .language-current {
-    font-size: 21rpx;
+    font-size: 20rpx;
+    max-width: 80rpx;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .language-menu {
@@ -453,31 +473,54 @@ function handleLogout() {
     display: flex;
   }
 
-  .cart-btn {
-    padding: 12rpx 24rpx;
+  .logo {
+    flex-shrink: 1;
+    min-width: 0;
   }
 
   .logo-icon {
-    width: 52rpx;
-    height: 52rpx;
-    margin-right: 10rpx;
+    width: 48rpx;
+    height: 48rpx;
+    margin-right: 8rpx;
+    flex-shrink: 0;
   }
 
   .logo-text {
-    font-size: 30rpx;
+    font-size: 26rpx;
+    white-space: nowrap;
+  }
+
+  .cart-btn {
+    padding: 10rpx 16rpx;
+    flex-shrink: 0;
   }
 
   .cart-label {
-    font-size: 23rpx;
+    display: none;
+  }
+
+  .cart-icon {
+    margin-right: 0;
   }
 
   /* 窄屏只留图标，避免导航栏挤压 */
   .mine-btn {
-    padding: 12rpx 16rpx;
+    padding: 10rpx 14rpx;
+    flex-shrink: 0;
   }
 
   .mine-label {
     display: none;
+  }
+
+  .mine-icon {
+    margin-right: 0;
+  }
+
+  .logout-btn {
+    width: 48rpx;
+    height: 48rpx;
+    flex-shrink: 0;
   }
 }
 

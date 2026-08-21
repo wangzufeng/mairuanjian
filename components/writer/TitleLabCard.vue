@@ -70,7 +70,7 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['update:tab', 'apply', 'close'])
-const { tt } = useShopI18n()
+const { tt, currentLocale } = useShopI18n()
 const expandedIds = ref([])
 const currentCandidates = computed(() => props.tab === 'openings' ? props.openings : props.titles)
 
@@ -93,13 +93,40 @@ function scoreLabel(score) {
   return score === null || score === undefined ? tt('writer.titleLab.pendingBody') : `${score} ${tt('writer.titleLab.points')}`
 }
 
+const reasonKeyMap = {
+  '文本过短，主题信息不足': 'tooShort',
+  '文本偏长，核心信息不够集中': 'tooLong',
+  '没有直接呈现主题关键词': 'missingTopic',
+  '信息连接过密，建议减少并列表达': 'denseList',
+  '缺少问题、场景、数字或明确承诺等开场信号': 'missingHook',
+  '依赖强刺激词，吸引力可能以牺牲可信度为代价': 'strongStimulus',
+  '未提供明确主题关键词，按文本结构给出基础分': 'noTopic',
+  '未命中主题关键词': 'noKeywordMatch',
+  '标题超过本地建议的短标题长度': 'titleTooLong',
+  '开头占用平台篇幅较多，建议发布前人工压缩': 'openingTooLong',
+  '命中绝对化、保证性或强承诺表达，建议人工复核': 'riskWords',
+  '连续感叹号可能放大营销语气': 'repeatedExclamation',
+  '待正文：生成正文后再计算候选与正文的关键词关联度': 'bodyPending',
+  '候选词与正文关键词没有明显重合': 'noBodyMatch',
+  '仅有少量关键词与正文重合，建议人工确认语义': 'weakBodyMatch'
+}
+
 function reasonText(dimension) {
-  return dimension.reasons.join('；')
+  const separator = currentLocale.value === 'ru' ? '; ' : '；'
+  return dimension.reasons.map(reason => {
+    const exactKey = reasonKeyMap[reason]
+    if (exactKey) return tt(`writer.titleLab.reason.${exactKey}`)
+    const keywordMatch = reason.match(/^命中 (\d+)\/(\d+) 个主题关键词$/)
+    if (keywordMatch) return tt('writer.titleLab.reason.keywordMatch', { matched: keywordMatch[1], total: keywordMatch[2] })
+    const platformMatch = reason.match(/^超过([^本]+)本地建议长度 (\d+)$/)
+    if (platformMatch) return tt('writer.titleLab.reason.platformTooLong', { platform: tt(`writer.options.platform.${platformMatch[1]}`), limit: platformMatch[2] })
+    return reason
+  }).join(separator)
 }
 </script>
 
 <style scoped>
-.title-lab-card { margin-bottom: 24rpx; padding: 26rpx 28rpx; border: 1px solid #E6EAD7; border-radius: 18rpx; background: #FFFFFF; box-shadow: 0 2rpx 14rpx rgba(40, 50, 20, .05); }
+.title-lab-card { margin-bottom: 24rpx; padding: 26rpx 28rpx; border: 1px solid #E6EAD7; border-radius: 18rpx; background: #FFFFFF; box-shadow: 0 2rpx 14rpx rgba(40, 50, 20, .05);  box-sizing: border-box; width: 100%; max-width: 100%; }
 .title-lab-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18rpx; }
 .title-lab-heading { min-width: 0; }
 .title-lab-title { display: block; color: #20251A; font-size: 27rpx; font-weight: 800; }

@@ -66,7 +66,7 @@ const modeDescriptionText = computed(() => modeDescription(currentMode.value))
 </script>
 
 <style scoped>
-.ai-provider-panel { margin: 20rpx 0 24rpx; padding: 22rpx 28rpx; background: #FFFFFF; border: 1px solid #E5E8DF; border-radius: 16rpx; box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04); }
+.ai-provider-panel { margin: 20rpx 0 24rpx; padding: 22rpx 28rpx; background: #FFFFFF; border: 1px solid #E5E8DF; border-radius: 16rpx; box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.04);  box-sizing: border-box; width: 100%; max-width: 100%; }
 .ai-provider-head { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; cursor: pointer; }
 .ai-provider-title { display: block; color: #1A1A1A; font-size: 25rpx; font-weight: 800; }
 .ai-provider-sub { display: block; margin-top: 6rpx; color: #8B938B; font-size: 19rpx; line-height: 1.45; }
@@ -96,5 +96,11 @@ const modeDescriptionText = computed(() => modeDescription(currentMode.value))
 .ai-provider-test { background: #F0F7D8; color: #5E7E00; }
 .ai-provider-test.disabled { opacity: .55; }
 .ai-provider-disclaimer { color: #A0A8A0; }
-@media screen and (max-width: 750px) { .ai-provider-head, .ai-provider-head-right, .ai-provider-timeout-row { align-items: flex-start; flex-direction: column; } .ai-provider-head-right { align-items: flex-start; } .ai-provider-timeout-input { width: 100%; } }
+@media screen and (max-width: 750px) {
+  .ai-provider-panel { padding: 20rpx; border-radius: 14rpx; }
+  .ai-provider-head, .ai-provider-head-right, .ai-provider-timeout-row { align-items: flex-start; flex-direction: column; }
+  .ai-provider-head-right { align-items: flex-start; }
+  .ai-provider-timeout-input { width: 100%; }
+  .ai-provider-actions { flex-direction: column; }
+}
 </style>

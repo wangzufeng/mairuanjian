@@ -91,17 +91,17 @@ const props = defineProps({
   open: { type: Boolean, default: false },
   memory: { type: Object, default: () => ({ positioning: '', targetReader: '', toneNotes: '', structurePrefs: '', glossary: [], bannedWords: [], sellingPoints: [], avoidList: [], confirmedFacts: [] }) },
   injectionEnabled: { type: Boolean, default: true },
-  injectionSummary: { type: String, default: '当前没有可带入的项目记忆。' }
+  injectionSummary: { type: String, default: '' }
 })
 
 const emit = defineEmits(['update:open', 'update:memory', 'save', 'toggle-injection', 'add-confirmed-fact', 'delete-confirmed-fact'])
 const draftValues = reactive({ glossary: '', bannedWords: '', sellingPoints: '', avoidList: '' })
 const confirmedFactDraft = ref('')
 const listFields = [
-  { key: 'glossary', label: '常用术语', hint: '保持原文大小写和多语言写法', placeholder: '例如：FlowWrite、内容资产' },
-  { key: 'bannedWords', label: '禁用词', hint: '生成与自检时会作为项目规则使用', placeholder: '例如：绝对、稳赚' },
-  { key: 'sellingPoints', label: '产品卖点', hint: '用于帮助生成更稳定的内容角度', placeholder: '例如：离线、隐私安全' },
-  { key: 'avoidList', label: '不希望 AI 做的事', hint: '例如：不要虚构数据、不要改变原意', placeholder: '输入一条约束' }
+  { key: 'glossary' },
+  { key: 'bannedWords' },
+  { key: 'sellingPoints' },
+  { key: 'avoidList' }
 ]
 
 function valueOf(event) {
@@ -144,13 +144,13 @@ function addConfirmedFact() {
 }
 
 function formatConfirmedAt(timestamp) {
-  if (!timestamp) return '未记录'
+  if (!timestamp) return tt('writer.components.memory.notRecorded')
   return new Date(timestamp).toLocaleString()
 }
 </script>
 
 <style scoped>
-.project-memory-card { margin-bottom: 24rpx; padding: 24rpx 28rpx; background: #FFFFFF; border-radius: 16rpx; box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05); }
+.project-memory-card { margin-bottom: 24rpx; padding: 24rpx 28rpx; background: #FFFFFF; border-radius: 16rpx; box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);  box-sizing: border-box; width: 100%; max-width: 100%; }
 .project-memory-head { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; cursor: pointer; }
 .project-memory-heading { min-width: 0; }
 .project-memory-title { display: block; color: #1A1A1A; font-size: 25rpx; font-weight: 800; }

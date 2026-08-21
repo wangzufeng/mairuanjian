@@ -27,7 +27,7 @@ const { open, selectedCategory, categories, prompts } = toRefs(props)
 </script>
 
 <style scoped>
-.prompt-card { margin-top: 24rpx; padding: 28rpx; background: #FFFFFF; border-radius: 16rpx; box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05); }
+.prompt-card { margin-top: 24rpx; padding: 28rpx; background: #FFFFFF; border-radius: 16rpx; box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);  box-sizing: border-box; width: 100%; max-width: 100%; }
 .prompt-head { display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
 .prompt-head-left { display: flex; flex-direction: column; }
 .prompt-title { font-size: 28rpx; font-weight: 800; color: #1A1A1A; }
@@ -49,4 +49,12 @@ const { open, selectedCategory, categories, prompts } = toRefs(props)
 .prompt-btn-primary { background: #1A1A1A; border-color: #1A1A1A; }
 .prompt-btn-text { font-size: 22rpx; color: #666666; font-weight: 600; }
 .prompt-btn-primary .prompt-btn-text { color: #C8FF3E; }
+@media screen and (max-width: 750px) {
+  .prompt-card { padding: 20rpx; border-radius: 14rpx; }
+  .prompt-cats { display: flex; flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 10rpx; margin: 16rpx 0 16rpx; }
+  .prompt-cats::-webkit-scrollbar { display: none; }
+  .prompt-cat { flex-shrink: 0; padding: 8rpx 14rpx; }
+  .prompt-item { padding: 18rpx; }
+  .prompt-item-actions { flex-wrap: wrap; gap: 8rpx; }
+}
 </style>

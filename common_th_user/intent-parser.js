@@ -320,9 +320,135 @@ export function normalizeInstructionPlan(rawPlan, context = {}) {
   return { plan, unresolved: Array.from(new Set(unresolved)) }
 }
 
+const INSTRUCTION_EXAMPLES_RU = [
+  'Создай 5 заголовков',
+  'Создай план, затем напиши текст по нему',
+  'Адаптируй текущую статью под стиль Xiaohongshu',
+  'Сократи весь текст до 800 знаков, сохранив главную мысль',
+  'Создай материалы для публикации'
+]
+
+const INSTRUCTION_PLATFORM_NAMES_RU = {
+  wechat: 'WeChat Official Account',
+  xhs: 'Xiaohongshu',
+  zhihu: 'Zhihu',
+  video: 'короткое видео',
+  weibo: 'короткий пост Weibo',
+  email: 'деловое письмо'
+}
+
+function localizeInstructionMessage(message, locale) {
+  if (locale !== 'ru') return message
+  const text = String(message || '')
+  let match = text.match(/^无法识别“(.+)”对应的快捷动作$/)
+  if (match) return `Не удалось распознать быстрое действие для «${match[1]}»`
+  match = text.match(/^未找到模板“(.+)”，请先选择可用模板$/)
+  if (match) return `Шаблон «${match[1]}» не найден. Выберите доступный шаблон.`
+  match = text.match(/^第 (\d+) 步不是有效的计划对象$/)
+  if (match) return `Шаг ${match[1]} не является корректным объектом плана`
+  match = text.match(/^第 (\d+) 步动作不在本地白名单中$/)
+  if (match) return `Действие шага ${match[1]} отсутствует в локальном списке разрешённых действий`
+  match = text.match(/^第 (\d+) 步参数不是有效对象$/)
+  if (match) return `Параметры шага ${match[1]} имеют неверный формат`
+  const exact = {
+    '请输入一条快捷指令': 'Введите быструю команду',
+    '生成正文需要明确主题': 'Для создания основного текста укажите тему',
+    '按大纲生成正文需要先生成或编辑大纲': 'Сначала создайте или отредактируйте план, затем создавайте текст по нему',
+    '标题数量需要在 1 到 20 之间': 'Количество заголовков должно быть от 1 до 20',
+    '生成标题需要明确主题': 'Для создания заголовков укажите тему',
+    '生成大纲需要明确主题': 'Для создания плана укажите тему',
+    '平台转换需要明确平台，例如小红书、知乎或微信公众号': 'Для адаптации укажите площадку, например Xiaohongshu, Zhihu или WeChat',
+    '平台转换需要先有正文': 'Для адаптации сначала создайте основной текст',
+    '改写段落需要先选中一个正文段落': 'Для правки выберите абзац основного текста',
+    '改写段落需要先有正文': 'Для правки сначала создайте основной текст',
+    '生成发布物料需要先有正文': 'Для создания материалов публикации сначала создайте основной текст',
+    '套用模板需要明确模板名称': 'Для применения шаблона укажите его название',
+    '改写当前段落需要先选中一个正文段落，或明确写“全文”': 'Выберите абзац или явно укажите «весь текст»',
+    '内容目标只能是全文或当前段落': 'Целью может быть весь текст или текущий абзац',
+    '目标字数必须是正整数': 'Целевой объём должен быть положительным целым числом',
+    '按大纲生成正文需要先生成或编辑大纲': 'Сначала создайте или отредактируйте план',
+    '套用模板需要明确模板名称': 'Укажите название шаблона',
+    '模型没有返回可校验的执行计划，请改写为可选快捷指令': 'Модель не вернула проверяемый план. Переформулируйте запрос как доступную быструю команду'
+  }
+  if (exact[text]) return exact[text]
+  match = text.match(/^(.+)需要先有正文$/)
+  if (match) return `Чтобы выполнить действие «${match[1]}», сначала создайте основной текст`
+  match = text.match(/^第 (\d+) 步：(.+)$/)
+  if (match) return `Шаг ${match[1]}: ${localizeInstructionMessage(match[2], locale)}`
+  return text
+}
+
+function localizedInstructionStep(step, locale) {
+  if (locale !== 'ru') return step.description
+  const params = step.params || {}
+  const platform = INSTRUCTION_PLATFORM_NAMES_RU[params.platform] || params.platform || ''
+  const count = params.count || 10
+  const descriptions = {
+    generate: params.fromOutline ? 'Создать основной текст по текущему плану' : 'Создать новый основной текст',
+    rewriteBlock: 'Переписать выбранный абзац',
+    compress: params.target === 'fullText' ? `Сжать весь текст${params.maxLength ? ` примерно до ${params.maxLength} знаков` : ''}` : 'Сжать текущий абзац',
+    expand: 'Расширить выбранный абзац',
+    adapt: `Создать версию для площадки ${platform}`,
+    titles: `Создать ${count} вариантов заголовка`,
+    outline: 'Создать план по текущей теме',
+    publish: 'Создать обложку, краткое содержание, описание автора и текст для взаимодействия',
+    template: `Применить шаблон «${params.templateName || ''}»`
+  }
+  return descriptions[step.action] || step.description
+}
+
+function localizedInstructionChange(step, locale) {
+  if (locale !== 'ru') return step.changeSummary
+  const params = step.params || {}
+  const count = params.count || 10
+  if (step.action === 'generate') return 'Заменит текущий текст, структуру и SEO-описание и сохранит новую версию'
+  if (step.action === 'rewriteBlock') return 'Изменит выбранный абзац, не затрагивая остальные'
+  if (step.action === 'compress') return `Сожмёт ${params.target === 'fullText' ? 'весь текст' : 'текущий абзац'}${params.maxLength ? ` примерно до ${params.maxLength} знаков` : ''}`
+  if (step.action === 'expand') return 'Расширит выбранный абзац и сохранит новую версию'
+  if (step.action === 'adapt') return 'Создаст отдельный предпросмотр для площадки и не заменит исходник'
+  if (step.action === 'titles') return `Создаст ${count} вариантов заголовка и не заменит заголовок автоматически`
+  if (step.action === 'outline') return 'Создаст предпросмотр плана и не заменит основной текст'
+  if (step.action === 'publish') return 'Обновит поля публикационного набора и ничего не опубликует автоматически'
+  if (step.action === 'template') return 'Обновит параметры творчества без подключения к сети и публикации'
+  return 'Обновит рабочее пространство по текущему шагу'
+}
+
+function localizeInstructionResult(result, locale) {
+  if (locale !== 'ru' || !result) return result
+  return {
+    ...result,
+    plan: (result.plan || []).map(step => ({
+      ...step,
+      description: localizedInstructionStep(step, locale),
+      changeSummary: localizedInstructionChange(step, locale)
+    })),
+    unresolved: (result.unresolved || []).map(item => localizeInstructionMessage(item, locale))
+  }
+}
+
+function normalizeInstructionInput(value, locale = 'zh') {
+  const text = cleanText(value)
+  if (locale !== 'ru') return text
+  return text
+    .replace(/создай(?:те)?|сгенерируй(?:те)?/gi, '生成')
+    .replace(/заголов(?:ок|ки|ков|ка)?/gi, '标题')
+    .replace(/план(?:а|е)?/gi, '大纲')
+    .replace(/напиши(?:те)?\s+текст(?:\s+по\s+нему)?/gi, '按大纲生成正文')
+    .replace(/адаптируй(?:те)?/gi, '改成')
+    .replace(/текущую статью/gi, '当前文章')
+    .replace(/под\s+стиль/gi, '风格')
+    .replace(/сократи(?:те)?\s+весь текст/gi, '将全文压缩')
+    .replace(/\bдо\s+(\d+)\s*(?:знаков|символов)\b/gi, '到 $1 字')
+    .replace(/сохранив(?:ая|ую)?/gi, '保留')
+    .replace(/главн(?:ую|ая)\s+мысль/gi, '核心观点')
+    .replace(/материалы\s+для\s+публикации/gi, '发布物料')
+    .replace(/\bзатем\b|\bпосле этого\b/gi, '然后')
+    .replace(/xiaohongshu/gi, '小红书')
+}
+
 export function parseInstruction(input, context = {}) {
-  const value = cleanText(input)
-  if (!value) return { ok: false, confidence: 0, plan: [], unresolved: ['请输入一条快捷指令'] }
+  const value = normalizeInstructionInput(input, context.locale || 'zh')
+  if (!value) return localizeInstructionResult({ ok: false, confidence: 0, plan: [], unresolved: ['请输入一条快捷指令'] }, context.locale || 'zh')
   const parts = splitInstructionParts(value)
   const plan = []
   const unresolved = []
@@ -336,12 +462,12 @@ export function parseInstruction(input, context = {}) {
     unresolved.push(...parsed.unresolved)
   })
   const confidence = plan.length && unresolved.length === 0 ? (plan.length > 1 ? 0.86 : 0.94) : (plan.length ? 0.45 : 0.08)
-  return {
+  return localizeInstructionResult({
     ok: plan.length > 0 && unresolved.length === 0 && confidence >= 0.7,
     confidence,
     plan,
     unresolved: Array.from(new Set(unresolved))
-  }
+  }, context.locale || 'zh')
 }
 
 function parseJsonContent(content) {
@@ -354,20 +480,20 @@ function parseJsonContent(content) {
 export function parseProviderPlan(content, context = {}) {
   const parsed = parseJsonContent(content)
   if (!parsed || !Array.isArray(parsed.plan)) {
-    return { ok: false, confidence: 0, plan: [], unresolved: ['模型没有返回可校验的执行计划，请改写为可选快捷指令'] }
+    return localizeInstructionResult({ ok: false, confidence: 0, plan: [], unresolved: ['模型没有返回可校验的执行计划，请改写为可选快捷指令'] }, context.locale || 'zh')
   }
   const normalized = normalizeInstructionPlan(parsed.plan, context)
   const rawConfidence = Number(parsed.confidence)
   const confidence = Number.isFinite(rawConfidence) ? Math.max(0, Math.min(1, rawConfidence)) : 0.72
   const unresolved = Array.from(new Set([...(Array.isArray(parsed.unresolved) ? parsed.unresolved : []), ...normalized.unresolved]))
-  return {
+  return localizeInstructionResult({
     ok: normalized.plan.length > 0 && unresolved.length === 0 && confidence >= 0.7,
     confidence,
     plan: normalized.plan,
     unresolved
-  }
+  }, context.locale || 'zh')
 }
 
-export function getInstructionExamples() {
-  return [...INSTRUCTION_EXAMPLES]
+export function getInstructionExamples(locale = 'zh') {
+  return locale === 'ru' ? [...INSTRUCTION_EXAMPLES_RU] : [...INSTRUCTION_EXAMPLES]
 }

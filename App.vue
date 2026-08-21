@@ -22,6 +22,11 @@ export default {
 <style lang="scss">
 @import './uni.scss';
 
+html, body {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
 page {
   background-color: #F5F5F0;
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
@@ -31,6 +36,8 @@ page {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  max-width: 100vw;
+  overflow-x: hidden;
 }
 
 view, text, image, button, input {

@@ -117,7 +117,7 @@ function statusClass(mapping) {
 </script>
 
 <style scoped>
-.claim-map-card { margin-bottom: 24rpx; padding: 24rpx 26rpx; background: #FFFFFF; border-radius: 16rpx; box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05); }
+.claim-map-card { margin-bottom: 24rpx; padding: 24rpx 26rpx; background: #FFFFFF; border-radius: 16rpx; box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);  box-sizing: border-box; width: 100%; max-width: 100%; }
 .claim-map-head { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; cursor: pointer; }
 .claim-map-title { display: block; color: #1A1A1A; font-size: 25rpx; font-weight: 800; }
 .claim-map-sub { display: block; margin-top: 6rpx; color: #8B938B; font-size: 19rpx; line-height: 1.45; }
@@ -162,4 +162,8 @@ function statusClass(mapping) {
 .citation-btn { padding: 8rpx 12rpx; border-radius: 8rpx; background: #1A1A1A; color: #C8FF3E; font-size: 17rpx; font-weight: 700; }
 .citation-btn.secondary { background: #EEF5E7; color: #5E7E00; }
 .claim-refresh { margin-top: 4rpx; padding: 9rpx; border-radius: 8rpx; background: #F4F6F1; color: #6A7D61; text-align: center; font-size: 17rpx; }
+@media screen and (max-width: 750px) {
+  .claim-map-card { padding: 20rpx; border-radius: 14rpx; }
+  .citation-actions { flex-wrap: wrap; }
+}
 </style>

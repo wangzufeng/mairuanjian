@@ -1,10 +1,12 @@
 import { ref, computed } from 'vue'
+import { useShopI18n } from '../common_th_user/shop-i18n.js'
 
 export const DEFAULT_WORKSPACE_ID = 'workspace_default'
 const STORAGE_KEY_WORKSPACES = 'flowwrite_workspaces'
 const STORAGE_KEY_ACTIVE_WORKSPACE = 'flowwrite_active_workspace'
 
 export function useWorkspace(options = {}) {
+  const { tt } = useShopI18n()
   const workspaceList = ref([{ id: DEFAULT_WORKSPACE_ID, name: '默认工作区', createdAt: Date.now(), updatedAt: Date.now() }])
   const activeWorkspaceId = ref(DEFAULT_WORKSPACE_ID)
   const workspacePanelOpen = ref(true)
@@ -46,7 +48,7 @@ export function useWorkspace(options = {}) {
   function createWorkspace() {
     const name = workspaceDraftName.value.trim()
     if (!name) {
-      uni.showToast({ title: '请输入工作区名称', icon: 'none' })
+      uni.showToast({ title: tt('writer.ui.messages.workspaceNameRequired') || '请输入工作区名称', icon: 'none' })
       return
     }
     const workspace = { id: `workspace_${Date.now()}`, name, createdAt: Date.now(), updatedAt: Date.now() }
@@ -54,7 +56,7 @@ export function useWorkspace(options = {}) {
     workspaceDraftName.value = ''
     saveWorkspaceState()
     switchWorkspace(workspace.id)
-    uni.showToast({ title: '工作区已创建', icon: 'none' })
+    uni.showToast({ title: tt('writer.ui.messages.workspaceCreated') || '工作区已创建', icon: 'none' })
   }
 
   function beginRenameWorkspace(workspace) {
@@ -79,12 +81,12 @@ export function useWorkspace(options = {}) {
 
   function deleteWorkspace(workspace) {
     if (!workspace || workspace.id === DEFAULT_WORKSPACE_ID || workspaceList.value.length <= 1) {
-      uni.showToast({ title: '默认工作区不能删除', icon: 'none' })
+      uni.showToast({ title: tt('writer.ui.messages.cannotDeleteDefault') || '默认工作区不能删除', icon: 'none' })
       return
     }
     uni.showModal({
-      title: '删除工作区',
-      content: `删除「${workspace.name}」后，其中的内容会移动到默认工作区。`,
+      title: tt('writer.components.workspace.delete') || '删除工作区',
+      content: (tt('writer.ui.messages.deleteWorkspaceConfirm', { name: workspace.name }) || `删除「${workspace.name}」后，其中的内容会移动到默认工作区。`),
       success: (result) => {
         if (!result.confirm) return
         if (options.onDeleteWorkspace) options.onDeleteWorkspace(workspace)
@@ -92,7 +94,7 @@ export function useWorkspace(options = {}) {
         if (activeWorkspaceId.value === workspace.id) switchWorkspace(DEFAULT_WORKSPACE_ID)
         saveWorkspaceState()
         if (options.onDeleteWorkspacePersist) options.onDeleteWorkspacePersist()
-        uni.showToast({ title: '工作区已删除，内容已迁移', icon: 'none' })
+        uni.showToast({ title: tt('writer.ui.messages.workspaceDeleted') || '工作区已删除，内容已迁移', icon: 'none' })
       }
     })
   }

@@ -28,7 +28,7 @@
 
     <view v-if="parseState.status === 'error' || (parseState.status === 'review' && parseState.unresolved && parseState.unresolved.length)" class="instruction-hub-error">
       <text>{{ parseState.message || tt('writer.instructionHub.parseFailed') }}</text>
-      <text v-if="parseState.unresolved && parseState.unresolved.length" class="instruction-hub-unresolved">{{ parseState.unresolved.join('；') }}</text>
+      <text v-if="parseState.unresolved && parseState.unresolved.length" class="instruction-hub-unresolved">{{ parseState.unresolved.join(' · ') }}</text>
     </view>
     <view v-if="parseState.status === 'review' && parseState.confidence < 0.7" class="instruction-hub-warning">
       <text>{{ tt('writer.instructionHub.lowConfidence') }}</text>
@@ -100,7 +100,7 @@ function stepStatus(index) {
 </script>
 
 <style scoped>
-.instruction-hub-card { margin-bottom: 24rpx; padding: 24rpx 26rpx; border: 1px solid #E3E8D5; border-radius: 16rpx; background: #FFFFFF; box-shadow: 0 2rpx 12rpx rgba(40, 50, 20, .04); }
+.instruction-hub-card { margin-bottom: 24rpx; padding: 24rpx 26rpx; border: 1px solid #E3E8D5; border-radius: 16rpx; background: #FFFFFF; box-shadow: 0 2rpx 12rpx rgba(40, 50, 20, .04);  box-sizing: border-box; width: 100%; max-width: 100%; }
 .instruction-hub-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16rpx; }
 .instruction-hub-heading { min-width: 0; }
 .instruction-hub-title { display: block; color: #20251A; font-size: 26rpx; font-weight: 800; }
@@ -138,6 +138,7 @@ function stepStatus(index) {
 .instruction-hub-action.secondary { background: #EAF2D5; color: #5B7400; }
 .instruction-hub-action.ghost { background: #F2F3EE; color: #66705B; }
 @media screen and (max-width: 680px) {
+  .instruction-hub-card { padding: 20rpx; border-radius: 14rpx; }
   .instruction-hub-head { flex-direction: column; }
   .instruction-hub-mode { align-self: flex-start; }
   .instruction-hub-input-row { align-items: stretch; flex-direction: column; }

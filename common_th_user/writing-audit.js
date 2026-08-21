@@ -40,6 +40,14 @@ function toText(value) {
   return typeof value === 'string' ? value : String(value || '')
 }
 
+function auditText(context, key, params = {}, fallback = '') {
+  if (typeof context?.translate === 'function') {
+    const translated = context.translate(key, params)
+    if (translated && translated !== key && !translated.startsWith('writer.audit.')) return translated
+  }
+  return fallback
+}
+
 function stableHash(value) {
   let hash = 2166136261
   const text = toText(value)
@@ -180,10 +188,13 @@ function addTopicDriftIssues(issues, blocks, context) {
   candidates.forEach(block => {
     const coverage = topicCoverage(block.text, terms)
     if (coverage >= AUDIT_THRESHOLDS.topicMinCoverage) return
+    const topic = toText(context.topic).trim()
+    const coveragePercent = Math.round(coverage * 100)
+    const thresholdPercent = Math.round(AUDIT_THRESHOLDS.topicMinCoverage * 100)
     issues.push(createIssue('topic_drift', blockIssueKey(block, 'topic'), {
       severity: 'medium',
-      title: '本段主题关键词覆盖不足',
-      detail: `主题“${toText(context.topic).trim()}”的关键词在本段覆盖率约为 ${Math.round(coverage * 100)}%，低于规则阈值 ${Math.round(AUDIT_THRESHOLDS.topicMinCoverage * 100)}%。该提示只基于关键词匹配，不代表语义判断。`,
+      title: auditText(context, 'topicDriftTitle', {}, '本段主题关键词覆盖不足'),
+      detail: auditText(context, 'topicDriftDetail', { topic, coverage: coveragePercent, threshold: thresholdPercent }, `主题“${topic}”的关键词在本段覆盖率约为 ${coveragePercent}%，低于规则阈值 ${thresholdPercent}%。该提示只基于关键词匹配，不代表语义判断。`),
       blockId: block.id,
       matchedText: toText(context.topic).trim(),
       suggestion: null
@@ -191,7 +202,7 @@ function addTopicDriftIssues(issues, blocks, context) {
   })
 }
 
-function addDuplicateIssues(issues, blocks) {
+function addDuplicateIssues(issues, blocks, context) {
   const candidates = getBodyBlocks(blocks).filter(block => normalizeForSimilarity(block.text).length >= AUDIT_THRESHOLDS.duplicateMinBlockLength)
   for (let leftIndex = 0; leftIndex < candidates.length; leftIndex += 1) {
     for (let rightIndex = leftIndex + 1; rightIndex < candidates.length; rightIndex += 1) {
@@ -199,10 +210,13 @@ function addDuplicateIssues(issues, blocks) {
       const right = candidates[rightIndex]
       const similarity = characterSimilarity(left.text, right.text)
       if (similarity < AUDIT_THRESHOLDS.duplicateSimilarity) continue
-      const detail = `本段与另一段的字符级相似度约为 ${Math.round(similarity * 100)}%，超过规则阈值 ${Math.round(AUDIT_THRESHOLDS.duplicateSimilarity * 100)}%，建议保留一段并补充不同信息。`
+      const similarityPercent = Math.round(similarity * 100)
+      const thresholdPercent = Math.round(AUDIT_THRESHOLDS.duplicateSimilarity * 100)
+      const detail = auditText(context, 'duplicateDetail', { similarity: similarityPercent, threshold: thresholdPercent }, `本段与另一段的字符级相似度约为 ${similarityPercent}%，超过规则阈值 ${thresholdPercent}%，建议保留一段并补充不同信息。`)
+      const title = auditText(context, 'duplicateTitle', {}, '发现疑似重复段落')
       issues.push(createIssue('duplicate', `${blockIssueKey(left, 'duplicate')}|${right.id ?? rightIndex}`, {
         severity: 'medium',
-        title: '发现疑似重复段落',
+        title,
         detail,
         blockId: left.id,
         matchedText: left.text.substring(0, 80),
@@ -210,7 +224,7 @@ function addDuplicateIssues(issues, blocks) {
       }))
       issues.push(createIssue('duplicate', `${blockIssueKey(right, 'duplicate')}|${left.id ?? leftIndex}`, {
         severity: 'medium',
-        title: '发现疑似重复段落',
+        title,
         detail,
         blockId: right.id,
         matchedText: right.text.substring(0, 80),
@@ -220,7 +234,7 @@ function addDuplicateIssues(issues, blocks) {
   }
 }
 
-function addOpeningIssue(issues, blocks) {
+function addOpeningIssue(issues, blocks, context) {
   const opening = getBodyBlocks(blocks)[0] || blocks.find(block => block.type !== 'title')
   if (!opening) return
   const text = opening.text.trim()
@@ -233,22 +247,22 @@ function addOpeningIssue(issues, blocks) {
   if (text.length >= AUDIT_THRESHOLDS.openingMinLength && signals >= AUDIT_THRESHOLDS.openingMinSignalCount) return
 
   const missing = []
-  if (text.length < AUDIT_THRESHOLDS.openingMinLength) missing.push(`长度不足 ${AUDIT_THRESHOLDS.openingMinLength} 字`)
-  if (!/[？?]/.test(text)) missing.push('缺少疑问引入')
-  if (!/\d/.test(text)) missing.push('缺少数字信息')
-  if (!CONFLICT_PATTERN.test(text)) missing.push('缺少冲突或痛点表达')
+  if (text.length < AUDIT_THRESHOLDS.openingMinLength) missing.push(auditText(context, 'openingShort', { count: AUDIT_THRESHOLDS.openingMinLength }, `长度不足 ${AUDIT_THRESHOLDS.openingMinLength} 字`))
+  if (!/[？?]/.test(text)) missing.push(auditText(context, 'openingQuestion', {}, '缺少疑问引入'))
+  if (!/\d/.test(text)) missing.push(auditText(context, 'openingNumber', {}, '缺少数字信息'))
+  if (!CONFLICT_PATTERN.test(text)) missing.push(auditText(context, 'openingConflict', {}, '缺少冲突或痛点表达'))
   CONFLICT_PATTERN.lastIndex = 0
   issues.push(createIssue('weak_opening', blockIssueKey(opening, 'opening'), {
     severity: 'medium',
-    title: '文章开头吸引力信号不足',
-    detail: `首段规则检查：${missing.join('、')}。规则仅检查长度、疑问、数字和冲突词，不预测真实点击率。`,
+    title: auditText(context, 'openingTitle', {}, '文章开头吸引力信号不足'),
+    detail: auditText(context, 'openingDetail', { missing: missing.join('、') }, `首段规则检查：${missing.join('、')}。规则仅检查长度、疑问、数字和冲突词，不预测真实点击率。`),
     blockId: opening.id,
     matchedText: text.substring(0, 100),
     suggestion: null
   }))
 }
 
-function addUnsupportedClaimIssues(issues, blocks) {
+function addUnsupportedClaimIssues(issues, blocks, context) {
   blocks.forEach(block => {
     const claims = collectRegexMatches(block.text, CLAIM_PATTERN)
     claims.forEach(claim => {
@@ -256,8 +270,8 @@ function addUnsupportedClaimIssues(issues, blocks) {
       if (EVIDENCE_PATTERN.test(nearbyText)) return
       issues.push(createIssue('unsupported_claim', `${blockIssueKey(block, claim.text)}|${claim.index}`, {
         severity: 'medium',
-        title: '结论表达附近缺少依据提示',
-        detail: `“${claim.text}”附近未检测到数字、比例或来源暗示词。离线规则无法判断结论真伪，请补充真实依据或改为观点/推测表达。`,
+        title: auditText(context, 'unsupportedTitle', {}, '结论表达附近缺少依据提示'),
+        detail: auditText(context, 'unsupportedDetail', { claim: claim.text }, `“${claim.text}”附近未检测到数字、比例或来源暗示词。离线规则无法判断结论真伪，请补充真实依据或改为观点/推测表达。`),
         blockId: block.id,
         matchedText: claim.text,
         suggestion: null
@@ -266,7 +280,7 @@ function addUnsupportedClaimIssues(issues, blocks) {
   })
 }
 
-function addToneShiftIssues(issues, blocks) {
+function addToneShiftIssues(issues, blocks, context) {
   const candidates = getBodyBlocks(blocks).filter(block => block.text.trim().length >= AUDIT_THRESHOLDS.toneMinBlockLength)
   for (let index = 1; index < candidates.length; index += 1) {
     const previous = getToneMetrics(candidates[index - 1].text)
@@ -276,10 +290,12 @@ function addToneShiftIssues(issues, blocks) {
     const averageRatio = maxAverage / minAverage
     const punctuationDelta = Math.abs(previous.punctuationDensity - current.punctuationDensity)
     if (averageRatio < AUDIT_THRESHOLDS.toneAverageLengthRatio && punctuationDelta < AUDIT_THRESHOLDS.tonePunctuationDelta) continue
+    const ratio = averageRatio.toFixed(1)
+    const delta = (punctuationDelta * 100).toFixed(1)
     issues.push(createIssue('tone_shift', blockIssueKey(candidates[index], 'tone'), {
       severity: 'low',
-      title: '相邻段落的表达节奏变化较大',
-      detail: `相邻段落平均句长比例约 ${averageRatio.toFixed(1)}，标点密度差约 ${(punctuationDelta * 100).toFixed(1)}%。这只是形式指标，不代表真实语气变化。`,
+      title: auditText(context, 'toneTitle', {}, '相邻段落的表达节奏变化较大'),
+      detail: auditText(context, 'toneDetail', { ratio, delta }, `相邻段落平均句长比例约 ${ratio}，标点密度差约 ${delta}%。这只是形式指标，不代表真实语气变化。`),
       blockId: candidates[index].id,
       matchedText: candidates[index].text.substring(0, 80),
       suggestion: null
@@ -287,14 +303,14 @@ function addToneShiftIssues(issues, blocks) {
   }
 }
 
-function addEmptyTalkIssues(issues, blocks) {
+function addEmptyTalkIssues(issues, blocks, context) {
   blocks.forEach(block => {
     EMPTY_TALK_DICTIONARY.forEach(item => {
       if (!block.text.includes(item.word)) return
       issues.push(createIssue('empty_talk', blockIssueKey(block, item.word), {
         severity: 'low',
-        title: `发现可能空泛的表达：${item.word}`,
-        detail: `命中套话词典“${item.word}”。建议结合具体对象、动作或结果，避免脱离语境的泛化表达。`,
+        title: auditText(context, 'emptyTalkTitle', { word: item.word }, `发现可能空泛的表达：${item.word}`),
+        detail: auditText(context, 'emptyTalkDetail', { word: item.word }, `命中套话词典“${item.word}”。建议结合具体对象、动作或结果，避免脱离语境的泛化表达。`),
         blockId: block.id,
         matchedText: item.word,
         suggestion: block.text.split(item.word).join(item.suggestion)
@@ -303,11 +319,11 @@ function addEmptyTalkIssues(issues, blocks) {
   })
 }
 
-function addFactRiskIssues(issues, blocks) {
+function addFactRiskIssues(issues, blocks, context) {
   const rules = [
-    { pattern: FACT_NUMERIC_PATTERN, title: '数字或比例需要人工核对', detail: '发现数字、比例或数量表达，离线规则无法确认其真实来源。' },
-    { pattern: FACT_SOURCE_PATTERN, title: '来源暗示词需要人工核对', detail: '发现调研、研究、官方或报告等来源暗示词，离线规则无法确认出处。' },
-    { pattern: FACT_ABSOLUTE_PATTERN, title: '确定性或承诺式表达需要核对', detail: '发现可能过度确定或承诺式表述，请区分事实、观点和推测。' }
+    { pattern: FACT_NUMERIC_PATTERN, title: auditText(context, 'factNumericTitle', {}, '数字或比例需要人工核对'), detail: auditText(context, 'factNumericDetail', {}, '发现数字、比例或数量表达，离线规则无法确认其真实来源。') },
+    { pattern: FACT_SOURCE_PATTERN, title: auditText(context, 'factSourceTitle', {}, '来源暗示词需要人工核对'), detail: auditText(context, 'factSourceDetail', {}, '发现调研、研究、官方或报告等来源暗示词，离线规则无法确认出处。') },
+    { pattern: FACT_ABSOLUTE_PATTERN, title: auditText(context, 'factAbsoluteTitle', {}, '确定性或承诺式表达需要核对'), detail: auditText(context, 'factAbsoluteDetail', {}, '发现可能过度确定或承诺式表述，请区分事实、观点和推测。') }
   ]
 
   blocks.forEach(block => {
@@ -326,16 +342,16 @@ function addFactRiskIssues(issues, blocks) {
   })
 }
 
-function addRiskyWordIssues(issues, sourceText, blocks) {
-  const result = checkRiskyWords(sourceText)
+function addRiskyWordIssues(issues, sourceText, blocks, context) {
+  const result = checkRiskyWords(sourceText, context.locale || 'zh')
   result.hits.forEach(hit => {
     const matchedBlocks = blocks.filter(block => block.text.includes(hit.word))
     const targets = matchedBlocks.length > 0 ? matchedBlocks : [{ id: null, text: sourceText }]
     targets.forEach(block => {
       issues.push(createIssue('risky_word', blockIssueKey(block, hit.word), {
         severity: result.level === 'high' ? 'high' : 'medium',
-        title: `发现风险表述：${hit.word}`,
-        detail: `${hit.reason}。全文命中 ${hit.count} 次。`,
+        title: auditText(context, 'riskyTitle', { word: hit.word }, `发现风险表述：${hit.word}`),
+        detail: auditText(context, 'riskyDetail', { reason: hit.reason, count: hit.count }, `${hit.reason}。全文命中 ${hit.count} 次。`),
         blockId: block.id,
         matchedText: hit.word,
         suggestion: block.text.split(hit.word).join(hit.suggest)
@@ -357,24 +373,26 @@ function addLimitIssue(issues, sourceText, context) {
   const platform = getPlatformConfig(context)
   const limit = Number(platform.limit)
   if (!Number.isFinite(limit) || sourceText.length <= limit) return
-  issues.push(createIssue('over_limit', `${platform.key}|${sourceText.length}|${limit}`, {
+  const platformLabel = typeof context.platformLabel === 'function' ? context.platformLabel(platform.key) : platform.label
+  const length = sourceText.length
+  issues.push(createIssue('over_limit', `${platform.key}|${length}|${limit}`, {
     severity: 'high',
-    title: `正文超过${platform.label}长度限制`,
-    detail: `当前正文 ${sourceText.length} 字，${platform.label}规则上限为 ${limit} 字。长度统计沿用现有 JavaScript .length 语义，包含标题与段落分隔符。`,
+    title: auditText(context, 'limitTitle', { platform: platformLabel }, `正文超过${platformLabel}长度限制`),
+    detail: auditText(context, 'limitDetail', { length, platform: platformLabel, limit }, `当前正文 ${length} 字，${platformLabel}规则上限为 ${limit} 字。长度统计沿用现有 JavaScript .length 语义，包含标题与段落分隔符。`),
     blockId: null,
     matchedText: `${sourceText.length}/${limit}`,
     suggestion: null
   }))
 }
 
-function addBannedWordIssues(issues, blocks, bannedWords = []) {
+function addBannedWordIssues(issues, blocks, bannedWords = [], context) {
   uniqueValues(Array.isArray(bannedWords) ? bannedWords.map(item => toText(item).trim()) : []).forEach(word => {
     blocks.forEach(block => {
       if (!block.text.includes(word)) return
       issues.push(createIssue('banned_word', blockIssueKey(block, word), {
         severity: 'high',
-        title: `命中项目禁用词：${word}`,
-        detail: '该词来自当前工作区的项目记忆。规则只能提示命中位置，不能替你决定合适的替换词。',
+        title: auditText(context, 'bannedTitle', { word }, `命中项目禁用词：${word}`),
+        detail: auditText(context, 'bannedDetail', {}, '该词来自当前工作区的项目记忆。规则只能提示命中位置，不能替你决定合适的替换词。'),
         blockId: block.id,
         matchedText: word,
         suggestion: null
@@ -387,8 +405,8 @@ function addMissingCtaIssue(issues, sourceText, context) {
   if (!context.brief || context.brief.includeCTA !== true || CTA_PATTERN.test(sourceText)) return
   issues.push(createIssue('missing_cta', 'document|cta', {
     severity: 'low',
-    title: '简报要求行动号召，但正文暂未发现',
-    detail: '当前简报启用了行动号召，现有规则会检查“行动、点击、评论、关注、联系、了解”等表达。',
+    title: auditText(context, 'missingCtaTitle', {}, '简报要求行动号召，但正文暂未发现'),
+    detail: auditText(context, 'missingCtaDetail', {}, '当前简报启用了行动号召，现有规则会检查“行动、点击、评论、关注、联系、了解”等表达。'),
     blockId: null,
     matchedText: '',
     suggestion: null
@@ -407,14 +425,14 @@ function addSourceIssues(issues, context) {
     context.sources.forEach(source => {
       if (!source || (source.verified !== false && source.needsVerification !== true)) return
       const text = toText(source.title || source.url || source.quote).trim()
-      if (text) messages.push(`来源“${text}”尚未人工核对。`)
+      if (text) messages.push(auditText(context, 'sourceUnverified', { source: text }, `来源“${text}”尚未人工核对。`))
     })
   }
 
   uniqueValues(messages).forEach(message => {
     issues.push(createIssue('source_unverified', `document|${message}`, {
       severity: 'medium',
-      title: '存在尚未人工核对的来源提示',
+      title: auditText(context, 'sourceTitle', {}, '存在尚未人工核对的来源提示'),
       detail: message,
       blockId: null,
       matchedText: message.substring(0, 100),
@@ -426,16 +444,23 @@ function addSourceIssues(issues, context) {
 /**
  * 将旧 factRiskHints 的规则输出保留为 string[]，供现有发布检查或迁移代码复用。
  */
-export function getFactRiskHints(fullText) {
+export function getFactRiskHints(fullText, translate) {
   const text = toText(fullText)
   if (!text) return []
+  const localize = (key, params, fallback) => {
+    if (typeof translate === 'function') {
+      const value = translate(key, params)
+      if (value && value !== key && !value.startsWith('writer.audit.')) return value
+    }
+    return fallback
+  }
   const numericMatches = collectRegexMatches(text, FACT_NUMERIC_PATTERN).map(item => item.text)
   const sourceWords = collectRegexMatches(text, FACT_SOURCE_PATTERN)
   const absoluteWords = collectRegexMatches(text, FACT_ABSOLUTE_PATTERN)
   const hints = []
-  if (numericMatches.length) hints.push(`发现 ${numericMatches.length} 处数字或比例：${numericMatches.slice(0, 5).join('、')}，请补充真实来源。`)
-  if (sourceWords.length) hints.push(`发现 ${sourceWords.length} 处来源暗示词，离线引擎无法确认出处，请人工核对。`)
-  if (absoluteWords.length) hints.push('发现可能过度确定或承诺式表述，请区分事实、观点和推测。')
+  if (numericMatches.length) hints.push(localize('numericHint', { count: numericMatches.length, items: numericMatches.slice(0, 5).join('、') }, `发现 ${numericMatches.length} 处数字或比例：${numericMatches.slice(0, 5).join('、')}，请补充真实来源。`))
+  if (sourceWords.length) hints.push(localize('sourceHint', { count: sourceWords.length }, `发现 ${sourceWords.length} 处来源暗示词，离线引擎无法确认出处，请人工核对。`))
+  if (absoluteWords.length) hints.push(localize('absoluteHint', {}, '发现可能过度确定或承诺式表述，请区分事实、观点和推测。'))
   return hints
 }
 
@@ -450,15 +475,15 @@ export function auditArticle(fullText, blocks = [], context = {}) {
   const safeContext = context && typeof context === 'object' ? context : {}
   const issues = []
   addTopicDriftIssues(issues, normalizedBlocks, safeContext)
-  addDuplicateIssues(issues, normalizedBlocks)
-  addOpeningIssue(issues, normalizedBlocks)
-  addUnsupportedClaimIssues(issues, normalizedBlocks)
-  addToneShiftIssues(issues, normalizedBlocks)
-  addEmptyTalkIssues(issues, normalizedBlocks)
+  addDuplicateIssues(issues, normalizedBlocks, safeContext)
+  addOpeningIssue(issues, normalizedBlocks, safeContext)
+  addUnsupportedClaimIssues(issues, normalizedBlocks, safeContext)
+  addToneShiftIssues(issues, normalizedBlocks, safeContext)
+  addEmptyTalkIssues(issues, normalizedBlocks, safeContext)
   addLimitIssue(issues, sourceText, safeContext)
-  addFactRiskIssues(issues, normalizedBlocks)
-  addRiskyWordIssues(issues, sourceText, normalizedBlocks)
-  addBannedWordIssues(issues, normalizedBlocks, safeContext.bannedWords)
+  addFactRiskIssues(issues, normalizedBlocks, safeContext)
+  addRiskyWordIssues(issues, sourceText, normalizedBlocks, safeContext)
+  addBannedWordIssues(issues, normalizedBlocks, safeContext.bannedWords, safeContext)
   addMissingCtaIssue(issues, sourceText, safeContext)
   addSourceIssues(issues, safeContext)
 

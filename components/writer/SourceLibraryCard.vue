@@ -35,7 +35,7 @@ const { open, sourceDraft, sources, selectedSourceIds, recallTopic, recalledSour
 </script>
 
 <style scoped>
-.source-library-card { margin-bottom: 24rpx; padding: 24rpx 26rpx; background: #FFFFFF; border-radius: 16rpx; box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05); }
+.source-library-card { margin-bottom: 24rpx; padding: 24rpx 26rpx; background: #FFFFFF; border-radius: 16rpx; box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);  box-sizing: border-box; width: 100%; max-width: 100%; }
 .source-library-head { display: flex; align-items: center; justify-content: space-between; gap: 16rpx; cursor: pointer; }
 .source-library-title { display: block; color: #1A1A1A; font-size: 25rpx; font-weight: 800; }
 .source-library-sub { display: block; margin-top: 6rpx; color: #8B938B; font-size: 19rpx; line-height: 1.45; }
@@ -69,5 +69,8 @@ const { open, sourceDraft, sources, selectedSourceIds, recallTopic, recalledSour
 .source-action { flex-shrink: 0; color: #5E7E00; font-size: 18rpx; font-weight: 700; }
 .source-action.danger { color: #B45C5C; }
 .source-empty { display: block; margin-top: 12rpx; color: #A0A8A0; font-size: 19rpx; }
-@media screen and (max-width: 750px) { .source-input-row { align-items: stretch; flex-direction: column; } }
+@media screen and (max-width: 750px) {
+  .source-library-card { padding: 20rpx; border-radius: 14rpx; }
+  .source-input-row { align-items: stretch; flex-direction: column; }
+}
 </style>
