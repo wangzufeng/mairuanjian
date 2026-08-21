@@ -791,9 +791,9 @@
             <!-- 违禁词与风险表述检测 -->
             <view class="risky-card" v-if="riskyCheck && riskyCheck.count > 0">
               <view class="risky-head">
-                <text class="risky-title">⚠️ 风险表述检测（{{ riskyCheck.count }} 处）</text>
+                <text class="risky-title">{{ tt('writer.ui.riskTitle', { count: riskyCheck.count }) }}</text>
                 <text class="risky-level" :class="'risky-' + riskyCheck.level">
-                  {{ riskyCheck.level === 'high' ? '高风险' : '需注意' }}
+                  {{ riskyCheck.level === 'high' ? tt('writer.ui.highRisk') : tt('writer.ui.needsAttention') }}
                 </text>
               </view>
               <text class="risky-advice">{{ riskyCheck.advice }}</text>
@@ -804,7 +804,7 @@
                     <text class="risky-reason">{{ hit.reason }}</text>
                   </view>
                   <view class="risky-fix-btn" @tap="fixRiskyWord(hit)">
-                    <text class="risky-fix-text">改为「{{ hit.suggest }}」</text>
+                    <text class="risky-fix-text">{{ tt('writer.ui.riskReplace', { suggest: hit.suggest }) }}</text>
                   </view>
                 </view>
               </view>
@@ -856,7 +856,7 @@
               <view class="analysis-head">
                 <view class="score-box">
                   <text class="score-num">{{ textAnalysis.score }}</text>
-                  <text class="score-label">质检评分</text>
+                  <text class="score-label">{{ tt('writer.ui.analysisScore') }}</text>
                 </view>
                 <view class="analysis-meta">
                   <view class="analysis-line">
