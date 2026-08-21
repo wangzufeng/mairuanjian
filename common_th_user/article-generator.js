@@ -759,14 +759,24 @@ function applyBriefToResult(result, brief) {
   if (brief.audience) details.push(`面向${brief.audience}`)
   if (brief.purpose) details.push(`服务于${brief.purpose}`)
   if (brief.platform) details.push(`适配${brief.platform}`)
+  if (brief.brandStyle) details.push(`采用${brief.brandStyle}文风`)
+  if (brief.person) details.push(`使用${brief.person}表达`)
+  if (brief.density) details.push(`内容密度为${brief.density}`)
+  if (brief.creativity) details.push(`创意程度为${brief.creativity}`)
+  if (brief.brandVoiceSample) details.push('参考已保存的个人文风样例')
   if (brief.keywords) details.push(`重点覆盖：${brief.keywords}`)
-  if (details.length === 0) return result
+  if (brief.avoidWords) details.push(`尽量避开：${brief.avoidWords}`)
+  const material = typeof brief.materials === 'string' ? brief.materials.trim().substring(0, 800) : ''
+  const voiceSample = typeof brief.brandVoiceSample === 'string' ? brief.brandVoiceSample.trim().substring(0, 500) : ''
+  if (details.length === 0 && !material && !voiceSample) return result
 
-  const briefText = `本篇创作简报：${details.join('，')}。${brief.includeCase ? '内容将尽量加入场景案例。' : ''}${brief.includeData ? '表达将补充数据化论据。' : ''}${brief.includeCTA ? '结尾保留明确行动建议。' : ''}`
+  const briefText = `本篇创作简报：${details.join('，')}。${brief.includeData ? '表达将补充数据化论据。' : ''}${brief.includeCase ? '内容将尽量加入场景案例。' : ''}${brief.includeQuote ? '适当提炼可传播金句。' : ''}${brief.includeCTA ? '结尾保留明确行动建议。' : ''}${brief.useEmoji ? '可适度使用表情符号。' : ''}`
+  const materialText = material ? `\n\n参考素材：${material}` : ''
+  const voiceText = voiceSample ? `\n\n个人文风样例（仅供离线风格参考）：${voiceSample}` : ''
   const blocks = result.blocks.map(block => ({ ...block }))
   const targetIndex = blocks.findIndex((block, index) => index > 0 && (block.type === 'intro' || block.type === 'paragraph'))
   if (targetIndex >= 0) {
-    blocks[targetIndex].text = `${briefText}\n\n${blocks[targetIndex].text}`
+    blocks[targetIndex].text = `${briefText}${materialText}${voiceText}\n\n${blocks[targetIndex].text}`
   }
   const content = blocks.map(block => block.text).join('\n\n')
   return { ...result, blocks, content, wordCount: content.length, brief: { ...brief } }
@@ -1084,10 +1094,13 @@ export function extractOutline(blocks) {
     }))
 }
 
+// 与词频统计共享的停用词表，供离线资料召回复用。
+export const WORD_FREQUENCY_STOP_WORDS = new Set(['的', '了', '在', '是', '和', '与', '或', '对', '中', '为', '不', '这', '那', '有', '我', '你', '他', '她', '它', '们', '也', '都', '就', '着', '让', '被', '将', '而', '等', '到', '及', '把', '从', '能', '会', '要', '可', '以', '上', '下', '用', '于', '且', '但', '更', '又', '如', '个', '之', '其', '所', '给', '没', '去', '来', '做', '已', '还', '只', '很', '最', '过', '每', '自', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', 'the', 'a', 'an', 'is', 'are', 'was', 'were', 'be', 'been', 'of', 'in', 'to', 'and', 'for', 'on', 'at', 'by', 'or', 'it', 'this', 'that'])
+
 // ============ 全文词频统计TOP榜 ============
 export function getWordFrequencyTop(fullText, topN = 10) {
   if (!fullText) return []
-  const stopWords = new Set(['的', '了', '在', '是', '和', '与', '或', '对', '中', '为', '不', '这', '那', '有', '我', '你', '他', '她', '它', '们', '也', '都', '就', '着', '让', '被', '将', '而', '等', '到', '及', '把', '从', '能', '会', '要', '可', '以', '上', '下', '用', '于', '且', '但', '更', '又', '如', '个', '之', '其', '所', '给', '没', '去', '来', '做', '已', '还', '只', '很', '最', '过', '每', '自', '一', '二', '三', '四', '五', '六', '七', '八', '九', '十', 'the', 'a', 'an', 'is', 'are', 'was', 'were', 'be', 'been', 'of', 'in', 'to', 'and', 'for', 'on', 'at', 'by', 'or', 'it', 'this', 'that'])
+  const stopWords = WORD_FREQUENCY_STOP_WORDS
   
   // 提取2-4字中文词组
   const zhMatches = fullText.match(/[\u4e00-\u9fa5]{2,4}/g) || []
@@ -1279,6 +1292,49 @@ export function generateOutlineDraft(topic) {
   ]
 }
 
+// ============ AI 工具：按用户编辑后的大纲重建正文 ============
+export function generateArticleFromOutline({ topic, outline = [], module = 'article', genre = 'insight', tone = 'professional', length = 'medium', lang = 'zh', brief = null }) {
+  const base = generateArticle({ topic, module, genre, tone, length, lang, brief })
+  const nodes = outline
+    .filter(item => item && item.text && item.text.trim())
+    .map(item => ({ level: Math.min(3, Math.max(1, Number(item.level) || 2)), text: item.text.trim() }))
+  if (nodes.length === 0) return base
+
+  const titleNode = nodes.find(item => item.level === 1) || { level: 1, text: `《${(topic || '核心议题').trim()}》写作稿` }
+  const sourceParagraphs = base.blocks.filter(block => ['intro', 'paragraph'].includes(block.type))
+  let paragraphIndex = 0
+  const blocks = [{ id: `b_${blockCounter++}`, type: 'title', text: titleNode.text }]
+
+  nodes.filter(item => item !== titleNode).forEach(node => {
+    if (node.level === 2) {
+      blocks.push({ id: `b_${blockCounter++}`, type: 'heading', text: node.text })
+      const source = sourceParagraphs[paragraphIndex++]
+      blocks.push({
+        id: `b_${blockCounter++}`,
+        type: 'paragraph',
+        text: source
+          ? `${source.text}\n\n本节围绕「${node.text}」展开，结合「${(topic || '当前主题').trim()}」的实际场景，把观点落实为可理解、可执行的判断与动作。`
+          : `围绕「${node.text}」，需要把「${(topic || '当前主题').trim()}」拆解为具体场景、关键判断和下一步动作，避免停留在抽象口号。`
+      })
+      return
+    }
+
+    const source = sourceParagraphs[paragraphIndex++]
+    blocks.push({
+      id: `b_${blockCounter++}`,
+      type: 'paragraph',
+      text: source
+        ? `${source.text}\n\n进一步聚焦「${node.text}」，可以从一个具体案例或可观察的行动开始验证。`
+        : `围绕「${node.text}」，建议结合「${(topic || '当前主题').trim()}」补充真实案例、判断依据和可执行步骤。`
+    })
+  })
+
+  const conclusion = base.blocks.find(block => block.type === 'conclusion')
+  if (conclusion) blocks.push({ ...conclusion, id: `b_${blockCounter++}` })
+  const content = blocks.map(block => block.text).join('\n\n')
+  return { ...base, title: blocks[0].text, blocks, content, wordCount: content.length, outline: nodes }
+}
+
 // ============ AI 工具：智能续写（顺着已有语气往下写） ============
 export function continueWriting(fullText, topic = '') {
   const t = (topic || '这个议题').trim()
@@ -1451,6 +1507,26 @@ export function getWritingAssistantReply(input, context = {}) {
   if (/标题|题目|title/i.test(query)) {
     return { text: `我根据「${topic}」生成了 10 个标题，你可以在右侧结果卡中选择一个直接替换当前标题。`, action: 'titles', payload: generateTitleOptions(topic) }
   }
+  if (/压缩|精简|缩到|控制在/.test(query)) {
+    if (!text) return { text: '请先生成正文，我才能按目标字数压缩。', action: '', payload: null }
+    const matchedLimit = query.match(/(\d{2,5})\s*字/)
+    const limit = matchedLimit ? Number(matchedLimit[1]) : 500
+    return { text: `已按约 ${limit} 字生成压缩预览，采用后会替换当前全文；原稿仍可从草稿箱恢复。`, action: 'compress', payload: shortenText(text, limit) }
+  }
+  if (/全文.*(润色|改写|重写)|整篇.*(润色|改写)|替换全文/.test(query)) {
+    if (!text) return { text: '请先生成正文，我才能生成全文修改预览。', action: '', payload: null }
+    const rewritten = blocks.map((block, index) => index === 0 ? block.text : rewriteBlock(block, 'polish', topic, context.lang || 'zh')).join('\n\n')
+    return { text: '已生成全文润色预览，点击“替换全文”采用；当前稿不会自动覆盖。', action: 'fullReplace', payload: rewritten }
+  }
+  if (/英文.*商务|商务语气|英文邮件/.test(query)) {
+    if (!text) return { text: '请先生成正文，我才能整理商务邮件结构。', action: '', payload: null }
+    const englishDraft = `Subject: Follow-up regarding ${topic}\n\nDear [Recipient],\n\nI am writing to share a concise update regarding ${topic}. Please review the following draft and confirm the key details:\n\n${shortenText(text, 900)}\n\nPlease let me know if you have any questions or suggested changes. I look forward to your feedback.\n\nBest regards,\n[Name]`
+    return { text: '已生成英文商务语气的离线结构预览；正文中的中文事实和专有名词仍需人工校译。', action: 'fullReplace', payload: englishDraft }
+  }
+  if (/增加.*案例|补充.*案例|真实案例/.test(query)) {
+    if (!activeBlock) return { text: '请先生成正文并选中一个段落，我才能补充案例。', action: '', payload: null }
+    return { text: '已为当前段落准备案例扩写，点击“采用当前段落”即可使用。案例为离线示例，请替换成真实经历或可核验材料。', action: 'rewrite', payload: rewriteBlock(activeBlock, 'addCase', topic, context.lang || 'zh') }
+  }
   if (/大纲|结构|框架/.test(query)) {
     return { text: `已为「${topic}」生成一套可编辑大纲，请点击“打开大纲编辑器”继续调整章节。`, action: 'outline', payload: generateOutlineDraft(topic) }
   }
@@ -1472,7 +1548,16 @@ export function getWritingAssistantReply(input, context = {}) {
     return { text: '我已按当前指令生成局部改写预览，点击“采用这次修改”即可替换选中的段落。', action: 'rewrite', payload: rewriteBlock(activeBlock, action, topic, context.lang || 'zh') }
   }
   if (/小红书|知乎|公众号|微博|口播|邮件|平台/.test(query)) {
-    return { text: '可以使用右侧“多平台适配”选择目标平台，我会保留原稿并生成独立版本。', action: 'adapt', payload: null }
+    const platform = /小红书/.test(query)
+      ? 'xhs'
+      : (/知乎/.test(query)
+        ? 'zhihu'
+        : (/微博/.test(query)
+          ? 'weibo'
+          : (/口播/.test(query)
+            ? 'video'
+            : (/邮件/.test(query) ? 'email' : 'wechat'))))
+    return { text: '已识别目标平台，点击“打开平台适配”即可查看对应版本；原稿不会被覆盖。', action: 'adapt', payload: { platform } }
   }
   return {
     text: `我已理解你的需求。当前离线助手可以处理：标题生成、大纲规划、局部润色、智能续写、风险检测、写作体检和多平台适配。你可以直接说“帮我生成标题”或“把这篇改成小红书”。`,

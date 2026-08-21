@@ -325,5 +325,70 @@
         "language": "Language",
         "logoutTitle": "Log Out",
         "logoutConfirm": "Are you sure you want to log out?"
+    },
+    "writer": {
+        "titleLab": {
+            "title": "Title & Opening Lab",
+            "subtitle": "Generate local candidates and inspect explainable rule-based scores",
+            "offlineRule": "Offline rule score",
+            "disclaimer": "Calculated from local rules; it does not predict real reads or clicks",
+            "titlesTab": "Title options",
+            "openingsTab": "Opening options",
+            "generating": "Generating candidates with local rules…",
+            "empty": "No candidates yet. Enter a topic first",
+            "details": "View deduction reasons",
+            "collapse": "Collapse score",
+            "pendingBody": "Needs body",
+            "noPenalty": "No deduction reason for this dimension",
+            "applyTitle": "Use title",
+            "applyOpening": "Use opening",
+            "points": "pts",
+            "category": {
+                "steady": "Steady",
+                "conflict": "Conflict",
+                "search": "Search",
+                "emotion": "Emotion",
+                "professional": "Professional"
+            },
+            "opening": {
+                "problem": "Problem",
+                "data": "Data",
+                "story": "Story",
+                "conclusion": "Conclusion first",
+                "scene": "Scene"
+            },
+            "dimension": {
+                "clarity": "Clarity",
+                "appeal": "Appeal",
+                "keywordCoverage": "Keyword coverage",
+                "platformFit": "Platform fit",
+                "exaggerationRisk": "Exaggeration risk",
+                "bodyRelevance": "Body relevance"
+            }
+        },
+        "instructionHub": {
+            "title": "Quick commands",
+            "subtitle": "Turn a request into a reviewable plan, then run it step by step",
+            "connected": "The current mode is available; the plan runs only after you confirm",
+            "disconnected": "The model is not connected, so online command parsing is unavailable",
+            "placeholder": "For example: create an outline, then write the article from it",
+            "parsing": "Parsing…",
+            "parse": "Parse plan",
+            "examples": "Available commands",
+            "parseFailed": "I did not fully understand. Please confirm or rewrite the command.",
+            "lowConfidence": "The request was not fully understood. A low-confidence plan cannot run directly.",
+            "planTitle": "Execution plan (runs after confirmation)",
+            "confidence": "Parse confidence",
+            "change": "Will change: ",
+            "progress": "Progress",
+            "confirm": "Confirm and run",
+            "cancel": "Stop execution",
+            "rollback": "Roll back all",
+            "clear": "Clear plan",
+            "rolledBack": "Rolled back",
+            "completed": "Completed",
+            "running": "Running",
+            "pending": "Pending"
+        }
     }
 }
