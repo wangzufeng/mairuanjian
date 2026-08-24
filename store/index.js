@@ -379,6 +379,19 @@ export const useStore = defineStore('main', () => {
     return false
   }
 
+  function clearLocalCache() {
+    cart.value = []
+    shopOrders.value = []
+    orderRent.value = ''
+    orderGoodsName.value = ''
+    try {
+      uni.removeStorageSync(STORAGE_KEY_CART)
+      uni.removeStorageSync(STORAGE_KEY_ORDERS)
+      uni.removeStorageSync(STORAGE_KEY_ORDER_RENT)
+      uni.removeStorageSync(STORAGE_KEY_GOODS_NAME)
+    } catch (e) {}
+  }
+
   // ==================== 持久化：监听变化自动写入本地缓存 ====================
   watch(cart, (val) => { saveToStorage(STORAGE_KEY_CART, val) }, { deep: true })
   watch(shopOrders, (val) => { saveToStorage(STORAGE_KEY_ORDERS, val) }, { deep: true })
@@ -399,6 +412,7 @@ export const useStore = defineStore('main', () => {
     removeFromCart,
     updateCartQuantity,
     clearCart,
+    clearLocalCache,
     createOrder,
     confirmReceipt,
     refundOrder,

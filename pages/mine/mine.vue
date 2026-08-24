@@ -276,7 +276,9 @@ const licenseTagText = computed(() => {
 
 const entries = [
   { key: 'orderList', icon: '📋', name: 'mine.myOrders', desc: 'mine.myOrdersDesc' },
-  { key: 'cart', icon: '🛒', name: 'mine.cart', desc: 'mine.cartDesc' }
+  { key: 'cart', icon: '🛒', name: 'mine.cart', desc: 'mine.cartDesc' },
+  { key: 'policy', icon: '📜', name: 'mine.policies', desc: 'mine.policiesDesc' },
+  { key: 'clearCache', icon: '🗑️', name: 'mine.clearCache', desc: 'mine.clearCacheDesc' }
 ]
 
 function readLoginState() {
@@ -473,14 +475,71 @@ function goCart() {
 }
 
 function handleEntry(key) {
+  if (key === 'clearCache') {
+    handleClearCache()
+    return
+  }
   const routes = {
     orderList: '/pages/intl_user/OrderList/OrderList',
     orderHome: '/pages/cart/index',
     bill: '/pages/intl_user/bill/bill',
-    cart: '/pages/cart/cart'
+    cart: '/pages/cart/cart',
+    policy: '/pages/legal/policy'
   }
   const url = routes[key]
   if (url) uni.navigateTo({ url })
+}
+
+// 清理本地数据与缓存：行使个人信息删除权（GDPR / PIPL）
+function handleClearCache() {
+  uni.showModal({
+    title: tt('mine.clearCacheConfirmTitle'),
+    content: tt('mine.clearCacheConfirmContent'),
+    confirmColor: '#E53935',
+    success: (res) => {
+      if (!res.confirm) return
+
+      // 保留当前所选语言，避免界面语言重置导致体验割裂
+      const currentLang = uni.getStorageSync('app_locale') || uni.getStorageSync('locale')
+
+      try {
+        uni.clearStorageSync()
+      } catch (e) {}
+
+      if (currentLang) {
+        try {
+          uni.setStorageSync('app_locale', currentLang)
+          uni.setStorageSync('locale', currentLang)
+        } catch (e) {}
+      }
+
+      // 重置 Pinia store 状态
+      try {
+        if (store.clearLocalCache) {
+          store.clearLocalCache()
+        } else {
+          store.cart = []
+          store.shopOrders = []
+        }
+      } catch (e) {}
+
+      orderList.value = []
+      userId.value = ''
+      loginPhone.value = ''
+      currentOrderId.value = ''
+
+      uni.showToast({
+        title: tt('mine.clearCacheSuccess'),
+        icon: 'success',
+        duration: 1500
+      })
+
+      setTimeout(() => {
+        readLoginState()
+        loadOrders()
+      }, 1500)
+    }
+  })
 }
 
 // 退出登录：清除登录凭证（保留语言/国家偏好），回登录页

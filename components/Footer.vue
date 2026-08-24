@@ -13,11 +13,18 @@
           <text class="footer-slogan">{{ tt('footer.slogan') }}</text>
         </view>
 
-        <!-- 徽章（右） -->
-        <view class="footer-badges">
-          <text class="badge">🔒 {{ tt('footer.safePayment') }}</text>
-          <text class="badge">✅ {{ tt('footer.licensed') }}</text>
-          <text class="badge">⚡ {{ tt('footer.instantDelivery') }}</text>
+        <!-- 政策与徽章（右） -->
+        <view class="footer-right">
+          <view class="footer-links">
+            <text class="footer-link-item" @tap="openPolicy('privacy')">{{ tt('policies.privacyTitle') }}</text>
+            <text class="footer-link-dot">·</text>
+            <text class="footer-link-item" @tap="openPolicy('refund')">{{ tt('policies.refundTitle') }}</text>
+          </view>
+          <view class="footer-badges">
+            <text class="badge">🔒 {{ tt('footer.safePayment') }}</text>
+            <text class="badge">✅ {{ tt('footer.licensed') }}</text>
+            <text class="badge">⚡ {{ tt('footer.instantDelivery') }}</text>
+          </view>
         </view>
       </view>
     </view>
@@ -28,6 +35,10 @@
 import { useShopI18n } from '../common_th_user/shop-i18n.js'
 
 const { tt } = useShopI18n()
+
+function openPolicy(type) {
+  uni.navigateTo({ url: `/pages/legal/policy?type=${type}` })
+}
 </script>
 
 <style scoped>
@@ -91,6 +102,37 @@ const { tt } = useShopI18n()
   font-size: 24rpx;
   color: #888888;
   line-height: 1.6;
+}
+
+.footer-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16rpx;
+  flex-shrink: 0;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.footer-link-item {
+  font-size: 22rpx;
+  color: #999999;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.footer-link-item:hover {
+  color: #C8FF3E;
+  text-decoration: underline;
+}
+
+.footer-link-dot {
+  font-size: 20rpx;
+  color: #555555;
 }
 
 .footer-badges {

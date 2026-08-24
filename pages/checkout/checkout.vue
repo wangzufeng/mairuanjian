@@ -88,10 +88,23 @@
         </view>
       </view>
 
-      <!-- 数字商品须知 -->
+      <!-- 数字商品须知与合规政策声明（强制勾选） -->
       <view class="section notice-section">
         <text class="notice-icon">ℹ️</text>
-        <text class="notice-text">{{ tt('checkoutPage.notice') }}</text>
+        <view class="notice-content">
+          <text class="notice-text">{{ tt('checkoutPage.notice') }}</text>
+          <view class="policy-checkbox-row" @tap="isPolicyAgreed = !isPolicyAgreed">
+            <view class="checkbox-box" :class="{ checked: isPolicyAgreed }">
+              <text v-if="isPolicyAgreed" class="checkbox-check">✓</text>
+            </view>
+            <view class="notice-links">
+              <text class="policy-link-text">{{ tt('checkoutPage.agreeCheck') }}</text>
+              <text class="policy-link-btn" @tap.stop="openPolicy('privacy')">《{{ tt('policies.privacyTitle') }}》</text>
+              <text class="policy-link-sep">&</text>
+              <text class="policy-link-btn" @tap.stop="openPolicy('refund')">《{{ tt('policies.refundTitle') }}》</text>
+            </view>
+          </view>
+        </view>
       </view>
     </view>
 
@@ -234,8 +247,10 @@ const paymentMethods = computed(() => [
   { id: 'wallet', icon: '👛', name: tt('checkoutPage.payWallet') }
 ])
 
+const isPolicyAgreed = ref(false)
+
 const canSubmit = computed(() => {
-  return cart.value.length > 0 && email.value.trim().length > 0
+  return cart.value.length > 0 && email.value.trim().length > 0 && isPolicyAgreed.value
 })
 
 function goBack() {
@@ -246,9 +261,18 @@ function goShop() {
   uni.reLaunch({ url: '/pages/cart/index' })
 }
 
+function openPolicy(type) {
+  uni.navigateTo({ url: `/pages/legal/policy?type=${type}` })
+}
+
 function handleSubmit() {
-  if (!canSubmit.value) {
+  if (!email.value.trim()) {
     uni.showToast({ title: tt('checkoutPage.emailRequired'), icon: 'none' })
+    return
+  }
+
+  if (!isPolicyAgreed.value) {
+    uni.showToast({ title: tt('checkoutPage.policyMustAgree'), icon: 'none' })
     return
   }
 
@@ -567,12 +591,81 @@ function handleSubmit() {
 .notice-icon {
   font-size: 28rpx;
   flex-shrink: 0;
+  margin-top: 2rpx;
+}
+
+.notice-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
 }
 
 .notice-text {
   font-size: 24rpx;
   color: #7A6A20;
   line-height: 1.6;
+}
+
+.policy-checkbox-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  margin-top: 8rpx;
+  cursor: pointer;
+  padding: 8rpx 0;
+}
+
+.checkbox-box {
+  width: 32rpx;
+  height: 32rpx;
+  border: 2px solid #8C7B25;
+  border-radius: 6rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
+  flex-shrink: 0;
+  margin-top: 4rpx;
+  transition: all 0.2s;
+}
+
+.checkbox-box.checked {
+  background: #1A1A1A;
+  border-color: #1A1A1A;
+}
+
+.checkbox-check {
+  color: #FFFFFF;
+  font-size: 22rpx;
+  font-weight: 900;
+  line-height: 1;
+}
+
+.notice-links {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6rpx;
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.policy-link-text {
+  color: #8C7B25;
+}
+
+.policy-link-sep {
+  color: #8C7B25;
+  margin: 0 4rpx;
+}
+
+.policy-link-btn {
+  color: #1A1A1A;
+  font-weight: 700;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 /* 底部 */
