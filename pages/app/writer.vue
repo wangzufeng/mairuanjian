@@ -23,7 +23,7 @@
                 </view>
                 <view class="status-pill active">
                   <view class="pulse-dot"></view>
-                  <text class="status-pill-text">{{ tt('writer.ui.licenseActive') }}</text>
+                  <text class="status-pill-text">{{ licenseActiveText }}</text>
                 </view>
                 <view class="version-tag">
                   <text class="version-tag-text">{{ tt('writer.ui.versionFeatures') }}</text>
@@ -1326,7 +1326,7 @@ import { extractClaims, mapClaimsToSources, recallMaterials, recallSources } fro
 import { generateTitleLab } from '../../common_th_user/title-lab.js'
 import { setLocale } from '../../i18n_th_user.js'
 import { createUniqueId, reuseBlockIds } from '../../common_th_user/version-diff.js'
-import { useShopI18n } from '../../common_th_user/shop-i18n.js'
+import { useShopI18n, isFlowWriteActive, getFlowWriteLicenseStatus } from '../../common_th_user/shop-i18n.js'
 import {
   CREATION_MODULES,
   SUB_GENRES,
@@ -1376,6 +1376,29 @@ const { tt, currentLocale } = useShopI18n()
 const focusMode = ref(false)
 const assistantOpen = ref(false)
 const instructionHubOpen = ref(false)
+
+const writerLicense = computed(() => getFlowWriteLicenseStatus())
+const licenseActiveText = computed(() => {
+  if (writerLicense.value.remainingDays > 0) {
+    return tt('writer.ui.licenseRemainingDays', {
+      days: writerLicense.value.remainingDays,
+      date: writerLicense.value.expireDateStr || '-'
+    })
+  }
+  return tt('writer.ui.licenseActive')
+})
+
+onMounted(() => {
+  if (!isFlowWriteActive()) {
+    uni.showToast({
+      title: tt('mine.writerAppTagOpen') || '未开通或已过期',
+      icon: 'none'
+    })
+    setTimeout(() => {
+      uni.reLaunch({ url: '/pages/mine/mine' })
+    }, 1200)
+  }
+})
 
 // AI 模型接入状态：默认离线，联网或本地模型必须经过真实连接测试
 const aiProviderOpen = ref(false)

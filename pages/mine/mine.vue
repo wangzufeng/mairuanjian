@@ -4,8 +4,8 @@
     <NavBar />
 
     <view class="mine-inner">
-      <!-- 写作入口始终展示，不依赖是否下单 -->
-      <view class="app-entry-card" @tap="goWriterApp">
+      <!-- 仅在有实际下单且未过期时展示 -->
+      <view v-if="hasActiveWriterLicense" class="app-entry-card" @tap="goWriterApp">
         <view class="app-entry-main">
           <view class="app-entry-icon-wrap">
             <text class="app-entry-icon-letter">FW</text>
@@ -13,12 +13,15 @@
           <view class="app-entry-info">
             <view class="app-entry-title-row">
               <text class="app-entry-title">{{ tt('mine.writerAppTitle') }}</text>
-              <view class="app-entry-tag-pill" :class="{ 'is-open': !hasWriterLicense }">
+              <view class="app-entry-tag-pill">
                 <view class="app-tag-dot"></view>
-                <text class="app-tag-text">{{ hasWriterLicense ? tt('mine.writerAppTag') : tt('mine.writerAppTagOpen') }}</text>
+                <text class="app-tag-text">{{ licenseTagText }}</text>
               </view>
             </view>
             <text class="app-entry-desc">{{ tt('mine.writerAppDesc') }}</text>
+            <view class="app-entry-expire-row" v-if="writerLicenseInfo.remainingDays > 0">
+              <text class="app-expire-badge">⏱️ {{ tt('mine.writerAppExpireBadge', { days: writerLicenseInfo.remainingDays, date: writerLicenseInfo.expireDateStr }) }}</text>
+            </view>
           </view>
         </view>
         <view class="app-entry-action">
@@ -200,7 +203,7 @@ import NavBar from '../../components/NavBar.vue'
 import AppFooter from '../../components/Footer.vue'
 import ShopOrderDetailModal from '../../components/ShopOrderDetailModal.vue'
 import { useStore } from '../../store/index.js'
-import { useShopI18n, formatOrderGoodsName, hasFlowWriteLicense, openWriterStudio } from '../../common_th_user/shop-i18n.js'
+import { useShopI18n, formatOrderGoodsName, getFlowWriteLicenseStatus, openWriterStudio } from '../../common_th_user/shop-i18n.js'
 import { getLocale } from '@/i18n_th_user.js'
 import utils from '@/common_th_user/api/request.js'
 
@@ -257,10 +260,19 @@ const activeOrderCount = computed(() =>
 
 const visibleOrders = computed(() => orderList.value.slice(0, 3))
 
-const hasWriterLicense = computed(() => hasFlowWriteLicense([
+const writerLicenseInfo = computed(() => getFlowWriteLicenseStatus([
   ...orderList.value,
   ...((store.shopOrders && store.shopOrders) || [])
 ]))
+
+const hasActiveWriterLicense = computed(() => writerLicenseInfo.value.isActive)
+
+const licenseTagText = computed(() => {
+  if (writerLicenseInfo.value.remainingDays > 0) {
+    return tt('mine.writerAppTagActive', { days: writerLicenseInfo.value.remainingDays })
+  }
+  return tt('mine.writerAppTag')
+})
 
 const entries = [
   { key: 'orderList', icon: '📋', name: 'mine.myOrders', desc: 'mine.myOrdersDesc' },
@@ -1106,6 +1118,22 @@ function handleLogout() {
   color: #AAAAAA;
   line-height: 1.4;
   display: block;
+}
+
+.app-entry-expire-row {
+  margin-top: 10rpx;
+  display: flex;
+  align-items: center;
+}
+
+.app-expire-badge {
+  font-size: 22rpx;
+  color: #C8FF3E;
+  background: rgba(200, 255, 62, 0.12);
+  padding: 4rpx 14rpx;
+  border-radius: 10rpx;
+  font-weight: 500;
+  display: inline-block;
 }
 
 .app-entry-action {

@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed, watch } from 'vue'
+import { getFlowWriteLicenseStatus } from '@/common_th_user/shop-i18n.js'
 
 // ==================== 本地缓存工具 ====================
 const STORAGE_KEY_CART = 'shop_cart'
@@ -24,12 +25,12 @@ function saveToStorage(key, value) {
   } catch (e) {}
 }
 
-// 商品数据（方案一：多设备席位 / 授权版本体系）
+// 商品数据（按月授权体系）
 const productsData = [
   {
     id: 1,
     name: 'AI写作助手 FlowWrite Pro',
-    subtitle: '1台设备·个人专业版',
+    subtitle: '1个月·个人专业版',
     description: '专为单台个人设备设计，从选题、长文到营销文案，一套工作流完成高质量内容创作。',
     price: 129,
     originalPrice: 199,
@@ -38,14 +39,14 @@ const productsData = [
     goodRate: 98,
     category: 'AI办公',
     icon: 'FW',
-    tag: '单设备授权',
+    tag: '1个月授权',
     delivery: '激活码即时交付',
-    features: ['1台设备授权', 'AI智能写作', '多场景模板', '终身免费更新']
+    features: ['1个月全功能使用', 'AI智能写作', '多场景模板', '持续免费更新']
   },
   {
     id: 2,
     name: 'AI视觉套件 PixelForge AI',
-    subtitle: '2台设备·双端协同版',
+    subtitle: '2个月·双端协同版',
     description: '支持电脑+手机双设备同步授权，一站式AI视觉创作、图片生成与风格迁移。',
     price: 199,
     originalPrice: 399,
@@ -54,14 +55,14 @@ const productsData = [
     goodRate: 96,
     category: '图像创作',
     icon: 'PF',
-    tag: '双设备授权',
+    tag: '2个月授权',
     delivery: '激活码即时交付',
-    features: ['2台设备同步', '双端云同步', 'AI批量处理', '专业导出']
+    features: ['2个月连续授权', '双端云同步', 'AI批量处理', '专业导出']
   },
   {
     id: 3,
     name: '提示词系统 Prompt OS 3.0',
-    subtitle: '3席位·小组协作版',
+    subtitle: '3个月·小组协作版',
     description: '包含3个独立授权席位，系统化提示词框架覆盖写作、编程、营销，多人共享效率提升300%。',
     price: 59,
     originalPrice: 129,
@@ -70,14 +71,14 @@ const productsData = [
     goodRate: 95,
     category: '提示词',
     icon: 'PO',
-    tag: '3席位协作版',
+    tag: '3个月授权',
     delivery: '文档即时交付',
-    features: ['3个独立席位', '500+提示词库', '团队共享空间', '持续更新']
+    features: ['3个月季度授权', '500+提示词库', '团队共享空间', '持续更新']
   },
   {
     id: 4,
     name: '工作流自动化 AutoPilot',
-    subtitle: '4席位·工作室商业版',
+    subtitle: '4个月·工作室商业版',
     description: '提供4席位商业授权，将重复性工作交给AI，自动连接多工具链，助力团队高效运作。',
     price: 89,
     originalPrice: 159,
@@ -86,14 +87,14 @@ const productsData = [
     goodRate: 94,
     category: '自动化',
     icon: 'AP',
-    tag: '4席位商业版',
+    tag: '4个月授权',
     delivery: '激活码即时交付',
-    features: ['4席位商业授权', '200+连接器', '工作流引擎', '定时自动化']
+    features: ['4个月商业授权', '200+连接器', '工作流引擎', '定时自动化']
   },
   {
     id: 5,
     name: '营销文案生成 SmartCopy',
-    subtitle: '5席位·企业团队版',
+    subtitle: '5个月·企业团队版',
     description: '面向5人企业营销团队，支持品牌统一语调、多渠道文案A/B测试与批量生成。',
     price: 79,
     originalPrice: 149,
@@ -102,14 +103,14 @@ const productsData = [
     goodRate: 93,
     category: 'AI办公',
     icon: 'SC',
-    tag: '5席位团队版',
+    tag: '5个月授权',
     delivery: '激活码即时交付',
-    features: ['5席位企业授权', '品牌语调统一', '多渠道矩阵', '数据分析']
+    features: ['5个月企业授权', '品牌语调统一', '多渠道矩阵', '数据分析']
   },
   {
     id: 6,
     name: '品牌设计系统 BrandLogic',
-    subtitle: '6席位·全生态旗舰版',
+    subtitle: '6个月·全生态旗舰版',
     description: '6席位全生态商业授权，从Logo到VI全套品牌设计资产库，支持企业级全流程交付。',
     price: 149,
     originalPrice: 299,
@@ -118,9 +119,9 @@ const productsData = [
     goodRate: 97,
     category: '图像创作',
     icon: 'BL',
-    tag: '6席位企业版',
+    tag: '6个月授权',
     delivery: '激活码即时交付',
-    features: ['6席位全生态授权', '全套VI系统', '企业品牌库', '优先技术支持']
+    features: ['6个月半年授权', '全套VI系统', '企业品牌库', '优先技术支持']
   }
 ]
 
@@ -332,6 +333,9 @@ export const useStore = defineStore('main', () => {
 
     shopOrders.value.unshift(newOrder)
     saveToStorage(STORAGE_KEY_ORDERS, shopOrders.value)
+    try {
+      getFlowWriteLicenseStatus(shopOrders.value)
+    } catch (e) {}
     return newOrder
   }
 
@@ -367,6 +371,9 @@ export const useStore = defineStore('main', () => {
         order.order.refundRequestedAt = requestedAt
       }
       saveToStorage(STORAGE_KEY_ORDERS, shopOrders.value)
+      try {
+        getFlowWriteLicenseStatus(shopOrders.value)
+      } catch (e) {}
       return true
     }
     return false

@@ -40,7 +40,7 @@
 
       <!-- 导航链接(PC端) -->
       <view class="nav-links">
-        <text class="nav-link nav-link-writer" @tap="goWriter">{{ tt('nav.writer') }}</text>
+        <text v-if="hasActiveWriterLicense" class="nav-link nav-link-writer" @tap="goWriter">{{ tt('nav.writer') }}</text>
         <text class="nav-link" @tap="handleNav('products')">{{ tt('nav.products') }}</text>
         <text class="nav-link" @tap="handleNav('process')">{{ tt('nav.process') }}</text>
         <text class="nav-link" @tap="handleNav('service')">{{ tt('nav.service') }}</text>
@@ -69,7 +69,7 @@
 
     <!-- 移动端菜单 -->
     <view class="mobile-menu" v-if="showMenu">
-      <text class="mobile-link mobile-link-writer" @tap="goWriter(); toggleMenu()">{{ tt('nav.writer') }}</text>
+      <text v-if="hasActiveWriterLicense" class="mobile-link mobile-link-writer" @tap="goWriter(); toggleMenu()">{{ tt('nav.writer') }}</text>
       <text class="mobile-link" @tap="handleNav('products'); toggleMenu()">{{ tt('nav.products') }}</text>
       <text class="mobile-link" @tap="handleNav('process'); toggleMenu()">{{ tt('nav.process') }}</text>
       <text class="mobile-link" @tap="handleNav('service'); toggleMenu()">{{ tt('nav.service') }}</text>
@@ -81,7 +81,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useStore } from '../store/index.js'
-import { useShopI18n, openWriterStudio } from '../common_th_user/shop-i18n.js'
+import { useShopI18n, isFlowWriteActive, openWriterStudio } from '../common_th_user/shop-i18n.js'
 
 const store = useStore()
 const cartCount = computed(() => store.cartCount)
@@ -90,6 +90,8 @@ const showLanguageMenu = ref(false)
 const languageCodes = ['ru', 'th', 'zh', 'km']
 const { tt, currentLocale, switchLocale } = useShopI18n()
 const currentLanguageName = computed(() => tt(`commonShop.languageNames.${currentLocale.value}`))
+
+const hasActiveWriterLicense = computed(() => isFlowWriteActive(store.shopOrders || []))
 
 function toggleMenu() {
   showMenu.value = !showMenu.value

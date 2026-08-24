@@ -138,10 +138,11 @@ import TopBanner from '../../components/TopBanner.vue'
 import NavBar from '../../components/NavBar.vue'
 import AppFooter from '../../components/Footer.vue'
 import { useStore } from '../../store/index.js'
-import { useShopI18n, categoryLabelKey, productTagKey, productSubtitleKey, formatProductTitle, isFlowWriteProduct, openWriterStudio } from '../../common_th_user/shop-i18n.js'
+import { useShopI18n, categoryLabelKey, productTagKey, productSubtitleKey, formatProductTitle, isFlowWriteProduct, isFlowWriteActive, openWriterStudio } from '../../common_th_user/shop-i18n.js'
 
 const store = useStore()
 const { tt, currentLocale } = useShopI18n()
+
 const product = ref(null)
 const quantity = ref(1)
 
@@ -176,7 +177,7 @@ const subtitleText = computed(() => {
   return text && text !== key ? text : product.value.subtitle
 })
 
-const isWriterProduct = computed(() => isFlowWriteProduct(product.value))
+const isWriterProduct = computed(() => isFlowWriteProduct(product.value) && isFlowWriteActive(store.shopOrders || []))
 
 onMounted(() => {
   const pages = getCurrentPages()

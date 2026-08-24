@@ -9,7 +9,7 @@
     </view>
 
     <!-- 空购物车 -->
-    <view v-if="cart.length === 0" class="empty-state">
+    <view v-if="cart.length === 0 && !isPaySuccess" class="empty-state">
       <text class="empty-icon">📦</text>
       <text class="empty-text">{{ tt('checkoutPage.emptyCart') }}</text>
       <view class="back-shop-btn" @tap="goShop">
@@ -139,18 +139,67 @@ function syncSelectedIds() {
   }
 }
 
-syncSelectedIds()
-onShow(() => {
-  syncSelectedIds()
-})
+function getDefaultEmail() {
+  // 1. 本地记录的最后一次结算邮箱
+  try {
+    const lastEmail = uni.getStorageSync('user_last_checkout_email')
+    if (lastEmail && typeof lastEmail === 'string' && lastEmail.trim()) {
+      return lastEmail.trim()
+    }
+  } catch (e) {}
+
+  // 2. 通用 user_email 缓存
+  try {
+    const userEmail = uni.getStorageSync('user_email')
+    if (userEmail && typeof userEmail === 'string' && userEmail.trim()) {
+      return userEmail.trim()
+    }
+  } catch (e) {}
+
+  // 3. store.userInfo 邮箱
+  if (store.userInfo && store.userInfo.email) {
+    return String(store.userInfo.email).trim()
+  }
+
+  // 4. 从历史订单中提取最近一次填写的邮箱
+  try {
+    const orders = store.shopOrders || []
+    for (const ord of orders) {
+      const em = ord.email || (ord.order && ord.order.email)
+      if (em && typeof em === 'string' && em.trim()) {
+        return em.trim()
+      }
+    }
+  } catch (e) {}
+
+  // 5. 从本地持久化订单提取
+  try {
+    const raw = uni.getStorageSync('shop_orders')
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (Array.isArray(parsed)) {
+        for (const ord of parsed) {
+          const em = ord.email || (ord.order && ord.order.email)
+          if (em && typeof em === 'string' && em.trim()) {
+            return em.trim()
+          }
+        }
+      }
+    }
+  } catch (e) {}
+
+  return ''
+}
 
 const cart = computed(() => {
   if (selectedIds.value.length === 0) return store.cart
   return store.cart.filter(item => selectedIds.value.includes(item.id))
 })
+
 const cartTotal = computed(() =>
   cart.value.reduce((sum, item) => sum + item.price * item.quantity, 0)
 )
+
 const cartItems = computed(() =>
   cart.value.map(item => {
     const key = productSubtitleKey(item.id)
@@ -168,9 +217,17 @@ const currencySymbol = computed(() => {
   return symbols[getLocale()] || '฿'
 })
 
-const email = ref('')
+const email = ref(getDefaultEmail())
 const remark = ref('')
 const selectedPayment = ref('online')
+const isPaySuccess = ref(false)
+
+onShow(() => {
+  syncSelectedIds()
+  if (!email.value) {
+    email.value = getDefaultEmail()
+  }
+})
 
 const paymentMethods = computed(() => [
   { id: 'online', icon: '💳', name: tt('checkoutPage.payOnline') },
@@ -194,12 +251,19 @@ function handleSubmit() {
     uni.showToast({ title: tt('checkoutPage.emailRequired'), icon: 'none' })
     return
   }
+
+  // 持久化保存用户当前输入的邮箱作为下次默认值
+  try {
+    uni.setStorageSync('user_last_checkout_email', email.value.trim())
+  } catch (e) {}
+
   // 模拟提交：实际接入支付时替换
   uni.showModal({
     title: tt('checkoutPage.confirmTitle'),
     content: tt('checkoutPage.confirmContent'),
     success: (res) => {
       if (res.confirm) {
+        isPaySuccess.value = true
         // 创建并保存订单
         store.createOrder({
           items: cartItems.value,
@@ -215,7 +279,7 @@ function handleSubmit() {
         uni.showToast({ title: tt('checkoutPage.success'), icon: 'success' })
         setTimeout(() => {
           uni.reLaunch({ url: '/pages/mine/mine' })
-        }, 1200)
+        }, 500)
       }
     }
   })

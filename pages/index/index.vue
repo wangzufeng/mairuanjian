@@ -12,7 +12,7 @@
           <text class="hero-title">{{ tt('shop.heroTitle') }}</text>
           <text class="hero-subtitle">{{ tt('shop.heroSubtitle') }}</text>
           <view class="hero-actions">
-            <view class="btn-writer" @tap="goWriter">
+            <view v-if="hasActiveWriterLicense" class="btn-writer" @tap="goWriter">
               <text class="btn-text-writer">{{ tt('shop.tryWriter') }}</text>
             </view>
             <view class="btn-primary" @tap="scrollToProducts">
@@ -56,7 +56,7 @@
       </view>
     </view>
 
-    <view class="writer-strip" @tap="goWriter">
+    <view v-if="hasActiveWriterLicense" class="writer-strip" @tap="goWriter">
       <view class="writer-strip-inner">
         <view class="writer-strip-main">
           <view class="writer-strip-icon">
@@ -165,10 +165,12 @@ import NavBar from '../../components/NavBar.vue'
 import ProductCard from '../../components/ProductCard.vue'
 import AppFooter from '../../components/Footer.vue'
 import { useStore } from '../../store/index.js'
-import { useShopI18n, categoryCode, openWriterStudio } from '../../common_th_user/shop-i18n.js'
+import { useShopI18n, categoryCode, isFlowWriteActive, openWriterStudio } from '../../common_th_user/shop-i18n.js'
 
 const store = useStore()
 const { tt } = useShopI18n()
+
+const hasActiveWriterLicense = computed(() => isFlowWriteActive(store.shopOrders || []))
 
 const searchText = ref('')
 const activeCategory = ref('all')
