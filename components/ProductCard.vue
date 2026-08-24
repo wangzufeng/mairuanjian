@@ -90,82 +90,99 @@ function handleAddCart() {
 <style scoped>
 .product-card {
   background: #FFFFFF;
-  border-radius: 16px;
+  border-radius: 20px;
   overflow: hidden;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  border: 1px solid #EAEAE6;
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
+  transition: all 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  flex-direction: column;
 }
 
 .product-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  transform: translateY(-6rpx);
+  border-color: rgba(26, 26, 26, 0.2);
+  box-shadow: 0 16px 36px -6px rgba(0, 0, 0, 0.1), 0 6px 14px -2px rgba(0, 0, 0, 0.04);
 }
 
 .card-top {
-  background: #F2F2ED;
-  padding: 48rpx 32rpx;
+  background: linear-gradient(180deg, #F5F5F0 0%, #EDEDE8 100%);
+  padding: 44rpx 32rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   position: relative;
-  min-height: 280rpx;
+  min-height: 260rpx;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.03);
 }
 
 .card-number {
   position: absolute;
   top: 20rpx;
-  left: 20rpx;
+  left: 24rpx;
 }
 
 .number-text {
-  font-size: 24rpx;
-  color: #999999;
-  font-weight: 600;
+  font-size: 22rpx;
+  color: #AAAAAA;
+  font-weight: 700;
+  letter-spacing: 1rpx;
 }
 
 .card-icon {
   width: 120rpx;
   height: 120rpx;
-  background: #1A1A1A;
-  border-radius: 24px;
+  background: linear-gradient(135deg, #2B2B2B 0%, #141414 100%);
+  border-radius: 28rpx;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+  transition: transform 0.25s ease;
+}
+
+.product-card:hover .card-icon {
+  transform: scale(1.06);
 }
 
 .icon-text {
   color: #FFFFFF;
-  font-size: 36rpx;
-  font-weight: 800;
+  font-size: 38rpx;
+  font-weight: 900;
   letter-spacing: 2rpx;
 }
 
 .card-bottom {
   padding: 28rpx 32rpx 32rpx;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .card-tag {
-  display: inline-block;
-  background: rgba(200, 255, 62, 0.3);
-  padding: 4rpx 16rpx;
-  border-radius: 6px;
-  margin-bottom: 12rpx;
+  align-self: flex-start;
+  background: rgba(200, 255, 62, 0.35);
+  border: 1px solid rgba(184, 240, 48, 0.6);
+  padding: 4rpx 14rpx;
+  border-radius: 8rpx;
+  margin-bottom: 14rpx;
 }
 
 .tag-text {
-  font-size: 22rpx;
+  font-size: 20rpx;
   color: #1A1A1A;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: 0.5rpx;
 }
 
 .card-name {
-  font-size: 28rpx;
-  font-weight: 700;
+  font-size: 30rpx;
+  font-weight: 800;
   color: #1A1A1A;
   display: block;
   margin-bottom: 8rpx;
-  line-height: 1.4;
+  line-height: 1.35;
   word-break: break-word;
 }
 
@@ -173,8 +190,9 @@ function handleAddCart() {
   font-size: 24rpx;
   color: #666666;
   display: block;
-  margin-bottom: 12rpx;
-  line-height: 1.4;
+  margin-bottom: 14rpx;
+  line-height: 1.45;
+  flex: 1;
 }
 
 .card-rating {
@@ -184,14 +202,15 @@ function handleAddCart() {
 }
 
 .rating-star {
-  font-size: 26rpx;
+  font-size: 24rpx;
   color: #FFB800;
   margin-right: 8rpx;
 }
 
 .rating-text {
-  font-size: 24rpx;
-  color: #666666;
+  font-size: 23rpx;
+  color: #777777;
+  font-weight: 500;
 }
 
 .card-delivery {
@@ -203,14 +222,15 @@ function handleAddCart() {
 .delivery-dot {
   width: 12rpx;
   height: 12rpx;
-  background: #C8FF3E;
+  background: #22C55E;
   border-radius: 50%;
   margin-right: 10rpx;
+  box-shadow: 0 0 6px rgba(34, 197, 94, 0.4);
 }
 
 .delivery-text {
   font-size: 22rpx;
-  color: #999999;
+  color: #888888;
 }
 
 .card-footer {
@@ -218,54 +238,67 @@ function handleAddCart() {
   align-items: center;
   justify-content: space-between;
   padding-top: 20rpx;
-  border-top: 1px solid #F0F0F0;
+  border-top: 1px solid #F0F0EE;
+  gap: 16rpx;
 }
 
 .card-price {
   display: flex;
   align-items: baseline;
   gap: 10rpx;
+  flex-wrap: wrap;
 }
 
 .price-current {
   font-size: 36rpx;
-  font-weight: 800;
+  font-weight: 900;
   color: #1A1A1A;
+  letter-spacing: -0.5rpx;
 }
 
 .price-original {
-  font-size: 24rpx;
-  color: #999999;
+  font-size: 23rpx;
+  color: #AAAAAA;
   text-decoration: line-through;
 }
 
 .add-cart-btn {
   background: #1A1A1A;
-  padding: 12rpx 24rpx;
-  border-radius: 10px;
+  padding: 14rpx 28rpx;
+  border-radius: 12px;
   cursor: pointer;
-  transition: opacity 0.2s;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+  flex-shrink: 0;
 }
 
 .add-cart-btn:hover {
-  opacity: 0.85;
+  background: #333333;
+  transform: scale(1.03);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.15);
 }
 
 .add-cart-text {
   font-size: 22rpx;
+  font-weight: 700;
   color: #FFFFFF;
   white-space: nowrap;
 }
 
 @media screen and (max-width: 750px) {
+  .product-card {
+    border-radius: 16px;
+  }
+
   .card-top {
-    padding: 36rpx 24rpx;
-    min-height: 220rpx;
+    padding: 32rpx 24rpx;
+    min-height: 200rpx;
   }
 
   .card-icon {
-    width: 100rpx;
-    height: 100rpx;
+    width: 96rpx;
+    height: 96rpx;
+    border-radius: 22rpx;
   }
 
   .icon-text {
@@ -281,14 +314,11 @@ function handleAddCart() {
   }
 
   .card-footer {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16rpx;
+    padding-top: 16rpx;
   }
 
   .add-cart-btn {
-    width: 100%;
-    text-align: center;
+    padding: 12rpx 24rpx;
   }
 }
 </style>

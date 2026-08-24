@@ -32,15 +32,16 @@ const { tt } = useShopI18n()
 
 <style scoped>
 .footer {
-  background: #1A1A1A;
+  background: #141414;
   margin-top: auto;
   width: 100%;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .footer-inner {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 80rpx 40rpx 60rpx;
+  padding: 72rpx 40rpx 56rpx;
 }
 
 .footer-row {
@@ -58,65 +59,83 @@ const { tt } = useShopI18n()
 .footer-logo {
   display: flex;
   align-items: center;
-  margin-bottom: 20rpx;
+  margin-bottom: 16rpx;
 }
 
 .logo-icon {
-  width: 56rpx;
-  height: 56rpx;
+  width: 52rpx;
+  height: 52rpx;
   background: #FFFFFF;
-  border-radius: 10px;
+  border-radius: 12rpx;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-right: 14rpx;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
 .logo-letter {
-  color: #1A1A1A;
+  color: #141414;
   font-size: 28rpx;
-  font-weight: 800;
+  font-weight: 900;
 }
 
 .logo-text {
-  font-size: 28rpx;
+  font-size: 30rpx;
   font-weight: 800;
   color: #FFFFFF;
-  letter-spacing: 0;
+  letter-spacing: -0.5rpx;
 }
 
 .footer-slogan {
-  font-size: 26rpx;
-  color: #999999;
+  font-size: 24rpx;
+  color: #888888;
   line-height: 1.6;
 }
 
 .footer-badges {
   display: flex;
   flex-shrink: 0;
-  gap: 24rpx;
+  gap: 16rpx;
   align-items: center;
+  flex-wrap: wrap;
 }
 
 .badge {
   font-size: 22rpx;
-  color: #999999;
+  color: #BBBBBB;
   white-space: nowrap;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 8rpx 20rpx;
+  border-radius: 20rpx;
+  transition: all 0.2s ease;
+}
+
+.badge:hover {
+  background: rgba(255, 255, 255, 0.12);
+  color: #FFFFFF;
 }
 
 @media screen and (max-width: 750px) {
   .footer-inner {
-    padding: 60rpx 24rpx 40rpx;
+    padding: 48rpx 24rpx 36rpx;
   }
 
   .footer-row {
     flex-direction: column;
     align-items: flex-start;
-    gap: 32rpx;
+    gap: 28rpx;
   }
 
   .footer-badges {
-    flex-wrap: wrap;
+    width: 100%;
+    gap: 12rpx;
+  }
+
+  .badge {
+    padding: 6rpx 16rpx;
+    font-size: 20rpx;
   }
 }
 </style>

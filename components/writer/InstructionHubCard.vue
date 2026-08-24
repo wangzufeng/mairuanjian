@@ -1,12 +1,16 @@
 <template>
   <view class="instruction-hub-card">
-    <view class="instruction-hub-head">
+    <view class="instruction-hub-head" @tap="emit('update:open', !open)">
       <view class="instruction-hub-heading">
         <text class="instruction-hub-title">⚡ {{ tt('writer.instructionHub.title') }}</text>
-        <text class="instruction-hub-subtitle">{{ tt('writer.instructionHub.subtitle') }}</text>
+        <text class="instruction-hub-subtitle">{{ open ? tt('writer.instructionHub.subtitle') : tt('writer.instructionHub.collapsedHint') }}</text>
       </view>
-      <text class="instruction-hub-mode">{{ modeLabel }}</text>
+      <view class="instruction-hub-head-meta">
+        <text class="instruction-hub-mode">{{ modeLabel }}</text>
+        <text class="instruction-hub-toggle">{{ open ? tt('writer.ui.collapse') + ' ▲' : tt('writer.ui.expand') + ' ▼' }}</text>
+      </view>
     </view>
+    <view v-if="open">
 
     <view class="instruction-hub-mode-note">
       <text>{{ connected ? tt('writer.instructionHub.connected') : tt('writer.instructionHub.disconnected') }}</text>
@@ -63,6 +67,7 @@
       <view v-if="canRollback" class="instruction-hub-action secondary" @tap="emit('rollback')"><text>{{ tt('writer.instructionHub.rollback') }}</text></view>
       <view v-if="plan.length || parseState.status !== 'idle'" class="instruction-hub-action ghost" @tap="emit('clear')"><text>{{ tt('writer.instructionHub.clear') }}</text></view>
     </view>
+    </view>
   </view>
 </template>
 
@@ -71,6 +76,7 @@ import { computed } from 'vue'
 import { useShopI18n } from '../../common_th_user/shop-i18n.js'
 
 const props = defineProps({
+  open: { type: Boolean, default: false },
   input: { type: String, default: '' },
   modeLabel: { type: String, default: '' },
   connected: { type: Boolean, default: false },
@@ -82,7 +88,7 @@ const props = defineProps({
   canRollback: { type: Boolean, default: false }
 })
 
-const emit = defineEmits(['update:input', 'parse', 'confirm', 'cancel', 'rollback', 'clear'])
+const emit = defineEmits(['update:open', 'update:input', 'parse', 'confirm', 'cancel', 'rollback', 'clear'])
 const { tt } = useShopI18n()
 const inputValue = computed({ get: () => props.input, set: value => emit('update:input', value) })
 const progressWidth = computed(() => props.plan.length ? Math.round(((props.execution.completedCount || 0) / props.plan.length) * 100) : 0)
@@ -101,11 +107,13 @@ function stepStatus(index) {
 
 <style scoped>
 .instruction-hub-card { margin-bottom: 24rpx; padding: 24rpx 26rpx; border: 1px solid #E3E8D5; border-radius: 16rpx; background: #FFFFFF; box-shadow: 0 2rpx 12rpx rgba(40, 50, 20, .04);  box-sizing: border-box; width: 100%; max-width: 100%; }
-.instruction-hub-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16rpx; }
+.instruction-hub-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16rpx; cursor: pointer; }
 .instruction-hub-heading { min-width: 0; }
 .instruction-hub-title { display: block; color: #20251A; font-size: 26rpx; font-weight: 800; }
 .instruction-hub-subtitle { display: block; margin-top: 7rpx; color: #8A907C; font-size: 19rpx; line-height: 1.45; }
+.instruction-hub-head-meta { display: flex; flex-direction: column; align-items: flex-end; gap: 8rpx; flex-shrink: 0; }
 .instruction-hub-mode { flex-shrink: 0; padding: 6rpx 10rpx; border-radius: 100rpx; background: #F0F7D8; color: #5B7400; font-size: 18rpx; font-weight: 700; }
+.instruction-hub-toggle { color: #5A788B; font-size: 20rpx; font-weight: 700; }
 .instruction-hub-mode-note { margin-top: 14rpx; padding: 12rpx 14rpx; border-radius: 8rpx; background: #F7F8F2; color: #68703F; font-size: 19rpx; line-height: 1.45; }
 .instruction-hub-input-row { display: flex; align-items: flex-end; gap: 10rpx; margin-top: 16rpx; }
 .instruction-hub-input { flex: 1; min-height: 82rpx; padding: 14rpx; box-sizing: border-box; border: 2rpx solid #E4E8D9; border-radius: 10rpx; background: #FCFCF9; color: #333333; font-size: 21rpx; line-height: 1.5; }

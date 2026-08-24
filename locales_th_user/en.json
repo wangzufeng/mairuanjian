@@ -388,6 +388,7 @@
         "instructionHub": {
             "title": "Quick Commands",
             "subtitle": "Parse into an execution plan for confirmation, then run step-by-step",
+            "collapsedHint": "Give multi-step writing commands in one sentence; runs only after confirmation",
             "connected": "Available in current mode; plans only run after your confirmation",
             "disconnected": "Model not connected; online instruction parsing is unavailable",
             "placeholder": "e.g., generate outline, then generate article based on outline",
@@ -416,6 +417,9 @@
             "headerTitle": "FlowWrite Pro · All-Scenario AI Creative Studio",
             "headerDescription": "Covers 7 major scenarios: in-depth articles, viral social posts, workplace documents, e-commerce copy, academic papers, and everyday writing. Features 30+ pro prompts, paragraph-level AI tuning, writing health check, and banned word detection.",
             "backToProfile": "← Back to Profile",
+            "enterFocusMode": "Focus writing",
+            "exitFocusMode": "Exit focus",
+            "briefSummary": "{audience} · {platform} · {purpose}",
             "templatesTitle": "🔥 Viral Template Hub (click to load config & topic in one click):",
             "customTemplatesTitle": "🧩 My Custom Templates",
             "customTemplatesSubtitle": "Save current scenario, tone, length, and creative brief",
@@ -531,7 +535,7 @@
             "exportMarkdown": "📑 Export Markdown",
             "regenerate": "🔄 Regenerate",
             "emptyHeadline": "Ready to start high-quality creation?",
-            "emptyDescription": "Click 【🔥 Viral Template Hub】 above to load presets in one click, or select from 7 major scenarios. Supports creative briefs, AI collaboration, outline editing, paragraph tuning, and multi-platform adaptation.",
+            "emptyDescription": "Choose a scene, enter a topic, then start writing — or load a viral template. Outline, paragraph tuning, and multi-platform adaptation are included.",
             "quickStart": "🚀 Generate a sample article now",
             "blockHint": "💡 Tip: Each paragraph supports 9 AI adjustments — Polish / Expand / Summarize / Sharpen / Add Data / Add Case / Casual Tone / Add Quote / Rewrite, and can be reordered up and down",
             "inlineSources": "Sources cited in this section:",
@@ -880,6 +884,336 @@
                 "local": "Local Model"
             }
         },
+        "studio": {
+            "cockpitTitle": "Writing studio overview",
+            "cockpitSub": "Workspace assets, engine status, and scene guidance — tap any capability to jump in.",
+            "statDrafts": "Saved versions",
+            "statIdeas": "Topic bank",
+            "statMaterials": "Asset library",
+            "statSources": "Sources",
+            "statWords": "Current draft length",
+            "sceneBriefTitle": "Current scene briefing",
+            "sceneAudience": "Best for",
+            "sceneStructure": "Suggested structure",
+            "sceneDeliverable": "Deliverable",
+            "recentTitle": "Recent versions",
+            "recentNote": "Saved locally, reopen anytime",
+            "recentMeta": "Round {round} · {count} chars · {time}",
+            "openDraft": "Open",
+            "recentEmpty": "No saved versions yet. After you generate a draft it enters version history for compare and rollback.",
+            "templatesSub": "Longform, social, workplace, commerce, academic, everyday writing, and rewrite. Tap a card to generate, or load settings only.",
+            "templateCount": "{count} professional playbooks",
+            "sceneMatch": "This scene",
+            "loadOnly": "Load settings only",
+            "generateNow": "Generate now",
+            "configLoaded": "Playbook settings loaded. Adjust the topic, then generate.",
+            "startWithOutline": "Start with an outline",
+            "emptyStepsTitle": "Three steps to a publishable draft",
+            "step1": "Choose a scene and genre",
+            "step1Desc": "Seven matrices switch tone, length, and structure templates.",
+            "step2": "Enter a topic or load a playbook",
+            "step2Desc": "Use inspiration tags, or load a viral template in one tap.",
+            "step3": "Generate, then tune by paragraph",
+            "step3Desc": "Polish, expand, audit, and adapt for each platform beside the draft.",
+            "recommendTitle": "Playbooks for this scene",
+            "previewTitle": "Draft preview (structure sample)",
+            "previewKicker": "SAMPLE STRUCTURE",
+            "previewLead": "Open on a concrete scene and make a judgment within three sentences — no empty slogans.",
+            "previewH1": "1. Break the problem into executable parts",
+            "previewP1": "Each paragraph advances one claim and backs it with a fact, figure, or case.",
+            "previewH2": "2. Give a usable method, not pep talk",
+            "previewP2": "Write steps, name constraints, and close with the next action a reader can take.",
+            "caps": {
+                "outline": { "title": "Outline lab", "desc": "Editable multi-level outline, then draft by section" },
+                "polish": { "title": "Paragraph tuning", "desc": "Polish / expand / compress / quotes / rewrite" },
+                "audit": { "title": "Writing QA", "desc": "Score, risk words, and fact hints" },
+                "adapt": { "title": "Multi-platform adapt", "desc": "Standalone versions for social, columns, and video" },
+                "cite": { "title": "Citation map", "desc": "Align claims to sources one by one" },
+                "memory": { "title": "Project memory", "desc": "Voice, banned words, and confirmed facts stay injected" },
+                "titles": {"title":"Title lab","desc":"10 hook titles, tap to replace"},
+                "quotes": {"title":"Quote posters","desc":"Extract shareable lines"},
+                "reader": {"title":"Reader notes","desc":"Simulate skip, doubt, questions"},
+                "translate": {"title":"Alt languages","desc":"Local rewrite in another language"}
+            },
+            "scenes": {
+                "article": { "audience": "Columnists, knowledge creators, internal trainers", "structure": "Judgment → mechanism → method → case → action", "deliverable": "800–1500 word article with subheads and a pull quote" },
+                "social": { "audience": "Short video, social posts, community ops", "structure": "3-second hook → pain → steps → engagement question", "deliverable": "Ready-to-post script or recommendation note" },
+                "workplace": { "audience": "PMs, team leads, business partners", "structure": "Conclusion first → quantified progress → risks → next week", "deliverable": "Weekly report, email, or project proposal" },
+                "ecommerce": { "audience": "Store ops, brand, live commerce", "structure": "Scene pain → proof points → objections → reason to buy", "deliverable": "PDP selling points, ads, or closing pitch" },
+                "rewrite": { "audience": "Editors, translators, rewrite desks", "structure": "Keep meaning → drop clichés → add detail → unify tone", "deliverable": "Natural copy ready to publish" },
+                "academic": { "audience": "Graduate students, researchers, course papers", "structure": "Problem → literature line → method and gap → contribution", "deliverable": "Proposal frame, review paragraph, or bilingual abstract" },
+                "life": { "audience": "Hosts, job seekers, everyday admin writing", "structure": "Occasion tone → core message → emotional rhythm → close", "deliverable": "Speech, greeting, statement, or self-intro" }
+            }
+        },
+        "desk": {
+            "title": "Editorial desk",
+            "subtitle": "Opening formulas, a pre-publish checklist, scene pitfalls, and upcoming topics — all wired to the existing writing flow.",
+            "specTitle": "Current draft spec",
+            "specLength": "Length",
+            "specTone": "Tone",
+            "formulasTitle": "Opening formulas",
+            "useFormula": "Fill into topic",
+            "formulaFilled": "Opening formula filled. You can generate next.",
+            "checklistTitle": "Pre-publish checklist",
+            "checklist": {
+                "reader": {
+                    "title": "Reader and purpose",
+                    "desc": "Confirm audience, platform, and goal in the brief"
+                },
+                "evidence": {
+                    "title": "Evidence and sources",
+                    "desc": "Put verifiable materials into the source library"
+                },
+                "outline": {
+                    "title": "Build structure first",
+                    "desc": "Split the piece into executable sections in Outline lab"
+                },
+                "risk": {
+                    "title": "Risk QA",
+                    "desc": "Run the health check, risk words, and fact hints"
+                },
+                "adapt": {
+                    "title": "Platform adapt",
+                    "desc": "Make standalone drafts for each publishing channel"
+                },
+                "memory": {
+                    "title": "Project memory",
+                    "desc": "Keep voice, banned words, and confirmed facts injected"
+                }
+            },
+            "pitfallsTitle": "Pitfalls for this scene",
+            "voiceTitle": "Voice sample",
+            "agendaTitle": "Upcoming topics",
+            "agendaEmpty": "No scheduled topics yet. Add the next piece in the content calendar.",
+            "faqTitle": "Editorial desk FAQ",
+            "formulas": {
+                "article": {
+                    "f1t": "Judgment first",
+                    "f1d": "Open with a falsifiable claim: why this matters more now than it looks",
+                    "f2t": "Scene cut-in",
+                    "f2d": "Start in a concrete scene, then hit the mechanism within three sentences",
+                    "f3t": "Correct a myth",
+                    "f3d": "Name the mistake readers already believe, then give a usable alternative"
+                },
+                "social": {
+                    "f1t": "3-second hook",
+                    "f1d": "Open with a counterintuitive result so people stay for the whole post",
+                    "f2t": "Shared pain",
+                    "f2d": "Name the trap they are in, then one action they can try tonight",
+                    "f3t": "Ask one thing",
+                    "f3d": "Close with a single specific question the comments can answer"
+                },
+                "workplace": {
+                    "f1t": "Conclusion first",
+                    "f1d": "First sentence: the ask, the deadline, and the decision you need",
+                    "f2t": "Quantified progress",
+                    "f2d": "Weekly update in three lines: done / target / blocker — facts only",
+                    "f3t": "Risk plus owner",
+                    "f3d": "Each risk gets a countermeasure and an owner so the meeting can decide"
+                },
+                "ecommerce": {
+                    "f1t": "Scene pain",
+                    "f1d": "Start from an awkward moment in use, then show how the product removes it",
+                    "f2t": "Proof points",
+                    "f2d": "One verifiable proof per claim: spec, comparison, or a customer quote",
+                    "f3t": "Buy instruction",
+                    "f3d": "Write discount, stock, and action as one executable order line"
+                },
+                "rewrite": {
+                    "f1t": "Drop AI voice",
+                    "f1d": "Cut empty correct sentences; add time, place, numbers, and checkable detail",
+                    "f2t": "Drop jargon",
+                    "f2d": "Rewrite the report so a non-specialist can repeat the one-line conclusion",
+                    "f3t": "Unify tone",
+                    "f3d": "Keep meaning and data; change only rhythm, person, and sentence length"
+                },
+                "academic": {
+                    "f1t": "Bound the question",
+                    "f1d": "One sentence: research question, scope, and why current explanations fail",
+                    "f2t": "Literature gap",
+                    "f2d": "Map the line of work, then name the debate and the untested gap",
+                    "f3t": "Four-part abstract",
+                    "f3d": "Aim, method, result, conclusion — plus keywords in both languages"
+                },
+                "life": {
+                    "f1t": "Set the occasion",
+                    "f1d": "Name the room, the audience, and the register before the core message",
+                    "f2t": "Result story",
+                    "f2d": "Self-intro as scene-action-result, not a stack of adjectives",
+                    "f3t": "A graceful close",
+                    "f3d": "End a toast or script with one executable invitation or thanks"
+                }
+            },
+            "pitfalls": {
+                "article": "Do not open on slogans. Each subhead advances one claim and needs at least one verifiable detail.",
+                "social": "Do not write a manual. Hook, pain, steps, and a question each get their own beat; keep punch lines to two.",
+                "workplace": "Do not write a diary. Conclusion, numbers, blockers, and next step must survive meeting questions.",
+                "ecommerce": "Do not shout value. Claims need a scene, a comparison, or a spec; discounts need an end condition.",
+                "rewrite": "Do not just swap synonyms. Cut clichés, add lived detail, and keep the original facts.",
+                "academic": "Do not turn the review into a bibliography. Each paragraph should change the research question.",
+                "life": "Do not paste a sentimental template. Occasion, address, length, and what not to say belong in the brief first."
+            },
+            "voice": {
+                "article": "Explain it to a peer: short sentences for judgments, longer ones only for the mechanism.",
+                "social": "Talk like a friend: first person, concrete detail, almost no empty correctness.",
+                "workplace": "Write a memo for a manager: conclusion, then evidence, and an ask that can be answered.",
+                "ecommerce": "Put the product into a life scene: awkwardness, proof, then the next action.",
+                "rewrite": "Edit like a desk: delete first; every remaining sentence must carry information.",
+                "academic": "Write so a reviewer can check it: stable terms, bounded claims, no inflated contribution.",
+                "life": "Speak in the room: polite, specific, rhythmic — no stacked ornamental adjectives."
+            },
+            "lengthSpec": {
+                "short": "Short: about 300 words. Best for email, scripts, social posts, and abstracts.",
+                "medium": "Standard: about 800 words. Best for columns, weekly reports, PDP copy, and self-intros.",
+                "long": "Long: about 1500 words. Best for deep essays, proposals, and literature reviews."
+            },
+            "toneSpec": {
+                "professional": "Professional: precise terms and complete argument. Best for columns and workplace writing.",
+                "sharp": "Sharp: name the target, then take it apart. Best for commentary and disputed topics.",
+                "inspiring": "Inspiring: a concrete story that leads to a method — not empty pep talk.",
+                "humorous": "Humorous: contrast and detail for memory, without forcing jokes.",
+                "persuasive": "Persuasive: offer, proof, objection, and action in one closed loop.",
+                "academic_tone": "Academic: bound the claim, show method and gap, do not inflate contribution.",
+                "storytelling": "Storytelling: scene, conflict, turn, and takeaway in time order.",
+                "minimal": "Minimal: short sentences, few modifiers, one idea per line."
+            },
+            "faq": {
+                "q1": "Will a formula overwrite the topic I already wrote?",
+                "a1": "Yes, it fills the topic box so you can generate immediately. Confirm first if you already have a topic. Generation still uses the existing engine.",
+                "q2": "What happens when I tap a checklist item?",
+                "a2": "It opens the brief, source library, outline, QA, platform adapt, or project memory — capabilities already on this page.",
+                "q3": "Where does the empty-state spec come from?",
+                "a3": "It follows the length and tone on the left. Pitfalls and formulas switch when you change the scene.",
+                "q4": "Why is the upcoming-topics list empty?",
+                "a4": "It reads the first four items in this workspace calendar. After you schedule a topic, tap its title here to load it."
+            }
+        },
+        "kit": {
+            "title": "Studio kit",
+            "subtitle": "Titles, quotes, reader notes, first screen, glossary, batch topics, alt-language and export — wired to the current draft.",
+            "shortcutsHint": "Ctrl+Enter generate · Ctrl+S save version · Ctrl+/ focus topic",
+            "refresh": "Refresh",
+            "useTitle": "Use as title",
+            "copyQuote": "Copy quote",
+            "quoteCopied": "Quote copied",
+            "applyGlossary": "Apply glossary",
+            "glossaryApplied": "Glossary applied and saved as a version",
+            "runBatch": "Generate queue",
+            "batchRunning": "Generating {current}/{total}",
+            "batchDone": "Finished {count} topics",
+            "applyLang": "Use this language version",
+            "langApplied": "Switched to this language draft",
+            "translating": "Building a local language version…",
+            "exportHtml": "Copy styled HTML",
+            "exportPackage": "Copy publish pack",
+            "savePlaybook": "Save as my playbook",
+            "exportCopied": "Copied to clipboard",
+            "myPlaybook": "My playbook",
+            "titlesLead": "10 hook titles from the current topic. Tap one to replace the draft title.",
+            "titlesEmpty": "Enter a topic, then refresh.",
+            "quotesLead": "Standalone quotes from the body — for posters, openings and closings.",
+            "readerLead": "Simulated objections from the current reader, platform and scene. Tap to jump to a paragraph.",
+            "previewLead": "The phone first screen shows the title and first three lines. Long titles get cut on Xiaohongshu-like apps.",
+            "previewFold": "…the rest is below the fold",
+            "previewTitleLen": "Title {count} chars / suggested max {limit}",
+            "previewOverflow": "May be truncated — shorten the hook",
+            "previewOk": "Length fits the first screen",
+            "previewPlatform": "Preview platform: {platform}",
+            "glossaryLead": "Scan glossary and banned words. Format: wrong=preferred.",
+            "glossaryClean": "No glossary replacements or banned words found.",
+            "glossaryReplace": "Replace “{from}” with “{to}”",
+            "glossaryMissing": "Preferred form “{to}” is not in the draft yet",
+            "glossaryBanned": "Banned word found: {from}",
+            "batchLead": "Select calendar topics and generate them one by one with the current scene settings.",
+            "batchEmpty": "No topics yet. Add one in the content calendar first.",
+            "translateLead": "Rewrites the same topic in another language with the local engine — not a sentence-by-sentence MT.",
+            "translateNote": "Names and figures still need a human check. Applying replaces the current draft; older versions stay in history.",
+            "exportLead": "Copy styled HTML, or take title, cover, summary, tags, quotes and body in one pack.",
+            "exportNote": "No live publishing API — content is copied to the clipboard only.",
+            "bodyRequired": "Generate a draft first.",
+            "statStreak": "Day streak",
+            "statLifetime": "Lifetime words",
+            "statToday": "Today",
+            "statTopScene": "Top scene",
+            "nextTitle": "After the draft",
+            "nextTitles": "Change title",
+            "nextQuotes": "Pull quotes",
+            "nextReader": "Reader doubts",
+            "nextPreview": "First screen",
+            "nextCheck": "Run QA",
+            "nextPublish": "Copy pack",
+            "coversTitle": "Cover title options",
+            "hashtagsTitle": "Hashtags",
+            "questionsTitle": "Comment questions",
+            "ctaTitle": "Call to action",
+            "useCover": "Use as cover title",
+            "copyLine": "Copy this line",
+            "assistEmpty": "Enter a topic first to build covers and tags.",
+            "tabs": {
+                "titles": "Titles",
+                "quotes": "Quotes",
+                "reader": "Readers",
+                "preview": "First screen",
+                "glossary": "Glossary",
+                "batch": "Batch",
+                "translate": "Languages",
+                "export": "Export"
+            },
+            "quoteScene": {
+                "speech": "Speech open",
+                "poster": "Poster",
+                "ending": "Closing line"
+            },
+            "glossaryType": {
+                "replace": "Replace",
+                "missing": "Missing",
+                "banned": "Banned"
+            },
+            "lang": {
+                "zh": "Chinese",
+                "th": "Thai",
+                "ru": "Russian",
+                "en": "English",
+                "km": "Khmer",
+                "kz": "Kazakh"
+            },
+            "readerType": {
+                "skip": "Skip risk",
+                "doubt": "Credibility doubt",
+                "ask": "Follow-up question",
+                "share": "Share impulse",
+                "length": "Length fatigue",
+                "proof": "Needs proof",
+                "cta": "Unclear CTA",
+                "owner": "Missing owner",
+                "date": "Missing deadline",
+                "price": "Price hesitation",
+                "voice": "Voice mismatch",
+                "keep": "Meaning drift",
+                "scope": "Scope too wide",
+                "source": "Missing citation",
+                "method": "Method unclear",
+                "tone": "Wrong occasion tone"
+            },
+            "readerCopy": {
+                "skip": "A {audience} reader may leave in 3 seconds if the opening does not show why {topic} matters to them.",
+                "doubt": "Someone will ask whether the claim is checkable. Empty slogans weaken {topic}.",
+                "ask": "Readers will ask what to do next. Close {topic} with one action they can try tonight.",
+                "share": "People share a single reusable line. {audience} still needs one quote they can repeat.",
+                "length": "On {platform} this may feel long. Park secondary explanation under a subhead.",
+                "proof": "Conversion readers stop at “why believe this?” Add a spec, comparison, or quote for {topic}.",
+                "cta": "The close has no executable instruction. On {platform}, write “do X now”, not a pep talk.",
+                "owner": "In a meeting someone will ask who owns this. Name an owner and the decision needed for {topic}.",
+                "date": "There is no deadline. Readers cannot tell if {topic} is this week or a distant wish.",
+                "price": "Price-sensitive readers stall. Put discount, stock, or comparison into one order line.",
+                "voice": "The rewritten voice may not sound like you. Check project memory and cut empty clichés.",
+                "keep": "Someone will worry the original meaning drifted. Check numbers and qualifiers in {topic}.",
+                "scope": "Academic readers will say the scope is too wide. Narrow {topic} to a testable object and period.",
+                "source": "A checkable source is missing. Map the claim to the source library so {topic} is not just an assertion.",
+                "method": "The method is not reproducible yet. Name steps, sample, or constraints — not just “we analyzed”.",
+                "tone": "The occasion tone may be off. Confirm {audience} and time allowed before adding sentiment."
+            }
+        },
         "templates": {
             "tmpl_1": {
                 "title": "Social Media · Minimalist Self-Discipline Viral Post",
@@ -916,6 +1250,66 @@
             "tmpl_9": {
                 "title": "Q&A Community · High-Vote Deep Answer Framework",
                 "desc": "3D cognitive model, myth-busting, high-engagement closing"
+            },
+            "tmpl_10": {
+                "title": "Academic · Literature Review and Research Gap",
+                "desc": "Research question, source map, debates, and the missing piece"
+            },
+            "tmpl_11": {
+                "title": "Event Host · Opening Speech and Award Script",
+                "desc": "Tone-setting, emotional beats, award lines, and close"
+            },
+            "tmpl_12": {
+                "title": "Smart Rewrite · Remove AI Voice, Keep Density",
+                "desc": "Cut clichés, add lived detail, keep meaning and key facts"
+            },
+            "tmpl_13": {
+                "title": "Business Email · Cross-team Escalation Request",
+                "desc": "Conclusion first, ownership, deadline, and a reply loop"
+            },
+            "tmpl_14": {
+                "title": "Academic · Bilingual Abstract and Keywords",
+                "desc": "Aim, method, result, conclusion, plus keywords"
+            },
+            "tmpl_15": {
+                "title": "Job Letter · PM Self-Intro and Proof of Impact",
+                "desc": "Scene, action, result, and transferable skill"
+            },
+            "tmpl_16": {
+                "title": "Live Commerce · Three-Minute Close",
+                "desc": "Objections, countdown, stacked gifts, buy instruction"
+            },
+            "tmpl_17": {
+                "title": "Moments Copy · Quiet Win With a Memory Hook",
+                "desc": "Less flex, more detail, one judgment people can share"
+            },
+            "tmpl_18": {
+                "title": "Plain Rewrite · Explain a Report to Non-specialists",
+                "desc": "Drop jargon, keep the numbers, leave one memorable conclusion"
+            },
+            "tmpl_19": {
+                "title": "Comparison Review · Three axes, then a buy call",
+                "desc": "Scene, specs, complaints, a clear pick at the end"
+            },
+            "tmpl_20": {
+                "title": "Weekly Notes · Align goals and open decisions",
+                "desc": "Conclusion, disagreements, owner, deadline"
+            },
+            "tmpl_21": {
+                "title": "Course Pitch · Results instead of a syllabus",
+                "desc": "Who it is for, before/after, objections, enroll action"
+            },
+            "tmpl_22": {
+                "title": "Incident Note · Apology, facts, fix, boundary",
+                "desc": "No blame-shift, no drama, a checkable remedy"
+            },
+            "tmpl_23": {
+                "title": "Product Update · Changes users can feel",
+                "desc": "What changed, who is affected, what to do, rollback"
+            },
+            "tmpl_24": {
+                "title": "Defense Open · 90 seconds on question, method, claim",
+                "desc": "Problem, gap, method, result bounds, invite questions"
             }
         },
         "components": {
@@ -1155,8 +1549,8 @@
                 "tonePlaceholder": "e.g., Clear, restrained, minimal exaggerated promises",
                 "structurePlaceholder": "e.g., Problem Intro — Perspective Breakdown — Case Studies — Action Points",
                 "glossary": "Custom Glossary",
-                "glossaryHint": "Preserve exact casing and multilingual terms",
-                "glossaryPlaceholder": "e.g., FlowWrite, Content Assets",
+                "glossaryHint": "Use wrong=preferred. Applied automatically on generate.",
+                "glossaryPlaceholder": "e.g. AI writing=FlowWrite",
                 "banned": "Banned Words",
                 "bannedHint": "Used as project rules during generation and self-check",
                 "bannedPlaceholder": "e.g., Guaranteed 100%, Risk-free profits",

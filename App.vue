@@ -76,29 +76,39 @@ button::after {
   }
 }
 
+/* 底部安全区适配 */
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.safe-bottom-margin {
+  margin-bottom: env(safe-area-inset-bottom);
+}
+
 /* ========== 租久久（海外用户端）公共样式 ========== */
 
 /* 通用卡片 */
 .card {
   background-color: #FFFFFF;
   border-radius: 24rpx;
-  box-shadow: 0 8rpx 30rpx rgba(0, 0, 0, 0.04);
+  box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.02);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
 /* 点击按压反馈（配合 hover-class 使用） */
 .tappable {
-  transition: transform 0.15s ease, opacity 0.15s ease,
-    background-color 0.15s ease, box-shadow 0.15s ease;
+  transition: transform 0.18s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.18s ease,
+    background-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .hover-press {
-  transform: scale(0.97);
-  opacity: 0.9;
+  transform: scale(0.975);
+  opacity: 0.92;
 }
 
 .hover-press-strong {
   transform: scale(0.95);
-  opacity: 0.92;
+  opacity: 0.88;
 }
 
 .hover-item {
@@ -150,5 +160,19 @@ button::after {
 
 .flex-1 {
   flex: 1;
+}
+
+/* 文本单行/多行省略 */
+.ellipsis-1 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ellipsis-2 {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 </style>

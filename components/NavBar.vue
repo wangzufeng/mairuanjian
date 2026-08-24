@@ -180,11 +180,16 @@ function handleLogout() {
 <style scoped>
 .navbar {
   width: 100%;
-  background: #F5F5F0;
+  background: rgba(245, 245, 240, 0.94);
+  /* #ifdef H5 */
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  /* #endif */
   position: sticky;
   top: 0;
   z-index: 999;
-  border-bottom: 1px solid #E8E8E8;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+  transition: all 0.25s ease;
 }
 
 .navbar-inner {
@@ -193,7 +198,7 @@ function handleLogout() {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 24rpx 40rpx;
+  padding: 20rpx 40rpx;
   height: 120rpx;
   gap: 28rpx;
 }
@@ -201,7 +206,7 @@ function handleLogout() {
 .left-tools {
   display: flex;
   align-items: center;
-  gap: 24rpx;
+  gap: 20rpx;
   flex: 0 0 auto;
 }
 
@@ -210,16 +215,18 @@ function handleLogout() {
   display: none;
   flex-direction: column;
   justify-content: space-between;
-  width: 48rpx;
-  height: 36rpx;
+  width: 44rpx;
+  height: 32rpx;
   cursor: pointer;
+  padding: 4rpx 0;
 }
 
 .menu-line {
   width: 100%;
   height: 3px;
   background: #1A1A1A;
-  border-radius: 2px;
+  border-radius: 3px;
+  transition: transform 0.2s ease;
 }
 
 /* 语言选择器 */
@@ -229,11 +236,18 @@ function handleLogout() {
   align-items: center;
   gap: 8rpx;
   min-width: 132rpx;
-  padding: 12rpx 16rpx;
+  padding: 12rpx 18rpx;
   background: #FFFFFF;
   border: 1px solid #E8E8E8;
-  border-radius: 10px;
+  border-radius: 12px;
   cursor: pointer;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.language-picker:hover {
+  border-color: #1A1A1A;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
 }
 
 .language-icon {
@@ -251,21 +265,38 @@ function handleLogout() {
 }
 
 .language-arrow {
-  font-size: 24rpx;
+  font-size: 22rpx;
   color: #666666;
+  transition: transform 0.2s ease;
 }
 
 .language-menu {
   position: absolute;
   top: calc(100% + 12rpx);
   left: 0;
-  width: 220rpx;
+  width: 230rpx;
   padding: 16rpx;
-  background: #FFFFFF;
-  border: 1px solid #E8E8E8;
-  border-radius: 12px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+  background: rgba(255, 255, 255, 0.96);
+  /* #ifdef H5 */
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  /* #endif */
+  border: 1px solid rgba(0, 0, 0, 0.08);
+  border-radius: 16px;
+  box-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.04);
   z-index: 1001;
+  animation: fadeInDown 0.2s ease;
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8rpx);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .language-menu-title {
@@ -273,28 +304,41 @@ function handleLogout() {
   padding: 8rpx 12rpx 14rpx;
   color: #999999;
   font-size: 22rpx;
+  font-weight: 500;
 }
 
 .language-option {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 16rpx 12rpx;
-  border-radius: 8px;
+  padding: 16rpx 14rpx;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.language-option:hover {
+  background: #F5F5F0;
 }
 
 .language-option.active {
-  background: #F5F5F0;
+  background: #F0F2E8;
 }
 
 .language-option-name {
   font-size: 25rpx;
   color: #1A1A1A;
+  font-weight: 500;
+}
+
+.language-option.active .language-option-name {
+  font-weight: 700;
 }
 
 .language-check {
   color: #1A1A1A;
-  font-weight: 700;
+  font-weight: 800;
+  font-size: 24rpx;
 }
 
 /* Logo */
@@ -303,17 +347,23 @@ function handleLogout() {
   align-items: center;
   cursor: pointer;
   flex: 0 0 auto;
+  transition: transform 0.2s ease;
+}
+
+.logo:hover {
+  transform: translateY(-1px);
 }
 
 .logo-icon {
   width: 64rpx;
   height: 64rpx;
-  background: #1A1A1A;
-  border-radius: 12px;
+  background: linear-gradient(135deg, #2A2A2A 0%, #111111 100%);
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-right: 16rpx;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
 }
 
 .logo-letter {
@@ -326,7 +376,7 @@ function handleLogout() {
   font-size: 32rpx;
   font-weight: 800;
   color: #1A1A1A;
-  letter-spacing: 0;
+  letter-spacing: -0.5rpx;
 }
 
 /* 导航链接 */
@@ -361,12 +411,14 @@ function handleLogout() {
   border-radius: 12px;
   cursor: pointer;
   position: relative;
-  transition: opacity 0.2s;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
   flex: 0 0 auto;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
 }
 
 .cart-btn:hover {
-  opacity: 0.85;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
 }
 
 .cart-icon {
@@ -377,27 +429,96 @@ function handleLogout() {
 .cart-label {
   font-size: 26rpx;
   color: #FFFFFF;
+  font-weight: 600;
   white-space: nowrap;
 }
 
 .cart-badge {
   position: absolute;
-  top: -12rpx;
-  right: -12rpx;
+  top: -10rpx;
+  right: -10rpx;
   background: #C8FF3E;
   color: #1A1A1A;
-  width: 40rpx;
-  height: 40rpx;
-  border-radius: 50%;
+  min-width: 36rpx;
+  height: 36rpx;
+  padding: 0 8rpx;
+  border-radius: 18rpx;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 0 10px rgba(200, 255, 62, 0.7);
+  border: 2px solid #FFFFFF;
 }
 
 .badge-text {
-  font-size: 22rpx;
-  font-weight: 700;
+  font-size: 20rpx;
+  font-weight: 800;
   color: #1A1A1A;
+  line-height: 1;
+}
+
+/* 我的按钮 */
+.mine-btn {
+  display: flex;
+  align-items: center;
+  background: #FFFFFF;
+  border: 1px solid #E8E8E8;
+  padding: 14rpx 24rpx;
+  border-radius: 12px;
+  cursor: pointer;
+  flex: 0 0 auto;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+}
+
+.mine-btn:hover {
+  background: #FFFFFF;
+  border-color: #1A1A1A;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+}
+
+.mine-icon {
+  font-size: 26rpx;
+  margin-right: 8rpx;
+}
+
+.mine-label {
+  font-size: 26rpx;
+  color: #1A1A1A;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* 退出登录按钮 */
+.logout-btn {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #FFFFFF;
+  border: 1px solid #E8E8E8;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  flex-shrink: 0;
+}
+
+.logout-btn:hover {
+  background: #FEE8E8;
+  border-color: #FF5B5B;
+  transform: translateY(-1px);
+}
+
+.logout-btn:hover .logout-icon {
+  color: #FF5B5B;
+}
+
+.logout-icon {
+  font-size: 26rpx;
+  color: #666666;
+  transition: color 0.2s ease;
 }
 
 /* 移动端菜单 */
@@ -405,15 +526,18 @@ function handleLogout() {
   display: none;
   flex-direction: column;
   padding: 20rpx 40rpx 30rpx;
-  background: #FFFFFF;
-  border-top: 1px solid #E8E8E8;
+  background: rgba(255, 255, 255, 0.98);
+  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  animation: fadeInDown 0.2s ease;
 }
 
 .mobile-link {
   padding: 24rpx 0;
-  font-size: 30rpx;
+  font-size: 28rpx;
+  font-weight: 600;
   color: #1A1A1A;
-  border-bottom: 1px solid #F0F0F0;
+  border-bottom: 1px solid #F0F0EE;
+  cursor: pointer;
 }
 
 /* 响应式 */
@@ -503,7 +627,6 @@ function handleLogout() {
     margin-right: 0;
   }
 
-  /* 窄屏只留图标，避免导航栏挤压 */
   .mine-btn {
     padding: 10rpx 14rpx;
     flex-shrink: 0;
@@ -532,56 +655,5 @@ function handleLogout() {
   .language-picker {
     min-width: 112rpx;
   }
-}
-
-/* 我的按钮 */
-.mine-btn {
-  display: flex;
-  align-items: center;
-  background: #FFFFFF;
-  border: 1px solid #E8E8E8;
-  padding: 14rpx 24rpx;
-  border-radius: 12px;
-  cursor: pointer;
-  flex: 0 0 auto;
-  transition: background 0.2s;
-}
-
-.mine-btn:hover {
-  background: #F5F5F0;
-}
-
-.mine-icon {
-  font-size: 26rpx;
-  margin-right: 8rpx;
-}
-
-.mine-label {
-  font-size: 26rpx;
-  color: #1A1A1A;
-  white-space: nowrap;
-}
-
-/* 退出登录按钮 */
-.logout-btn {
-  width: 56rpx;
-  height: 56rpx;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #F0F0F0;
-  border-radius: 50%;
-  cursor: pointer;
-  transition: background 0.2s;
-  flex-shrink: 0;
-}
-
-.logout-btn:hover {
-  background: #E0E0E0;
-}
-
-.logout-icon {
-  font-size: 26rpx;
-  color: #666666;
 }
 </style>

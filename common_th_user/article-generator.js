@@ -174,6 +174,156 @@ export const PRESET_TEMPLATES = [
     title: '知乎·千赞高赞深度回答框架',
     topic: '如何系统性地提升深度思考能力',
     desc: '三维认知模型、误区纠正、强互动收尾'
+  },
+  {
+    id: 'tmpl_10',
+    module: 'academic',
+    genre: 'literature',
+    tone: 'academic_tone',
+    length: 'long',
+    title: '学术论文·文献综述与研究缺口',
+    topic: '生成式人工智能对知识工作流程的影响机制',
+    desc: '研究问题、文献脉络、争议点与研究空白'
+  },
+  {
+    id: 'tmpl_11',
+    module: 'life',
+    genre: 'speech',
+    tone: 'inspiring',
+    length: 'medium',
+    title: '典礼主持·年会开场与颁奖串词',
+    topic: '公司年度盛典开场致辞与环节串场',
+    desc: '开场定调、情绪起伏、颁奖口播与收束'
+  },
+  {
+    id: 'tmpl_12',
+    module: 'rewrite',
+    genre: 'de_ai',
+    tone: 'humorous',
+    length: 'medium',
+    title: '智能润色·去AI腔并保留信息密度',
+    topic: '把这篇书面草稿改写成自然、可发表的口语长文',
+    desc: '去套话、补现场细节、保留原意与关键数据'
+  },
+  {
+    id: 'tmpl_13',
+    module: 'workplace',
+    genre: 'email',
+    tone: 'professional',
+    length: 'short',
+    title: '商务邮件·跨部门协作升级请求',
+    topic: '请研发与运营共同推进账号安全改造的协作邮件',
+    desc: '结论先行、责任边界、时间节点、回复闭环'
+  },
+  {
+    id: 'tmpl_14',
+    module: 'academic',
+    genre: 'abstract',
+    tone: 'academic_tone',
+    length: 'short',
+    title: '学术写作·中英文摘要与关键词',
+    topic: '远程协作中生成式工具对决策质量的影响',
+    desc: '目的、方法、结果、结论四段式，附关键词'
+  },
+  {
+    id: 'tmpl_15',
+    module: 'life',
+    genre: 'resume',
+    tone: 'professional',
+    length: 'medium',
+    title: '求职文书·项目经理自我介绍与成果亮点',
+    topic: '用三个可量化项目证明我能独立推进增长项目',
+    desc: '场景、动作、结果、可迁移能力'
+  },
+  {
+    id: 'tmpl_16',
+    module: 'ecommerce',
+    genre: 'live_stream',
+    tone: 'persuasive',
+    length: 'medium',
+    title: '直播带货·限时逼单黄金三分钟',
+    topic: '旗舰降噪耳机今晚最后一波专属价',
+    desc: '异议处理、倒计时、赠品叠加、下单指令'
+  },
+  {
+    id: 'tmpl_17',
+    module: 'social',
+    genre: 'wechat',
+    tone: 'inspiring',
+    length: 'short',
+    title: '朋友圈文案·低调但有记忆点的成果分享',
+    topic: '把一个难推进的内部工具真正落地之后',
+    desc: '少炫耀、多细节、留一句可共鸣的判断'
+  },
+  {
+    id: 'tmpl_18',
+    module: 'rewrite',
+    genre: 'simplify',
+    tone: 'minimal',
+    length: 'medium',
+    title: '通俗改写·把专业报告讲给非专业读者',
+    topic: '把这份季度增长报告改写成普通同事也能看懂的版本',
+    desc: '去掉黑话、保留数字、给出一个能记住的结论'
+  },
+  {
+    id: 'tmpl_19',
+    module: 'ecommerce',
+    genre: 'selling_points',
+    tone: 'sharp',
+    length: 'medium',
+    title: '竞品评测·三维度对比后给出购买建议',
+    topic: '两款同价位降噪耳机，到底该买哪一款',
+    desc: '场景、参数、槽点对照，结尾给明确选择'
+  },
+  {
+    id: 'tmpl_20',
+    module: 'workplace',
+    genre: 'weekly',
+    tone: 'minimal',
+    length: 'short',
+    title: '周会纪要·目标对齐与待拍板事项',
+    topic: '把本周增长实验的结论同步给产品和运营',
+    desc: '结论、分歧、责任人、截止时间四段'
+  },
+  {
+    id: 'tmpl_21',
+    module: 'social',
+    genre: 'zhihu',
+    tone: 'persuasive',
+    length: 'medium',
+    title: '课程招生·用结果案例代替课程目录',
+    topic: '为什么这门写作课适合已经写过但没流量的人',
+    desc: '对象边界、前后对比、顾虑回应、报名动作'
+  },
+  {
+    id: 'tmpl_22',
+    module: 'life',
+    genre: 'apply',
+    tone: 'professional',
+    length: 'short',
+    title: '情况说明·致歉、事实、补救与边界',
+    topic: '因排期失误向合作方说明原因和下一步',
+    desc: '不推诿、不煽情、给出可核对的补救'
+  },
+  {
+    id: 'tmpl_23',
+    module: 'workplace',
+    genre: 'email',
+    tone: 'professional',
+    length: 'short',
+    title: '产品更新说明·用户能感知的变化清单',
+    topic: '告诉老用户这次账号安全改版改了什么、要做什么',
+    desc: '变化、影响、行动、回滚说明'
+  },
+  {
+    id: 'tmpl_24',
+    module: 'academic',
+    genre: 'thesis_outline',
+    tone: 'academic_tone',
+    length: 'medium',
+    title: '答辩开场·90秒讲清问题、方法与贡献',
+    topic: '用一段口播讲清楚我的研究问题和一个可检验贡献',
+    desc: '问题、缺口、方法、结果边界、请评委提问'
   }
 ]
 
@@ -1372,7 +1522,7 @@ export function generateResumeIntro(topic) {
 
 // ============ AI 工具：一键生成 10 个爆款标题 ============
 export function generateTitleOptions(topic, locale = 'zh') {
-  const t = (topic || (locale === 'ru' ? 'личное развитие' : '个人成长')).trim()
+  const t = (topic || (locale === 'ru' ? 'личное развитие' : locale === 'th' ? 'การพัฒนาตัวเอง' : '个人成长')).trim()
   if (locale === 'ru') {
     return [
       { hook: 'Интрига', text: `Почему люди, которые усерднее работают над «${t}», иногда получают меньше результата?` },
@@ -1385,6 +1535,48 @@ export function generateTitleOptions(topic, locale = 'zh') {
       { hook: 'Сравнение', text: `Почему в теме «${t}» одни проходят за три месяца путь трёх лет?` },
       { hook: 'Предупреждение', text: `Перестаньте делать «${t}» таким образом: это может быть бесполезная занятость` },
       { hook: 'Новый взгляд', text: `Переосмыслить «${t}»: фундаментальный принцип, который многие упускают` }
+    ]
+  }
+  if (locale === 'th') {
+    return [
+      { hook: 'ลึกลับ', text: `ทำไมคนที่ทุ่มเทกับ「${t}」มากกว่า บางครั้งถึงได้ผลน้อยกว่า?` },
+      { hook: 'ตัวเลข', text: `เรื่อง「${t}」: 5 ความเข้าใจผิดที่แอบฉุดคุณไว้` },
+      { hook: 'ตัดกัน', text: `ใช้เวลาสามปีกว่าจะรู้: หัวใจของ「${t}」ไม่ใช่ความพยายาม` },
+      { hook: 'จุดเจ็บ', text: `ทำ「${t}」อยู่แต่ไม่ขยับ? ปัญหาอยู่ที่ขั้นตอนนี้` },
+      { hook: 'อัตลักษณ์', text: `คนที่ทำ「${t}」สำเร็จ มี 3 อย่างร่วมกัน` },
+      { hook: 'ลงมือ', text: `「${t}」กรอบปฏิบัติครบ: จากเริ่มต้นถึงปิดลูป` },
+      { hook: 'เรื่องเล่า', text: `วันที่ 1000 ของการทำ「${t}」จากศูนย์ ฉันเรียนรู้อะไร` },
+      { hook: 'เปรียบเทียบ', text: `ทำ「${t}」เหมือนกัน ทำไมบางคนสามเดือนเทียบคนอื่นสามปี?` },
+      { hook: 'เตือน', text: `อย่าทำ「${t}」แบบนี้อีก คุณอาจกำลังขยันแบบไร้ผล` },
+      { hook: 'ยกระดับ', text: `เข้าใจ「${t}」ใหม่: หลักการพื้นฐานที่คนส่วนใหญ่พลาด` }
+    ]
+  }
+  if (locale === 'en' || locale === 'km') {
+    return [
+      { hook: 'Suspense', text: `Why do people who work hardest on “${t}” often get less done?` },
+      { hook: 'Numbers', text: `Five thinking traps about “${t}” that quietly stall you` },
+      { hook: 'Contrast', text: `It took me three years to see: “${t}” is not about effort` },
+      { hook: 'Pain', text: `Busy with “${t}” but stuck? The leak is this one step` },
+      { hook: 'Identity', text: `People who actually finish “${t}” share these three traits` },
+      { hook: 'Practical', text: `A complete loop for “${t}”: from first move to closed feedback` },
+      { hook: 'Story', text: `Day 1000 of doing “${t}” from zero: what actually compounded` },
+      { hook: 'Compare', text: `Same “${t}” — why some cover three years in three months` },
+      { hook: 'Warning', text: `Stop doing “${t}” this way: it may be busywork` },
+      { hook: 'Reframe', text: `Rethink “${t}”: a first principle most people skip` }
+    ]
+  }
+  if (locale === 'kz') {
+    return [
+      { hook: 'Інтрига', text: `Неге «${t}» үшін көбірек еңбек еткен адам кейде аз нәтиже алады?` },
+      { hook: 'Сан', text: `«${t}» туралы 5 ойлау қатесі сізді байқамай тежейді` },
+      { hook: 'Қарама-қарсы', text: `Үш жылда түсіндім: «${t}» мәнісі күш емес` },
+      { hook: 'Ауырсыну', text: `«${t}» жасап жүрсіз, бірақ қозғалмайсыз ба? Мәселе осы қадамда` },
+      { hook: 'Бірдейлік', text: `«${t}» ісін бітірген адамдарда осы үш ортақ қасиет бар` },
+      { hook: 'Тәжірибе', text: `«${t}»: алғашқы қадамнан нәтижеге дейінгі толық маршрут` },
+      { hook: 'Әңгіме', text: `Нөлден «${t}» жасаған 1000-шы күн: не үйрендім` },
+      { hook: 'Салыстыру', text: `Бір «${t}», неге кейбіреу үш айда үш жылдық жолды жүреді?` },
+      { hook: 'Ескерту', text: `«${t}»-ті бұлай істеуді тоқтатыңыз: бұл бос еңбек болуы мүмкін` },
+      { hook: 'Жаңа көзқарас', text: `«${t}»-ті қайта түсініңіз: көпшілік өткізіп жіберетін негіз` }
     ]
   }
   return [
@@ -1517,6 +1709,12 @@ export function generateHashtags(topic, lang = 'zh') {
   }
   if (lang === 'th') {
     return ['#พัฒนาตัวเอง', '#เคล็ดลับดีๆ', '#ทำงานอย่างมีประสิทธิภาพ', `#${t.replace(/\s+/g, '')}`, '#แรงบันดาลใจ', '#วินัย']
+  }
+  if (lang === 'km') {
+    return ['#productivity', '#growthmindset', '#deepwork', `#${t.replace(/\s+/g, '')}`, '#selfimprovement', '#strategy']
+  }
+  if (lang === 'kz') {
+    return ['#өнімділік', '#өзінөзідамыту', '#ойлау', `#${t.replace(/\s+/g, '')}`, '#тәртіп', '#нәтиже']
   }
   return ['#干货分享', '#认知升级', '#个人成长', `#${t}`, '#效率提升', '#深度思考', '#长期主义', '#自我投资']
 }

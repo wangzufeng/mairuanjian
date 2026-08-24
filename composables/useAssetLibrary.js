@@ -9,7 +9,7 @@ export function useAssetLibrary(options = {}) {
   const defaultWorkspaceId = options.defaultWorkspaceId || 'workspace_default'
   const brief = options.brief
   const materialLibrary = ref([])
-  const materialLibraryOpen = ref(true)
+  const materialLibraryOpen = ref(false)
   const selectedMaterialIds = ref([])
   const materialDraft = ref({ title: '', type: '品牌资料', content: '' })
   const brandVoiceLibrary = ref([])
@@ -17,7 +17,7 @@ export function useAssetLibrary(options = {}) {
   const brandVoiceDraft = ref({ name: '', sample: '' })
   const brandVoiceProfile = ref('')
   const sourceLibrary = ref([])
-  const sourceLibraryOpen = ref(true)
+  const sourceLibraryOpen = ref(false)
   const selectedSourceIds = ref([])
   const sourceDraft = ref({ title: '', url: '', author: '', publishedAt: '', quote: '', verified: false })
 

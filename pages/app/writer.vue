@@ -36,8 +36,13 @@
               <text class="header-desc">{{ tt('writer.ui.headerDescription') }}</text>
             </view>
             <view class="header-right">
-              <view class="back-btn" @tap="goMine">
-                <text class="back-btn-text">{{ tt('writer.ui.backToProfile') }}</text>
+              <view class="header-actions">
+                <view class="focus-btn" :class="{ active: focusMode }" @tap="focusMode = !focusMode">
+                  <text class="focus-btn-text">{{ focusMode ? tt('writer.ui.exitFocusMode') : tt('writer.ui.enterFocusMode') }}</text>
+                </view>
+                <view class="back-btn" @tap="goMine">
+                  <text class="back-btn-text">{{ tt('writer.ui.backToProfile') }}</text>
+                </view>
               </view>
             </view>
           </view>
@@ -58,7 +63,7 @@
         />
 
         <!-- 一级大场景切换栏 (Tabs) -->
-        <view class="scene-tabs-bar">
+        <view id="writer-scene-tabs" class="scene-tabs-bar">
           <view
             v-for="mod in CREATION_MODULES"
             :key="mod.key"
@@ -85,7 +90,75 @@
           </view>
         </view>
 
+        <view v-show="!focusMode">
+          <StudioCockpitCard
+            :drafts="studioStats.drafts"
+            :ideas="studioStats.ideas"
+            :materials="studioStats.materials"
+            :sources="studioStats.sources"
+            :words="studioStats.words"
+            :streak="writingSummary.streak"
+            :lifetime="writingSummary.totalWords"
+            :today-words="writingSummary.todayWords"
+            :top-scene-label="topSceneLabel"
+            :scene-key="currentModule"
+            :scene-name="currentModuleName"
+            :scene-icon="currentModuleIcon"
+            :engine-label="aiProviderStatusLabel"
+            :engine-ready="aiProviderConfig.mode === 'offline' || aiProviderConnected"
+            :recent-drafts="recentStudioDrafts"
+            @capability="handleStudioCapability"
+            @open-draft="loadDraft"
+          />
+        </view>
+
+        <view v-show="!focusMode">
+          <StudioDeskCard
+            :scene-key="currentModule"
+            :length-key="selectedLength"
+            :tone-key="selectedTone"
+            :upcoming-ideas="upcomingStudioIdeas"
+            @formula="applyOpeningFormula"
+            @check="handleDeskCheck"
+            @open-idea="selectContentIdea"
+          />
+        </view>
+
+        <view id="writer-kit" v-show="!focusMode">
+          <StudioKitCard
+            :tab="kitTab"
+            :topic="topicText"
+            :audience="brief.audience"
+            :titles="kitTitles"
+            :quotes="kitQuotes"
+            :feedback="kitFeedback"
+            :preview="kitPreview"
+            :glossary-issues="kitGlossaryIssues"
+            :assist="kitAssist"
+            :ideas="workspaceIdeas"
+            :selected-idea-ids="selectedBatchIdeaIds"
+            :batch-running="batchRunning"
+            :batch-progress="batchProgress"
+            :active-lang="kitActiveLang"
+            :translating="kitTranslating"
+            :alt-draft="kitAltDraft"
+            @update:tab="kitTab = $event"
+            @refresh-titles="refreshKitTitles"
+            @apply-title="useQuickTitle"
+            @copy-quote="copyKitQuote"
+            @jump-reader="jumpKitReader"
+            @apply-glossary="applyKitGlossary"
+            @toggle-idea="toggleBatchIdea"
+            @run-batch="runBatchQueue"
+            @translate="translateKitLang"
+            @apply-lang="applyKitLang"
+            @export="exportKit"
+            @save-playbook="savePlaybookFromKit"
+          />
+        </view>
+
         <!-- 项目工作区 -->
+        <view v-show="!focusMode">
         <WorkspaceCard
           :workspace-list="workspaceList"
           :active-workspace-id="activeWorkspaceId"
@@ -105,7 +178,9 @@
           @save-rename="saveWorkspaceRename"
           @delete="deleteWorkspace"
         />
+        </view>
 
+        <view v-show="!focusMode">
         <ProjectMemoryCard
           :open="projectMemoryOpen"
           :memory="activeProjectMemory"
@@ -118,24 +193,55 @@
           @add-confirmed-fact="addProjectConfirmedFact"
           @delete-confirmed-fact="deleteProjectConfirmedFact"
         />
+        </view>
 
         <!-- 预设爆款案例模板横幅 (一键装载) -->
-        <view class="templates-hub">
+        <view v-show="!focusMode" class="templates-hub">
           <view class="hub-header">
-            <text class="hub-title">{{ tt('writer.ui.templatesTitle') }}</text>
+            <view>
+              <text class="hub-title">{{ tt('writer.ui.templatesTitle') }}</text>
+              <text class="hub-sub">{{ tt('writer.studio.templatesSub') }}</text>
+            </view>
+            <text class="hub-count">{{ tt('writer.studio.templateCount', { count: PRESET_TEMPLATES.length + workspaceTemplates.length }) }}</text>
           </view>
           <view class="hub-grid">
+            <view
+              v-for="tmpl in workspaceTemplates"
+              :key="tmpl.id"
+              class="tmpl-card recommended"
+              @tap="applyCustomTemplate(tmpl)"
+            >
+              <view class="tmpl-card-top">
+                <view class="tmpl-badge">
+                  <text class="tmpl-badge-text">{{ tt('writer.kit.myPlaybook') }}</text>
+                </view>
+              </view>
+              <text class="tmpl-card-title">{{ tmpl.title }}</text>
+              <text class="tmpl-card-desc">{{ tmpl.desc || tt('writer.ui.customConfig') }}</text>
+              <view class="tmpl-card-foot">
+                <text class="custom-template-delete" @tap.stop="deleteCustomTemplate(tmpl.id)">{{ tt('writer.ui.delete') }}</text>
+                <text class="tmpl-run">{{ tt('writer.studio.generateNow') }}</text>
+              </view>
+            </view>
             <view
               v-for="tmpl in PRESET_TEMPLATES"
               :key="tmpl.id"
               class="tmpl-card"
+              :class="{ recommended: tmpl.module === currentModule }"
               @tap="applyPresetTemplate(tmpl)"
             >
-              <view class="tmpl-badge">
-                <text class="tmpl-badge-text">{{ templateGenreLabel(tmpl) }}</text>
+              <view class="tmpl-card-top">
+                <view class="tmpl-badge">
+                  <text class="tmpl-badge-text">{{ templateGenreLabel(tmpl) }}</text>
+                </view>
+                <text v-if="tmpl.module === currentModule" class="tmpl-match">{{ tt('writer.studio.sceneMatch') }}</text>
               </view>
               <text class="tmpl-card-title">{{ templateText(tmpl, 'title') }}</text>
               <text class="tmpl-card-desc">{{ templateText(tmpl, 'desc') }}</text>
+              <view class="tmpl-card-foot">
+                <text class="tmpl-load" @tap.stop="applyTemplateConfig(tmpl, false)">{{ tt('writer.studio.loadOnly') }}</text>
+                <text class="tmpl-run">{{ tt('writer.studio.generateNow') }}</text>
+              </view>
             </view>
           </view>
           <view class="custom-template-panel">
@@ -172,6 +278,7 @@
           <view class="panel-left">
             <!-- 内容日历与选题库 -->
             <ContentCalendarCard
+              v-show="!focusMode"
               :open="contentCalendarOpen"
               :idea-draft="ideaDraft"
               :idea-statuses="ideaStatuses"
@@ -191,6 +298,7 @@
               <view class="panel-card-head">
                 <text class="card-head-title">{{ tt('writer.ui.creativeParams') }}</text>
                 <text class="card-head-sub">{{ tt('writer.ui.selectedScene', { scene: currentModuleName }) }}</text>
+                <text class="scene-spec-line">{{ tt(`writer.studio.scenes.${currentModule}.structure`) }}</text>
               </view>
 
               <!-- 二级细分体裁 -->
@@ -242,7 +350,7 @@
               </view>
 
               <!-- 主题与关键词输入 -->
-              <view class="form-item">
+              <view id="writer-topic" class="form-item">
                 <view class="label-with-clear">
                   <text class="form-label">{{ tt('writer.ui.topicCore') }}</text>
                   <text v-if="topicText" class="clear-link" @tap="topicText = ''">{{ tt('writer.ui.clearText') }}</text>
@@ -271,6 +379,15 @@
                     </view>
                   </view>
                 </view>
+                <view class="formula-box">
+                  <text class="inspire-title">{{ tt('writer.desk.formulasTitle') }}</text>
+                  <view class="formula-list">
+                    <view v-for="item in openingFormulas" :key="item.key" class="formula-chip" @tap="applyOpeningFormula(item.topic)">
+                      <text class="formula-chip-title">{{ item.title }}</text>
+                      <text class="formula-chip-text">{{ item.topic }}</text>
+                    </view>
+                  </view>
+                </view>
               </view>
 
               <!-- AI 创作简报 -->
@@ -278,7 +395,7 @@
                 <view class="brief-head" @tap="briefExpanded = !briefExpanded">
                   <view>
                     <text class="brief-title">{{ tt('writer.ui.briefTitle') }}</text>
-                    <text class="brief-sub">{{ tt('writer.ui.briefSubtitle') }}</text>
+                    <text class="brief-sub">{{ briefExpanded ? tt('writer.ui.briefSubtitle') : briefSummaryText }}</text>
                   </view>
                   <text class="brief-toggle">{{ briefExpanded ? tt('writer.ui.collapse') + ' ▲' : tt('writer.ui.expand') + ' ▼' }}</text>
                 </view>
@@ -361,6 +478,7 @@
 
             <!-- 素材与品牌声音资产库 -->
             <AssetLibraryCard
+              v-show="!focusMode"
               :open="materialLibraryOpen"
               :material-types="materialTypes"
               :material-draft="materialDraft"
@@ -387,6 +505,7 @@
 
             <!-- 资料与引用库 -->
             <SourceLibraryCard
+              v-show="!focusMode"
               :open="sourceLibraryOpen"
               :source-draft="sourceDraft"
               :sources="workspaceSources"
@@ -406,6 +525,7 @@
 
             <!-- 专业提示词库 -->
             <PromptLibraryCard
+              v-show="!focusMode"
               :open="promptExpanded"
               :selected-category="promptCategory"
               :categories="PROMPT_CATEGORIES"
@@ -459,6 +579,7 @@
 
             <!-- 版本管理与多版本生成 -->
             <VersionManagerCard
+              v-show="!focusMode"
               :current-draft-id="currentDraftId"
               :version-type="versionType"
               :version-type-options="versionTypeOptions"
@@ -486,7 +607,7 @@
           <view class="panel-right">
             <!-- 右侧 AI 协作助手 -->
             <view class="assistant-card">
-              <view class="assistant-head">
+              <view class="assistant-head" @tap="assistantOpen = !assistantOpen">
                 <view class="assistant-title-wrap">
                   <view class="assistant-avatar">✦</view>
                   <view>
@@ -494,8 +615,12 @@
                     <text class="assistant-status">{{ tt('writer.ui.assistantStatus') }}</text>
                   </view>
                 </view>
-                <text class="assistant-clear" @tap="clearAssistantMessages">{{ tt('writer.ui.assistantClear') }}</text>
+                <view class="assistant-head-actions">
+                  <text class="assistant-clear" @tap.stop="clearAssistantMessages">{{ tt('writer.ui.assistantClear') }}</text>
+                  <text class="assistant-toggle">{{ assistantOpen ? tt('writer.ui.collapse') + ' ▲' : tt('writer.ui.expand') + ' ▼' }}</text>
+                </view>
               </view>
+              <view v-if="assistantOpen" class="assistant-body">
               <view class="assistant-messages">
                 <view v-for="message in assistantMessages" :key="message.id" class="assistant-message" :class="message.role === 'user' ? 'assistant-user' : 'assistant-bot'">
                   <text class="assistant-message-text">{{ message.text }}</text>
@@ -528,9 +653,12 @@
                 <view class="assistant-send" @tap="sendAssistantMessage"><text>↑</text></view>
               </view>
               <text class="assistant-disclaimer">{{ tt('writer.ui.assistantDisclaimer') }}</text>
+              </view>
             </view>
 
+            <view v-show="!focusMode" class="stage-copilot">
             <InstructionHubCard
+              :open="instructionHubOpen"
               :input="instructionInput"
               :mode-label="instructionModeLabel"
               :connected="instructionProviderConnected"
@@ -540,6 +668,7 @@
               :parse-state="instructionParseState"
               :execution="instructionExecution"
               :can-rollback="instructionCanRollback"
+              @update:open="instructionHubOpen = $event"
               @update:input="instructionInput = $event"
               @parse="parseInstructionRequest"
               @confirm="confirmInstructionPlan"
@@ -547,6 +676,7 @@
               @rollback="rollbackInstructionBatch"
               @clear="clearInstructionHub"
             />
+            </view>
 
             <!-- 快捷 AI 工具条 -->
             <view class="quick-tools-card">
@@ -576,6 +706,7 @@
               </view>
             </view>
 
+            <view v-if="titleLabOpen" class="stage-tool-panel">
             <TitleLabCard
               :open="titleLabOpen"
               :tab="titleLabTab"
@@ -586,6 +717,7 @@
               @apply="applyTitleLabCandidate"
               @close="titleLabOpen = false"
             />
+            </view>
 
             <!-- 快捷工具结果：爆款标题 -->
             <view class="qt-result-card" v-if="quickToolType === 'titles'">
@@ -623,7 +755,7 @@
             </view>
 
             <!-- 可编辑 AI 大纲 -->
-            <view class="editable-outline-card" v-if="outlineEditorOpen">
+            <view id="writer-outline-editor" class="editable-outline-card" v-if="outlineEditorOpen">
               <view class="editable-outline-head">
                 <view>
                   <text class="editable-outline-title">{{ tt('writer.ui.outlineEditorTitle') }}</text>
@@ -658,7 +790,7 @@
             </view>
 
             <!-- 多平台内容适配 -->
-            <view class="platform-adapter-card" v-if="adapterOpen">
+            <view id="writer-publish" class="platform-adapter-card" v-if="adapterOpen">
               <view class="platform-adapter-head">
                 <view>
                   <text class="platform-adapter-title">{{ tt('writer.ui.platformAdapterTitle') }}</text>
@@ -715,6 +847,7 @@
             </view>
 
             <!-- 发布工具箱 -->
+            <view v-if="publishToolOpen" class="stage-tool-panel">
             <PublishToolboxCard
               :open="publishToolOpen"
               :toolkit="publishToolkit"
@@ -724,8 +857,10 @@
               @regenerate="generatePublishToolkit"
               @export="copyPublishExport"
             />
+            </view>
 
             <!-- 事实与引用映射 -->
+            <view v-show="!focusMode && (claims.length || articleBlocks.length)" class="stage-qc">
             <ClaimMapCard
               :open="claimMapOpen"
               :claims="claims"
@@ -742,6 +877,7 @@
               @copy-citations="copyCitationList"
               @refresh="refreshClaimMappings"
             />
+            </view>
 
             <!-- 快捷工具结果：话题标签 -->
             <view class="qt-result-card" v-if="quickToolType === 'tags'">
@@ -760,7 +896,7 @@
             </view>
 
             <!-- 写作体检报告 -->
-            <view class="report-card" v-if="showReport && writingReport">
+            <view id="writer-check" class="report-card" v-if="showReport && writingReport">
               <view class="report-head">
                 <view class="report-score-box">
                   <text class="report-score">{{ writingReport.overall }}</text>
@@ -811,6 +947,7 @@
             </view>
 
             <!-- SEO 与发布前检查中心 -->
+            <view v-if="!focusMode && fullTextContent" class="stage-qc">
             <PublishCenterCard
               :full-text-content="fullTextContent"
               :expanded="seoExpanded"
@@ -850,6 +987,7 @@
               @restore-all="restoreAuditOriginal"
               @accept-all-high="acceptAllHighAuditIssues"
             />
+            </view>
 
             <!-- 智能质检与分析摘要卡片 -->
             <view class="analysis-card" v-if="textAnalysis && articleBlocks.length > 0">
@@ -921,7 +1059,7 @@
             </view>
 
             <!-- 输出主卡片 -->
-            <view class="output-card">
+            <view id="writer-output" class="output-card">
               <!-- 输出顶部状态与操作栏 -->
               <view class="output-header">
                 <view class="output-status-meta">
@@ -944,9 +1082,27 @@
                   <view class="action-btn" @tap="exportMarkdown">
                     <text class="action-btn-text">{{ tt('writer.ui.exportMarkdown') }}</text>
                   </view>
+                  <view class="action-btn" @tap="exportKit('html')">
+                    <text class="action-btn-text">{{ tt('writer.kit.exportHtml') }}</text>
+                  </view>
+                  <view class="action-btn" @tap="exportKit('package')">
+                    <text class="action-btn-text">{{ tt('writer.kit.exportPackage') }}</text>
+                  </view>
                   <view class="action-btn action-btn-primary" @tap="regenerate">
                     <text class="action-btn-text">{{ tt('writer.ui.regenerate') }}</text>
                   </view>
+                </view>
+              </view>
+
+              <view v-if="articleBlocks.length && !isGenerating" class="next-actions">
+                <text class="next-actions-title">{{ tt('writer.kit.nextTitle') }}</text>
+                <view class="next-actions-row">
+                  <text class="next-chip" @tap="openKitPanel('titles')">{{ tt('writer.kit.nextTitles') }}</text>
+                  <text class="next-chip" @tap="openKitPanel('quotes')">{{ tt('writer.kit.nextQuotes') }}</text>
+                  <text class="next-chip" @tap="openKitPanel('reader')">{{ tt('writer.kit.nextReader') }}</text>
+                  <text class="next-chip" @tap="openKitPanel('preview')">{{ tt('writer.kit.nextPreview') }}</text>
+                  <text class="next-chip" @tap="handleWorkflowStep('check')">{{ tt('writer.kit.nextCheck') }}</text>
+                  <text class="next-chip" @tap="exportKit('package')">{{ tt('writer.kit.nextPublish') }}</text>
                 </view>
               </view>
 
@@ -954,13 +1110,82 @@
               <view class="output-body">
                 <!-- 空白占位状态 -->
                 <view v-if="articleBlocks.length === 0 && !isGenerating" class="empty-workspace">
-                  <view class="empty-illustration">
-                    <text class="empty-icon-large">✨</text>
+                  <view class="empty-hero">
+                    <view class="empty-illustration">
+                      <text class="empty-icon-large">✦</text>
+                    </view>
+                    <text class="empty-headline">{{ tt('writer.ui.emptyHeadline') }}</text>
+                    <text class="empty-desc">{{ tt('writer.ui.emptyDescription') }}</text>
+                    <view class="empty-hero-actions">
+                      <view class="quick-try-btn" @tap="quickStartDemo">
+                        <text class="quick-try-text">{{ tt('writer.ui.quickStart') }}</text>
+                      </view>
+                      <view class="empty-outline-btn" @tap="handleWorkflowStep('outline')">
+                        <text>{{ tt('writer.studio.startWithOutline') }}</text>
+                      </view>
+                    </view>
                   </view>
-                  <text class="empty-headline">{{ tt('writer.ui.emptyHeadline') }}</text>
-                  <text class="empty-desc">{{ tt('writer.ui.emptyDescription') }}</text>
-                  <view class="quick-try-btn" @tap="quickStartDemo">
-                    <text class="quick-try-text">{{ tt('writer.ui.quickStart') }}</text>
+
+                  <view class="empty-steps">
+                    <text class="empty-section-title">{{ tt('writer.studio.emptyStepsTitle') }}</text>
+                    <view class="empty-step-list">
+                      <view class="empty-step" @tap="handleWorkflowStep('scene')">
+                        <text class="empty-step-num">1</text>
+                        <view>
+                          <text class="empty-step-title">{{ tt('writer.studio.step1') }}</text>
+                          <text class="empty-step-desc">{{ tt('writer.studio.step1Desc') }}</text>
+                        </view>
+                      </view>
+                      <view class="empty-step" @tap="handleWorkflowStep('topic')">
+                        <text class="empty-step-num">2</text>
+                        <view>
+                          <text class="empty-step-title">{{ tt('writer.studio.step2') }}</text>
+                          <text class="empty-step-desc">{{ tt('writer.studio.step2Desc') }}</text>
+                        </view>
+                      </view>
+                      <view class="empty-step" @tap="handleWorkflowStep('draft')">
+                        <text class="empty-step-num">3</text>
+                        <view>
+                          <text class="empty-step-title">{{ tt('writer.studio.step3') }}</text>
+                          <text class="empty-step-desc">{{ tt('writer.studio.step3Desc') }}</text>
+                        </view>
+                      </view>
+                    </view>
+                  </view>
+
+                  <view class="empty-playbooks">
+                    <text class="empty-section-title">{{ tt('writer.studio.recommendTitle') }}</text>
+                    <view class="empty-playbook-list">
+                      <view v-for="tmpl in recommendedPlaybooks" :key="tmpl.id" class="empty-playbook" @tap="applyPresetTemplate(tmpl)">
+                        <text class="empty-playbook-title">{{ templateText(tmpl, 'title') }}</text>
+                        <text class="empty-playbook-desc">{{ templateText(tmpl, 'desc') }}</text>
+                        <text class="empty-playbook-go">{{ tt('writer.studio.generateNow') }}</text>
+                      </view>
+                    </view>
+                  </view>
+
+                  <view class="empty-preview">
+                    <text class="empty-section-title">{{ tt('writer.studio.previewTitle') }}</text>
+                    <view class="empty-preview-card">
+                      <text class="empty-preview-kicker">{{ tt('writer.studio.previewKicker') }}</text>
+                      <text class="empty-preview-h">{{ tt('writer.studio.previewLead') }}</text>
+                      <text class="empty-preview-h2">{{ tt('writer.studio.previewH1') }}</text>
+                      <text class="empty-preview-p">{{ tt('writer.studio.previewP1') }}</text>
+                      <text class="empty-preview-h2">{{ tt('writer.studio.previewH2') }}</text>
+                      <text class="empty-preview-p">{{ tt('writer.studio.previewP2') }}</text>
+                    </view>
+                  </view>
+
+                  <view class="empty-extra">
+                    <view class="empty-extra-card">
+                      <text class="empty-section-title">{{ tt('writer.desk.specTitle') }}</text>
+                      <text class="empty-extra-text">{{ tt(`writer.desk.lengthSpec.${selectedLength}`) }}</text>
+                      <text class="empty-extra-text">{{ tt(`writer.desk.toneSpec.${selectedTone}`) }}</text>
+                    </view>
+                    <view class="empty-extra-card">
+                      <text class="empty-section-title">{{ tt('writer.desk.pitfallsTitle') }}</text>
+                      <text class="empty-extra-text">{{ tt(`writer.desk.pitfalls.${currentModule}`) }}</text>
+                    </view>
                   </view>
                 </view>
 
@@ -1087,6 +1312,9 @@ import ProjectMemoryCard from '../../components/writer/ProjectMemoryCard.vue'
 import ClaimMapCard from '../../components/writer/ClaimMapCard.vue'
 import TitleLabCard from '../../components/writer/TitleLabCard.vue'
 import InstructionHubCard from '../../components/writer/InstructionHubCard.vue'
+import StudioCockpitCard from '../../components/writer/StudioCockpitCard.vue'
+import StudioDeskCard from '../../components/writer/StudioDeskCard.vue'
+import StudioKitCard from '../../components/writer/StudioKitCard.vue'
 import { useWorkspace, DEFAULT_WORKSPACE_ID } from '../../composables/useWorkspace.js'
 import { useAssetLibrary } from '../../composables/useAssetLibrary.js'
 import { useDraftVersions } from '../../composables/useDraftVersions.js'
@@ -1128,8 +1356,26 @@ import {
   getWritingAssistantReply,
   adaptForPlatform
 } from '../../common_th_user/article-generator.js'
+import {
+  extractGoldenQuotes,
+  simulateReaderFeedback,
+  buildFirstScreenPreview,
+  applyGlossaryToBlocks,
+  scanGlossaryIssues,
+  loadWritingStats,
+  recordWritingSession,
+  summarizeWritingStats,
+  buildStyledHtml,
+  buildPublishPackage,
+  generateAltLanguageDraft,
+  buildTitleFactory,
+  buildPublishAssist
+} from '../../common_th_user/studio-expansion.js'
 
 const { tt, currentLocale } = useShopI18n()
+const focusMode = ref(false)
+const assistantOpen = ref(false)
+const instructionHubOpen = ref(false)
 
 // AI 模型接入状态：默认离线，联网或本地模型必须经过真实连接测试
 const aiProviderOpen = ref(false)
@@ -1184,7 +1430,7 @@ const selectedLength = ref('medium')
 const topicText = ref('')
 
 // AI 创作简报：控制受众、平台、目的与内容要求
-const briefExpanded = ref(true)
+const briefExpanded = ref(false)
 const brief = ref({
   audience: '大众读者',
   platform: '微信公众号',
@@ -1234,6 +1480,12 @@ function briefOptionLabel(group, value) {
   const key = briefOptionKeys[group]?.[value]
   return key ? tt(`writer.options.brief.${group}.${key}`) : value
 }
+
+const briefSummaryText = computed(() => tt('writer.ui.briefSummary', {
+  audience: briefOptionLabel('audience', brief.value.audience),
+  platform: briefOptionLabel('platform', brief.value.platform),
+  purpose: briefOptionLabel('purpose', brief.value.purpose)
+}))
 
 function workflowLabel(step) {
   return tt(`writer.options.workflow.${step.key}`)
@@ -1425,7 +1677,7 @@ function deleteProjectConfirmedFact(factId) {
 
 // 内容日历与选题库
 const contentIdeas = ref([])
-const contentCalendarOpen = ref(true)
+const contentCalendarOpen = ref(false)
 const activeIdeaId = ref('')
 const ideaStatusFilter = ref('all')
 const ideaDraft = ref({ title: '', topic: '', plannedDate: '', status: 'idea', platformKey: 'wechat', notes: '' })
@@ -1442,6 +1694,16 @@ const customTemplateName = ref('')
 const customTemplateDesc = ref('')
 const customTemplateOpen = ref(true)
 
+const kitTab = ref('titles')
+const kitTitles = ref([])
+const selectedBatchIdeaIds = ref([])
+const batchRunning = ref(false)
+const batchProgress = ref({ current: 0, total: 0 })
+const kitActiveLang = ref('')
+const kitTranslating = ref(false)
+const kitAltDraft = ref(null)
+const writingStats = ref(loadWritingStats())
+
 // 多平台批量适配
 const batchAdapterOpen = ref(false)
 const selectedAdaptPlatforms = ref(WRITING_PLATFORMS.map(platform => platform.key))
@@ -1453,7 +1715,7 @@ const customReplaceWord = ref('')
 
 // 提示词库
 const promptCategory = ref('writing')
-const promptExpanded = ref(true)
+const promptExpanded = ref(false)
 const currentPrompts = computed(() => getLocalizedPromptLibrary(currentLocale.value || 'zh')[promptCategory.value] || getLocalizedPromptLibrary(currentLocale.value || 'zh').writing)
 
 // 快捷 AI 工具结果
@@ -1505,6 +1767,15 @@ const instructionUndoStack = ref([])
 const instructionModeLabel = computed(() => aiProviderStatusLabel.value)
 const instructionProviderConnected = computed(() => aiProviderConfig.value.mode === 'offline' || aiProviderConnected.value)
 const instructionCanRollback = computed(() => Boolean(instructionBaseline.value && ['completed', 'cancelled', 'failed'].includes(instructionExecution.value.status)))
+watch(assistantLoading, loading => {
+  if (loading) assistantOpen.value = true
+})
+watch(() => instructionPlan.value.length, count => {
+  if (count) instructionHubOpen.value = true
+})
+watch(() => instructionExecution.value.status, status => {
+  if (status === 'running' || status === 'failed') instructionHubOpen.value = true
+})
 let instructionRunTimer = null
 let instructionCancelToken = null
 
@@ -1529,7 +1800,7 @@ const publishToolkit = ref({
   publishTime: ''
 })
 const publishExportFormat = ref('text')
-const seoExpanded = ref(true)
+const seoExpanded = ref(false)
 const seoTitle = ref('')
 const seoDescription = ref('')
 
@@ -1545,13 +1816,13 @@ const articleBlocks = ref([])
 const fullTextContent = ref('')
 
 // 资料召回与引用映射：所有关联都由用户手动确认，不自动核验来源。
-const claimMapOpen = ref(true)
+const claimMapOpen = ref(false)
 const claimLinks = ref({})
 const blockSourceMap = ref({})
 const citationExportFormat = ref('text')
 
 // 写作规则自检会话状态：接受建议前保存快照，忽略状态只在当前页面会话内生效。
-const auditCenterOpen = ref(true)
+const auditCenterOpen = ref(false)
 const auditIgnoredIssueIds = ref([])
 const auditAcceptedIssueIds = ref([])
 const auditUndoStack = ref([])
@@ -2100,6 +2371,7 @@ function applyTemplateConfig(template, shouldGenerate = true) {
   topicText.value = template.topic || topicText.value
   if (template.brief) brief.value = { ...brief.value, ...JSON.parse(JSON.stringify(template.brief)) }
   if (shouldGenerate) startGenerate()
+  else uni.showToast({ title: tt('writer.studio.configLoaded'), icon: 'none' })
 }
 
 function applyPresetTemplate(tmpl) {
@@ -2110,6 +2382,23 @@ const currentModuleName = computed(() => {
   const mod = CREATION_MODULES.find(m => m.key === currentModule.value)
   return mod ? getLocalText(mod) : tt('writer.ui.defaultScene')
 })
+const currentModuleIcon = computed(() => {
+  const mod = CREATION_MODULES.find(m => m.key === currentModule.value)
+  return mod?.icon || '📝'
+})
+const recommendedPlaybooks = computed(() => {
+  const matched = PRESET_TEMPLATES.filter(item => item.module === currentModule.value)
+  return (matched.length ? matched : PRESET_TEMPLATES).slice(0, 4)
+})
+const openingFormulas = computed(() => {
+  const scene = currentModule.value || 'article'
+  return [1, 2, 3].map(n => ({
+    key: `${scene}_${n}`,
+    title: tt(`writer.desk.formulas.${scene}.f${n}t`),
+    topic: tt(`writer.desk.formulas.${scene}.f${n}d`)
+  }))
+})
+const upcomingStudioIdeas = computed(() => workspaceIdeas.value.slice(0, 4))
 
 const recallTopic = computed(() => [topicText.value, brief.value.keywords, currentModuleName.value].map(item => String(item || '').trim()).filter(Boolean).join(' '))
 const recalledMaterials = computed(() => recallMaterials(recallTopic.value, workspaceMaterials.value, { topN: 4, keywords: brief.value.keywords }))
@@ -2173,6 +2462,50 @@ const currentInspirations = computed(() => {
 const workspaceIdeas = computed(() => contentIdeas.value.filter(item => !item.workspaceId || item.workspaceId === activeWorkspaceId.value))
 const filteredContentIdeas = computed(() => ideaStatusFilter.value === 'all' ? workspaceIdeas.value : workspaceIdeas.value.filter(item => item.status === ideaStatusFilter.value))
 const workspaceTemplates = computed(() => customTemplates.value.filter(item => !item.workspaceId || item.workspaceId === activeWorkspaceId.value))
+const studioStats = computed(() => ({
+  drafts: workspaceDrafts.value.length,
+  ideas: workspaceIdeas.value.length,
+  materials: workspaceMaterials.value.length,
+  sources: workspaceSources.value.length,
+  words: fullTextContent.value ? fullTextContent.value.length : 0
+}))
+const recentStudioDrafts = computed(() => workspaceDrafts.value.slice(0, 4))
+const writingSummary = computed(() => summarizeWritingStats(writingStats.value))
+const topSceneLabel = computed(() => {
+  const key = writingSummary.value.topScene
+  if (!key) return ''
+  const mod = CREATION_MODULES.find(item => item.key === key)
+  return mod ? getLocalText(mod) : key
+})
+const kitQuotes = computed(() => extractGoldenQuotes(fullTextContent.value, topicText.value, 5))
+const kitFeedback = computed(() => {
+  if (!fullTextContent.value) return []
+  return simulateReaderFeedback({
+    scene: currentModule.value,
+    platform: selectedAdaptPlatform.value,
+    audience: brief.value.audience,
+    topic: topicText.value,
+    text: fullTextContent.value,
+    blocks: articleBlocks.value
+  })
+})
+const kitPreview = computed(() => {
+  const built = buildFirstScreenPreview({
+    title: articleBlocks.value[0]?.text || seoTitle.value || topicText.value,
+    text: fullTextContent.value,
+    platform: selectedAdaptPlatform.value || 'wechat'
+  })
+  return { ...built, platformLabel: platformDisplay(selectedAdaptPlatform.value) }
+})
+const kitAssist = computed(() => buildPublishAssist({
+  topic: topicText.value || articleBlocks.value[0]?.text || '',
+  locale: currentLocale.value || 'zh'
+}))
+const kitGlossaryIssues = computed(() => scanGlossaryIssues(
+  fullTextContent.value,
+  memoryInjectionEnabled.value ? activeProjectMemory.value.glossary : [],
+  memoryInjectionEnabled.value ? activeProjectMemory.value.bannedWords : []
+))
 
 function getLocalText(obj) {
   if (!obj) return ''
@@ -2362,29 +2695,327 @@ function workflowStepDone(key) {
   return false
 }
 
+function scrollToAnchor(id) {
+  if (!id) return
+  if (typeof document !== 'undefined') {
+    const el = document.getElementById(id)
+    if (el && typeof el.scrollIntoView === 'function') {
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      return
+    }
+  }
+  if (typeof uni.createSelectorQuery === 'function') {
+    try {
+      uni.createSelectorQuery()
+        .select(`#${id}`)
+        .boundingClientRect()
+        .selectViewport()
+        .scrollOffset()
+        .exec(result => {
+          const rect = result && result[0]
+          const viewport = result && result[1]
+          if (rect && viewport && typeof uni.pageScrollTo === 'function') {
+            uni.pageScrollTo({ scrollTop: Math.max(0, viewport.scrollTop + rect.top - 120), duration: 200 })
+          }
+        })
+    } catch (error) {}
+  }
+}
+
 function handleWorkflowStep(stepKey) {
+  if (stepKey === 'scene') {
+    scrollToAnchor('writer-scene-tabs')
+    return
+  }
   if (stepKey === 'topic') {
     briefExpanded.value = true
-    uni.showToast({ title: tt('writer.ui.messages.topicAndBriefRequired'), icon: 'none' })
-  } else if (stepKey === 'outline') {
+    scrollToAnchor('writer-topic')
+    if (!topicText.value.trim()) {
+      uni.showToast({ title: tt('writer.ui.messages.topicAndBriefRequired'), icon: 'none' })
+    }
+    return
+  }
+  if (stepKey === 'outline') {
+    if (!topicText.value.trim()) {
+      briefExpanded.value = true
+      scrollToAnchor('writer-topic')
+      uni.showToast({ title: tt('writer.ui.messages.topicAndBriefRequired'), icon: 'none' })
+      return
+    }
+    if (quickOutline.value.length || outlineEditorOpen.value) {
+      outlineEditorOpen.value = true
+      scrollToAnchor('writer-outline-editor')
+      return
+    }
     runQuickTool('outline')
     openOutlineEditor()
-  } else if (stepKey === 'draft') {
-    startGenerate()
-  } else if (stepKey === 'polish') {
+    scrollToAnchor('writer-outline-editor')
+    return
+  }
+  if (stepKey === 'draft') {
+    if (!topicText.value.trim()) {
+      briefExpanded.value = true
+      scrollToAnchor('writer-topic')
+      uni.showToast({ title: tt('writer.ui.messages.topicAndBriefRequired'), icon: 'none' })
+      return
+    }
+    scrollToAnchor('writer-output')
+    if (!fullTextContent.value && !isGenerating.value) startGenerate()
+    return
+  }
+  if (stepKey === 'polish') {
     const target = articleBlocks.value.find(block => block.type === 'paragraph')
     if (target) {
       activeBlockId.value = target.id
+      scrollToAnchor('writer-output')
       uni.showToast({ title: tt('writer.ui.messages.firstParagraphSelected'), icon: 'none' })
     } else {
+      scrollToAnchor('writer-output')
       uni.showToast({ title: tt('writer.ui.messages.bodyRequired'), icon: 'none' })
     }
-  } else if (stepKey === 'check') {
-    if (!fullTextContent.value) return uni.showToast({ title: tt('writer.ui.messages.bodyRequired'), icon: 'none' })
-    showReport.value = true
-  } else if (stepKey === 'publish') {
-    openPlatformAdapter()
+    return
   }
+  if (stepKey === 'check') {
+    if (!fullTextContent.value) {
+      scrollToAnchor('writer-output')
+      uni.showToast({ title: tt('writer.ui.messages.bodyRequired'), icon: 'none' })
+      return
+    }
+    showReport.value = true
+    auditCenterOpen.value = true
+    scrollToAnchor('writer-check')
+    return
+  }
+  if (stepKey === 'publish') {
+    if (!fullTextContent.value) {
+      scrollToAnchor('writer-output')
+      uni.showToast({ title: tt('writer.ui.messages.bodyRequired'), icon: 'none' })
+      return
+    }
+    seoExpanded.value = true
+    openPlatformAdapter()
+    scrollToAnchor('writer-publish')
+  }
+}
+
+function handleStudioCapability(key) {
+  if (key === 'outline') {
+    handleWorkflowStep('outline')
+    return
+  }
+  if (key === 'polish') {
+    handleWorkflowStep('polish')
+    return
+  }
+  if (key === 'audit') {
+    handleWorkflowStep('check')
+    return
+  }
+  if (key === 'adapt') {
+    handleWorkflowStep('publish')
+    return
+  }
+  if (key === 'cite') {
+    focusMode.value = false
+    claimMapOpen.value = true
+    return
+  }
+  if (key === 'memory') {
+    focusMode.value = false
+    projectMemoryOpen.value = true
+    return
+  }
+  if (key === 'titles') {
+    openKitPanel('titles')
+    refreshKitTitles()
+    return
+  }
+  if (key === 'quotes') {
+    openKitPanel('quotes')
+    return
+  }
+  if (key === 'reader') {
+    openKitPanel('reader')
+    return
+  }
+  if (key === 'translate') {
+    openKitPanel('translate')
+  }
+}
+
+function applyOpeningFormula(topic) {
+  if (!topic) return
+  topicText.value = topic
+  scrollToAnchor('writer-topic')
+  uni.showToast({ title: tt('writer.desk.formulaFilled'), icon: 'none' })
+}
+
+function handleDeskCheck(key) {
+  focusMode.value = false
+  if (key === 'reader') {
+    briefExpanded.value = true
+    scrollToAnchor('writer-topic')
+    return
+  }
+  if (key === 'evidence') {
+    sourceLibraryOpen.value = true
+    return
+  }
+  if (key === 'outline') {
+    handleWorkflowStep('outline')
+    return
+  }
+  if (key === 'risk') {
+    handleWorkflowStep('check')
+    return
+  }
+  if (key === 'adapt') {
+    handleWorkflowStep('publish')
+    return
+  }
+  if (key === 'memory') projectMemoryOpen.value = true
+}
+
+function openKitPanel(tab) {
+  focusMode.value = false
+  kitTab.value = tab
+  if (tab === 'titles' && !kitTitles.value.length) refreshKitTitles()
+  scrollToAnchor('writer-kit')
+}
+
+function refreshKitTitles() {
+  const topic = topicText.value.trim() || currentInspirations.value[0]
+  if (!topic) {
+    uni.showToast({ title: tt('writer.ui.messages.topicAndBriefRequired'), icon: 'none' })
+    return
+  }
+  if (!topicText.value.trim()) topicText.value = topic
+  kitTitles.value = buildTitleFactory(topic, currentLocale.value || 'zh')
+}
+
+function copyKitQuote(text) {
+  if (!text) return
+  uni.setClipboardData({
+    data: text,
+    success: () => uni.showToast({ title: tt('writer.kit.quoteCopied'), icon: 'none' })
+  })
+}
+
+function jumpKitReader(item) {
+  const block = articleBlocks.value.find(block => block.id === item?.blockId)
+    || articleBlocks.value[item?.blockIndex]
+    || articleBlocks.value.find(block => block.type === 'paragraph')
+  if (block) {
+    activeBlockId.value = block.id
+    scrollToAnchor('writer-block-' + block.id)
+    return
+  }
+  scrollToAnchor('writer-output')
+}
+
+function applyKitGlossary() {
+  if (!articleBlocks.value.length) {
+    uni.showToast({ title: tt('writer.ui.messages.bodyRequired'), icon: 'none' })
+    return
+  }
+  articleBlocks.value = applyGlossaryToBlocks(articleBlocks.value, activeProjectMemory.value.glossary || [])
+  syncFullTextFromBlocks()
+  saveCurrentVersion({ silent: true, reasonType: 'glossary', reasonText: tt('writer.kit.glossaryApplied') })
+  uni.showToast({ title: tt('writer.kit.glossaryApplied'), icon: 'none' })
+}
+
+function toggleBatchIdea(id) {
+  if (selectedBatchIdeaIds.value.includes(id)) {
+    selectedBatchIdeaIds.value = selectedBatchIdeaIds.value.filter(item => item !== id)
+    return
+  }
+  selectedBatchIdeaIds.value = [...selectedBatchIdeaIds.value, id]
+}
+
+async function runBatchQueue() {
+  if (batchRunning.value || !selectedBatchIdeaIds.value.length) return
+  batchRunning.value = true
+  const ids = [...selectedBatchIdeaIds.value]
+  batchProgress.value = { current: 0, total: ids.length }
+  for (let index = 0; index < ids.length; index++) {
+    const idea = contentIdeas.value.find(item => item.id === ids[index])
+    if (!idea) continue
+    selectContentIdea(idea)
+    idea.status = 'writing'
+    saveContentIdeas()
+    batchProgress.value = { current: index + 1, total: ids.length }
+    await startGenerate()
+    idea.status = 'done'
+    saveContentIdeas()
+  }
+  batchRunning.value = false
+  uni.showToast({ title: tt('writer.kit.batchDone', { count: ids.length }), icon: 'none' })
+}
+
+function translateKitLang(lang) {
+  const topic = topicText.value.trim() || currentInspirations.value[0]
+  if (!topic) {
+    uni.showToast({ title: tt('writer.ui.messages.topicAndBriefRequired'), icon: 'none' })
+    return
+  }
+  kitActiveLang.value = lang
+  kitTranslating.value = true
+  kitAltDraft.value = null
+  setTimeout(() => {
+    kitAltDraft.value = generateAltLanguageDraft({
+      topic,
+      module: currentModule.value,
+      genre: selectedGenre.value,
+      tone: selectedTone.value,
+      length: selectedLength.value,
+      lang,
+      brief: getGenerationBrief()
+    })
+    kitTranslating.value = false
+  }, 280)
+}
+
+function applyKitLang() {
+  if (!kitAltDraft.value?.blocks?.length) return
+  articleBlocks.value = kitAltDraft.value.blocks
+  seoTitle.value = kitAltDraft.value.title
+  syncFullTextFromBlocks()
+  saveCurrentVersion({ silent: true, reasonType: 'translate', reasonText: tt('writer.kit.langApplied') })
+  uni.showToast({ title: tt('writer.kit.langApplied'), icon: 'none' })
+}
+
+function exportKit(format) {
+  syncFullTextFromBlocks()
+  if (!fullTextContent.value) {
+    uni.showToast({ title: tt('writer.ui.messages.bodyRequired'), icon: 'none' })
+    return
+  }
+  if (!publishToolkit.value.summary) generatePublishToolkit()
+  const tags = generateHashtags(topicText.value || kitAltDraft.value?.title || '', currentLocale.value || 'zh')
+  const title = articleBlocks.value[0]?.text || topicText.value
+  const output = format === 'html'
+    ? buildStyledHtml({ title, body: fullTextContent.value, summary: publishToolkit.value.summary, tags })
+    : buildPublishPackage({
+      title,
+      cover: publishToolkit.value.coverTitle,
+      subtitle: publishToolkit.value.coverSubtitle,
+      summary: publishToolkit.value.summary,
+      body: fullTextContent.value,
+      tags,
+      quotes: kitQuotes.value
+    })
+  uni.setClipboardData({
+    data: output,
+    success: () => uni.showToast({ title: tt('writer.kit.exportCopied'), icon: 'none' })
+  })
+}
+
+function savePlaybookFromKit() {
+  if (!customTemplateName.value.trim()) {
+    customTemplateName.value = (topicText.value || currentModuleName.value || '').slice(0, 24)
+  }
+  customTemplateOpen.value = true
+  saveCustomTemplate()
 }
 
 function selectInspiration(item) {
@@ -3143,7 +3774,7 @@ function copyQuoteText() {
 }
 
 function startGenerate(requestedVersionType = versionType.value) {
-  if (isGenerating.value) return
+  if (isGenerating.value) return Promise.resolve(null)
   resetAuditSession()
   resetRecallMappings()
   const topic = topicText.value.trim() || currentInspirations.value[0]
@@ -3156,40 +3787,52 @@ function startGenerate(requestedVersionType = versionType.value) {
   isGenerating.value = true
   isEditMode.value = false
   updatingBlockId.value = ''
+  scrollToAnchor('writer-output')
 
-  setTimeout(() => {
-    const lang = currentLocale.value || 'zh'
-    const result = generateArticle({
-      topic,
-      module: currentModule.value,
-      genre: selectedGenre.value,
-      tone: versionConfig.tone,
-      length: selectedLength.value,
-      lang,
-      brief: versionConfig.brief
-    })
-
-    articleBlocks.value = result.blocks
-    seoTitle.value = result.title
-    seoDescription.value = result.content.replace(/\s+/g, ' ').substring(0, 120)
-    syncFullTextFromBlocks()
-    isGenerating.value = false
-
-    saveCurrentVersion({
-      silent: true,
-      reasonType: 'generate',
-      reasonText: tt('writer.ui.messages.reasonGenerate', { label: getVersionTypeLabel(requestedVersionType) }),
-      briefOverride: versionConfig.brief,
-      generationConfigOverride: {
+  return new Promise(resolve => {
+    setTimeout(() => {
+      const lang = currentLocale.value || 'zh'
+      const result = generateArticle({
+        topic,
         module: currentModule.value,
         genre: selectedGenre.value,
         tone: versionConfig.tone,
         length: selectedLength.value,
-        locale: currentLocale.value || '',
-        topic: topicText.value.trim()
-      }
-    })
-  }, 400)
+        lang,
+        brief: versionConfig.brief
+      })
+
+      const blocks = memoryInjectionEnabled.value
+        ? applyGlossaryToBlocks(result.blocks, activeProjectMemory.value.glossary || [])
+        : result.blocks
+      articleBlocks.value = blocks
+      seoTitle.value = result.title
+      seoDescription.value = result.content.replace(/\s+/g, ' ').substring(0, 120)
+      syncFullTextFromBlocks()
+      isGenerating.value = false
+      kitTitles.value = buildTitleFactory(topic, lang)
+      writingStats.value = recordWritingSession(writingStats.value, {
+        words: fullTextContent.value.length,
+        scene: currentModule.value
+      })
+
+      saveCurrentVersion({
+        silent: true,
+        reasonType: 'generate',
+        reasonText: tt('writer.ui.messages.reasonGenerate', { label: getVersionTypeLabel(requestedVersionType) }),
+        briefOverride: versionConfig.brief,
+        generationConfigOverride: {
+          module: currentModule.value,
+          genre: selectedGenre.value,
+          tone: versionConfig.tone,
+          length: selectedLength.value,
+          locale: currentLocale.value || '',
+          topic: topicText.value.trim()
+        }
+      })
+      resolve(result)
+    }, 400)
+  })
 }
 
 function handleBlockAction(block, bIndex, action) {
@@ -3371,6 +4014,8 @@ onMounted(() => {
   loadContentIdeas()
   loadSourceLibrary()
   loadCustomTemplates()
+  writingStats.value = loadWritingStats()
+  if (typeof window !== 'undefined') window.addEventListener('keydown', onWriterKeydown)
 })
 
 onUnmounted(() => {
@@ -3378,7 +4023,31 @@ onUnmounted(() => {
   saveProjectMemory()
   if (typingTimer) clearInterval(typingTimer)
   if (blockTypingTimer) clearInterval(blockTypingTimer)
+  if (typeof window !== 'undefined') window.removeEventListener('keydown', onWriterKeydown)
 })
+
+function onWriterKeydown(event) {
+  const meta = event.ctrlKey || event.metaKey
+  if (!meta || event.isComposing) return
+  const key = event.key
+  if (key === 'Enter') {
+    event.preventDefault()
+    startGenerate()
+    return
+  }
+  if (key === 's' || key === 'S') {
+    event.preventDefault()
+    if (fullTextContent.value) saveCurrentVersion()
+    return
+  }
+  if (key === '/') {
+    event.preventDefault()
+    focusMode.value = false
+    scrollToAnchor('writer-topic')
+    const input = typeof document !== 'undefined' ? document.querySelector('#writer-topic textarea') : null
+    if (input && typeof input.focus === 'function') input.focus()
+  }
+}
 </script>
 
 <style scoped>
@@ -3468,6 +4137,41 @@ onUnmounted(() => {
 
 .header-right {
   flex-shrink: 0;
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.focus-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #F0F8DE;
+  border: 1px solid #D4E6A8;
+  border-radius: 12px;
+  padding: 16rpx 24rpx;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+
+.focus-btn:hover,
+.focus-btn.active {
+  background: #1A1A1A;
+  border-color: #1A1A1A;
+}
+
+.focus-btn-text {
+  font-size: 24rpx;
+  font-weight: 700;
+  color: #4D7C35;
+}
+
+.focus-btn:hover .focus-btn-text,
+.focus-btn.active .focus-btn-text {
+  color: #C8FF3E;
 }
 
 .app-badge-row {
@@ -3666,6 +4370,10 @@ onUnmounted(() => {
 }
 
 .hub-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16rpx;
   margin-bottom: 16rpx;
 }
 
@@ -3673,6 +4381,21 @@ onUnmounted(() => {
   font-size: 24rpx;
   font-weight: 700;
   color: #1A1A1A;
+  display: block;
+}
+
+.hub-sub {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  color: #888888;
+}
+
+.hub-count {
+  flex-shrink: 0;
+  font-size: 18rpx;
+  font-weight: 700;
+  color: #5E7E00;
 }
 
 .hub-grid {
@@ -3690,10 +4413,49 @@ onUnmounted(() => {
   transition: all 0.2s;
 }
 
+.tmpl-card.recommended {
+  background: #F4F8E4;
+  border-color: #C8E08A;
+}
+
 .tmpl-card:hover {
   background: #F0F8DE;
   border-color: #A6E320;
   transform: translateY(-2rpx);
+}
+
+.tmpl-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8rpx;
+  margin-bottom: 6rpx;
+}
+
+.tmpl-match {
+  font-size: 16rpx;
+  font-weight: 700;
+  color: #5E7E00;
+}
+
+.tmpl-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10rpx;
+  margin-top: 12rpx;
+}
+
+.tmpl-load {
+  font-size: 18rpx;
+  color: #7A8270;
+  font-weight: 600;
+}
+
+.tmpl-run {
+  font-size: 18rpx;
+  font-weight: 800;
+  color: #4D7C35;
 }
 
 .tmpl-badge {
@@ -3774,6 +4536,14 @@ onUnmounted(() => {
   font-size: 22rpx;
   color: #999999;
   word-break: break-word;
+}
+
+.scene-spec-line {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 20rpx;
+  line-height: 1.5;
+  color: #5E7E00;
 }
 
 .form-item {
@@ -3929,8 +4699,49 @@ onUnmounted(() => {
 
 .inspire-tags {
   display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+}
+
+.formula-box {
+  margin-top: 14rpx;
+  padding: 16rpx;
+  border-radius: 10px;
+  background: #F7F8F2;
+}
+
+.formula-list {
+  display: flex;
   flex-direction: column;
   gap: 8rpx;
+}
+
+.formula-chip {
+  padding: 12rpx 14rpx;
+  border-radius: 10px;
+  background: #FFFFFF;
+  border: 1px solid #ECEDE6;
+  cursor: pointer;
+}
+
+.formula-chip-title {
+  display: block;
+  font-size: 20rpx;
+  font-weight: 800;
+  color: #333333;
+}
+
+.formula-chip-text {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  line-height: 1.4;
+  color: #777777;
+}
+
+.formula-chip:hover {
+  border-color: #C8E08A;
+  background: #F4F8E8;
 }
 
 .inspire-tag {
@@ -3963,6 +4774,9 @@ onUnmounted(() => {
   cursor: pointer;
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
   transition: transform 0.15s, background 0.2s;
+  position: sticky;
+  bottom: 16px;
+  z-index: 8;
 }
 
 .generate-btn:hover {
@@ -4139,6 +4953,35 @@ onUnmounted(() => {
   gap: 20rpx;
 }
 
+.panel-right > .output-card { order: 10; }
+.panel-right > .quick-tools-card { order: 20; }
+.panel-right > .stage-tool-panel,
+.panel-right > .qt-result-card,
+.panel-right > .editable-outline-card,
+.panel-right > .platform-adapter-card { order: 30; }
+.panel-right > .report-card,
+.panel-right > .risky-card,
+.panel-right > .analysis-card,
+.panel-right > .outline-card,
+.panel-right > .wordfreq-card { order: 40; }
+.panel-right > .assistant-card,
+.panel-right > .stage-copilot { order: 50; }
+.panel-right > .stage-qc { order: 60; }
+
+.assistant-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  flex-shrink: 0;
+}
+
+.assistant-toggle {
+  font-size: 21rpx;
+  color: #5A788B;
+  font-weight: 700;
+  cursor: pointer;
+}
+
 /* 质检与分析卡片 */
 .analysis-card {
   background: #FFFFFF;
@@ -4289,6 +5132,34 @@ onUnmounted(() => {
   gap: 16rpx;
 }
 
+.next-actions {
+  padding: 16rpx 32rpx 20rpx;
+  border-bottom: 1px solid #F0F0EB;
+  background: #F7F8F2;
+}
+.next-actions-title {
+  display: block;
+  margin-bottom: 10rpx;
+  font-size: 20rpx;
+  font-weight: 800;
+  color: #4A5528;
+}
+.next-actions-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8rpx;
+}
+.next-chip {
+  padding: 8rpx 14rpx;
+  border-radius: 999rpx;
+  background: #FFFFFF;
+  border: 1px solid #E4E8D4;
+  font-size: 18rpx;
+  font-weight: 700;
+  color: #3F4A28;
+  cursor: pointer;
+}
+
 .state-badge {
   display: flex;
   align-items: center;
@@ -4385,16 +5256,22 @@ onUnmounted(() => {
 .empty-workspace {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 100rpx 40rpx;
+  align-items: stretch;
+  gap: 28rpx;
+  padding: 12rpx 8rpx 24rpx;
+  text-align: left;
+}
+
+.empty-hero {
   text-align: center;
+  padding: 24rpx 12rpx 8rpx;
 }
 
 .empty-icon-large {
-  font-size: 96rpx;
-  margin-bottom: 24rpx;
+  font-size: 64rpx;
+  margin-bottom: 12rpx;
   display: inline-block;
+  color: #7A8A3A;
 }
 
 .empty-headline {
@@ -4402,14 +5279,23 @@ onUnmounted(() => {
   font-weight: 700;
   color: #1A1A1A;
   margin-bottom: 12rpx;
+  display: block;
 }
 
 .empty-desc {
   font-size: 24rpx;
   color: #888888;
-  max-width: 500rpx;
+  max-width: 640rpx;
+  margin: 0 auto 24rpx;
   line-height: 1.6;
-  margin-bottom: 32rpx;
+  display: block;
+}
+
+.empty-hero-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12rpx;
 }
 
 .quick-try-btn {
@@ -4423,6 +5309,166 @@ onUnmounted(() => {
   font-size: 24rpx;
   font-weight: 600;
   color: #C8FF3E;
+}
+
+.empty-outline-btn {
+  border: 1px solid #D4E6A8;
+  background: #F4F8E4;
+  border-radius: 12px;
+  padding: 16rpx 24rpx;
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #4D7C35;
+  cursor: pointer;
+}
+
+.empty-section-title {
+  display: block;
+  margin-bottom: 12rpx;
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #1A1A1A;
+}
+
+.empty-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.empty-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 14rpx;
+  padding: 14rpx 16rpx;
+  border-radius: 12px;
+  background: #F7F8F2;
+  cursor: pointer;
+}
+
+.empty-step-num {
+  flex-shrink: 0;
+  width: 36rpx;
+  height: 36rpx;
+  border-radius: 50%;
+  background: #1A1A1A;
+  color: #C8FF3E;
+  font-size: 20rpx;
+  font-weight: 800;
+  text-align: center;
+  line-height: 36rpx;
+}
+
+.empty-step-title {
+  display: block;
+  font-size: 22rpx;
+  font-weight: 800;
+  color: #222222;
+}
+
+.empty-step-desc {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  line-height: 1.45;
+  color: #80866F;
+}
+
+.empty-playbook-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10rpx;
+}
+
+.empty-playbook {
+  padding: 14rpx 16rpx;
+  border-radius: 12px;
+  border: 1px solid #ECEDE6;
+  background: #FCFCFA;
+  cursor: pointer;
+}
+
+.empty-playbook-title {
+  display: block;
+  font-size: 20rpx;
+  font-weight: 800;
+  color: #222222;
+}
+
+.empty-playbook-desc {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 17rpx;
+  line-height: 1.4;
+  color: #888888;
+}
+
+.empty-playbook-go {
+  display: block;
+  margin-top: 8rpx;
+  font-size: 17rpx;
+  font-weight: 800;
+  color: #4D7C35;
+}
+
+.empty-preview-card {
+  padding: 18rpx 20rpx;
+  border-radius: 14px;
+  background: #FAFAF6;
+  border: 1px solid #ECEDE6;
+}
+
+.empty-preview-kicker {
+  display: block;
+  font-size: 16rpx;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #7A8A3A;
+  margin-bottom: 8rpx;
+}
+
+.empty-preview-h {
+  display: block;
+  font-size: 26rpx;
+  font-weight: 800;
+  color: #1A1A1A;
+  line-height: 1.4;
+  margin-bottom: 12rpx;
+}
+
+.empty-preview-h2 {
+  display: block;
+  margin-top: 10rpx;
+  font-size: 20rpx;
+  font-weight: 800;
+  color: #333333;
+}
+
+.empty-preview-p {
+  display: block;
+  margin-top: 4rpx;
+  font-size: 18rpx;
+  line-height: 1.55;
+  color: #666666;
+}
+
+.empty-extra {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12rpx;
+}
+
+.empty-extra-card {
+  padding: 16rpx;
+  border-radius: 12px;
+  background: #F7F8F2;
+}
+
+.empty-extra-text {
+  display: block;
+  font-size: 18rpx;
+  line-height: 1.55;
+  color: #555555;
 }
 
 /* 交互式段落卡片 */
@@ -5060,6 +6106,9 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
+}
+.assistant-head {
+  cursor: pointer;
 }
 .brief-title,
 .assistant-title,
@@ -5772,6 +6821,16 @@ onUnmounted(() => {
     display: flex;
     justify-content: flex-start;
   }
+  .header-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .focus-btn,
+  .back-btn {
+    flex: 1;
+    text-align: center;
+    justify-content: center;
+  }
   .back-btn {
     padding: 12rpx 24rpx;
     border-radius: 10px;
@@ -5833,6 +6892,10 @@ onUnmounted(() => {
   .hub-grid {
     grid-template-columns: 1fr;
     gap: 12rpx;
+  }
+  .empty-playbook-list,
+  .empty-extra {
+    grid-template-columns: 1fr;
   }
   .tmpl-card {
     padding: 14rpx 16rpx;
@@ -5960,6 +7023,9 @@ onUnmounted(() => {
     flex-direction: column;
     align-items: stretch;
     gap: 14rpx;
+  }
+  .next-actions {
+    padding: 14rpx 20rpx 18rpx;
   }
   .output-status-meta {
     display: flex;
