@@ -12,6 +12,9 @@
           <text class="hero-title">{{ tt('shop.heroTitle') }}</text>
           <text class="hero-subtitle">{{ tt('shop.heroSubtitle') }}</text>
           <view class="hero-actions">
+            <view class="btn-writer" @tap="goWriter">
+              <text class="btn-text-writer">{{ tt('shop.tryWriter') }}</text>
+            </view>
             <view class="btn-primary" @tap="scrollToProducts">
               <text class="btn-text-white">{{ tt('shop.explore') }}</text>
             </view>
@@ -49,6 +52,28 @@
               <text class="float-price">{{ tt('shop.heroPrice') }}</text>
             </view>
           </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="writer-strip" @tap="goWriter">
+      <view class="writer-strip-inner">
+        <view class="writer-strip-main">
+          <view class="writer-strip-icon">
+            <text class="writer-strip-letter">FW</text>
+          </view>
+          <view class="writer-strip-info">
+            <view class="writer-strip-title-row">
+              <text class="writer-strip-title">{{ tt('shop.writerStripTitle') }}</text>
+              <view class="writer-strip-tag">
+                <text class="writer-strip-tag-text">{{ tt('shop.writerStripTag') }}</text>
+              </view>
+            </view>
+            <text class="writer-strip-desc">{{ tt('shop.writerStripDesc') }}</text>
+          </view>
+        </view>
+        <view class="writer-strip-action">
+          <text class="writer-strip-btn">{{ tt('shop.writerStripBtn') }}</text>
         </view>
       </view>
     </view>
@@ -140,7 +165,7 @@ import NavBar from '../../components/NavBar.vue'
 import ProductCard from '../../components/ProductCard.vue'
 import AppFooter from '../../components/Footer.vue'
 import { useStore } from '../../store/index.js'
-import { useShopI18n, categoryCode } from '../../common_th_user/shop-i18n.js'
+import { useShopI18n, categoryCode, openWriterStudio } from '../../common_th_user/shop-i18n.js'
 
 const store = useStore()
 const { tt } = useShopI18n()
@@ -201,6 +226,10 @@ function scrollToProducts() {
 
 function scrollToProcess() {
   scrollToAnchor('process')
+}
+
+function goWriter() {
+  openWriterStudio()
 }
 
 onLoad((options) => {
@@ -281,6 +310,7 @@ onLoad((options) => {
   display: flex;
   gap: 24rpx;
   margin-bottom: 48rpx;
+  flex-wrap: wrap;
 }
 
 .btn-primary {
@@ -299,6 +329,31 @@ onLoad((options) => {
   transform: translateY(-2px);
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
   background: #2B2B2B;
+}
+
+.btn-writer {
+  background: #C8FF3E;
+  padding: 24rpx 48rpx;
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(200, 255, 62, 0.35);
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-writer:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px rgba(200, 255, 62, 0.45);
+  background: #D4FF66;
+}
+
+.btn-text-writer {
+  color: #1A1A1A;
+  font-size: 28rpx;
+  font-weight: 800;
+  white-space: nowrap;
 }
 
 .btn-text-white {
@@ -331,6 +386,107 @@ onLoad((options) => {
   color: #1A1A1A;
   font-size: 28rpx;
   font-weight: 700;
+  white-space: nowrap;
+}
+
+.writer-strip {
+  padding: 0 40rpx 8rpx;
+}
+
+.writer-strip-inner {
+  max-width: 1200px;
+  margin: 0 auto;
+  background: linear-gradient(135deg, #1A1A1A 0%, #2A2A2A 100%);
+  border-radius: 20px;
+  padding: 32rpx 40rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24rpx;
+  cursor: pointer;
+  box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.writer-strip:hover .writer-strip-inner {
+  transform: translateY(-2px);
+  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.34);
+}
+
+.writer-strip-main {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+  min-width: 0;
+  flex: 1;
+}
+
+.writer-strip-icon {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 16rpx;
+  background: #C8FF3E;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.writer-strip-letter {
+  color: #1A1A1A;
+  font-size: 28rpx;
+  font-weight: 900;
+}
+
+.writer-strip-info {
+  min-width: 0;
+}
+
+.writer-strip-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  flex-wrap: wrap;
+  margin-bottom: 6rpx;
+}
+
+.writer-strip-title {
+  font-size: 30rpx;
+  font-weight: 800;
+  color: #FFFFFF;
+}
+
+.writer-strip-tag {
+  background: rgba(200, 255, 62, 0.16);
+  border: 1px solid rgba(200, 255, 62, 0.4);
+  border-radius: 20rpx;
+  padding: 4rpx 14rpx;
+}
+
+.writer-strip-tag-text {
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #C8FF3E;
+}
+
+.writer-strip-desc {
+  font-size: 22rpx;
+  color: #AAAAAA;
+  line-height: 1.45;
+  display: block;
+}
+
+.writer-strip-action {
+  background: #C8FF3E;
+  border-radius: 12px;
+  padding: 16rpx 28rpx;
+  flex-shrink: 0;
+}
+
+.writer-strip-btn {
+  font-size: 24rpx;
+  font-weight: 800;
+  color: #1A1A1A;
   white-space: nowrap;
 }
 
@@ -770,9 +926,24 @@ onLoad((options) => {
     flex-direction: column;
   }
 
-  .btn-primary, .btn-outline {
+  .btn-primary, .btn-outline, .btn-writer {
     text-align: center;
     width: 100%;
+  }
+
+  .writer-strip {
+    padding: 0 24rpx 8rpx;
+  }
+
+  .writer-strip-inner {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28rpx 24rpx;
+  }
+
+  .writer-strip-action {
+    width: 100%;
+    text-align: center;
   }
 
   .features-inner {

@@ -4,6 +4,28 @@
     <NavBar />
 
     <view class="mine-inner">
+      <!-- 写作入口始终展示，不依赖是否下单 -->
+      <view class="app-entry-card" @tap="goWriterApp">
+        <view class="app-entry-main">
+          <view class="app-entry-icon-wrap">
+            <text class="app-entry-icon-letter">FW</text>
+          </view>
+          <view class="app-entry-info">
+            <view class="app-entry-title-row">
+              <text class="app-entry-title">{{ tt('mine.writerAppTitle') }}</text>
+              <view class="app-entry-tag-pill" :class="{ 'is-open': !hasWriterLicense }">
+                <view class="app-tag-dot"></view>
+                <text class="app-tag-text">{{ hasWriterLicense ? tt('mine.writerAppTag') : tt('mine.writerAppTagOpen') }}</text>
+              </view>
+            </view>
+            <text class="app-entry-desc">{{ tt('mine.writerAppDesc') }}</text>
+          </view>
+        </view>
+        <view class="app-entry-action">
+          <text class="app-entry-btn-text">{{ tt('mine.writerAppBtn') }}</text>
+        </view>
+      </view>
+
       <!-- ===== 未登录 ===== -->
       <view v-if="!isLoggedIn" class="guest-card">
         <view class="guest-avatar">
@@ -150,28 +172,6 @@
           </view>
         </view>
 
-        <!-- 已授权数字工具 (FlowWrite Pro AI写作助手入口) -->
-        <view class="app-entry-card" @tap="goWriterApp">
-          <view class="app-entry-main">
-            <view class="app-entry-icon-wrap">
-              <text class="app-entry-icon-letter">FW</text>
-            </view>
-            <view class="app-entry-info">
-              <view class="app-entry-title-row">
-                <text class="app-entry-title">{{ tt('mine.writerAppTitle') }}</text>
-                <view class="app-entry-tag-pill">
-                  <view class="app-tag-dot"></view>
-                  <text class="app-tag-text">{{ tt('mine.writerAppTag') }}</text>
-                </view>
-              </view>
-              <text class="app-entry-desc">{{ tt('mine.writerAppDesc') }}</text>
-            </view>
-          </view>
-          <view class="app-entry-action">
-            <text class="app-entry-btn-text">{{ tt('mine.writerAppBtn') }}</text>
-          </view>
-        </view>
-
         <!-- 退出登录 -->
         <view class="logout-box" @tap="handleLogout">
           <text class="logout-text">{{ tt('mine.logout') }}</text>
@@ -180,6 +180,15 @@
     </view>
 
     <AppFooter />
+
+    <ShopOrderDetailModal
+      :visible="!!selectedShopOrder"
+      :order-item="selectedShopOrder"
+      :currency-symbol="currencySymbol"
+      :status-text="selectedShopOrder ? statusText(selectedShopOrder) : ''"
+      :status-class="selectedShopOrder ? statusClass(selectedShopOrder) : ''"
+      @close="selectedShopOrder = null"
+    />
   </view>
 </template>
 
@@ -189,8 +198,9 @@ import { onShow } from '@dcloudio/uni-app'
 import TopBanner from '../../components/TopBanner.vue'
 import NavBar from '../../components/NavBar.vue'
 import AppFooter from '../../components/Footer.vue'
+import ShopOrderDetailModal from '../../components/ShopOrderDetailModal.vue'
 import { useStore } from '../../store/index.js'
-import { useShopI18n, formatOrderGoodsName } from '../../common_th_user/shop-i18n.js'
+import { useShopI18n, formatOrderGoodsName, hasFlowWriteLicense, openWriterStudio } from '../../common_th_user/shop-i18n.js'
 import { getLocale } from '@/i18n_th_user.js'
 import utils from '@/common_th_user/api/request.js'
 
@@ -200,6 +210,7 @@ const { tt, currentLocale } = useShopI18n()
 const isLoggedIn = ref(false)
 const loading = ref(false)
 const orderList = ref([])
+const selectedShopOrder = ref(null)
 const loginPhone = ref('')
 const userId = ref('')
 const currentOrderId = ref('')
@@ -245,6 +256,11 @@ const activeOrderCount = computed(() =>
 )
 
 const visibleOrders = computed(() => orderList.value.slice(0, 3))
+
+const hasWriterLicense = computed(() => hasFlowWriteLicense([
+  ...orderList.value,
+  ...((store.shopOrders && store.shopOrders) || [])
+]))
 
 const entries = [
   { key: 'orderList', icon: '📋', name: 'mine.myOrders', desc: 'mine.myOrdersDesc' },
@@ -417,15 +433,7 @@ function stageCount(item) {
 // 切换当前订单上下文后进入订单主页，数字商城订单直接弹窗展示商品及交付详情
 function goOrderDetail(item) {
   if (item.isShopOrder) {
-    const orderData = item.order || {}
-    const itemsList = orderData.items || []
-    const itemsSummary = itemsList.map(it => `· ${it.displayTitle || it.name} (${it.subtitle || ''}) × ${it.quantity}`).join('\n')
-    uni.showModal({
-      title: `${tt('orderList.orderNo')}: ${item.order_id}`,
-      content: `${tt('checkoutPage.contactInfo')}: ${orderData.email || '-'}\n${tt('checkoutPage.totalPay')}: ${currencySymbol.value}${orderData.order_gross_rent}\n${tt('checkoutPage.remark')}: ${orderData.remark || '-'}\n\n${tt('checkoutPage.orderSummary')}:\n${itemsSummary}`,
-      showCancel: false,
-      confirmText: 'OK'
-    })
+    selectedShopOrder.value = item
     return
   }
   if (item.mdm_token) uni.setStorageSync('mdm_token', item.mdm_token)
@@ -437,7 +445,7 @@ function goOrderDetail(item) {
 }
 
 function goWriterApp() {
-  uni.navigateTo({ url: '/pages/app/writer' })
+  openWriterStudio()
 }
 
 function goLogin() {
@@ -994,7 +1002,7 @@ function handleLogout() {
 
 /* ===== 已授权数字应用卡片 (FlowWrite Pro) ===== */
 .app-entry-card {
-  margin-top: 36rpx;
+  margin: 0 0 36rpx;
   background: linear-gradient(135deg, #1A1A1A 0%, #2A2A2A 100%);
   border-radius: 20px;
   padding: 36rpx 40rpx;
@@ -1080,6 +1088,19 @@ function handleLogout() {
   color: #C8FF3E;
 }
 
+.app-entry-tag-pill.is-open {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.28);
+}
+
+.app-entry-tag-pill.is-open .app-tag-dot {
+  background: #FFFFFF;
+}
+
+.app-entry-tag-pill.is-open .app-tag-text {
+  color: #EEEEEE;
+}
+
 .app-entry-desc {
   font-size: 22rpx;
   color: #AAAAAA;
@@ -1133,6 +1154,17 @@ function handleLogout() {
 
   .entry-item {
     width: 100%;
+  }
+
+  .app-entry-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28rpx 24rpx;
+  }
+
+  .app-entry-action {
+    width: 100%;
+    text-align: center;
   }
 }
 </style>

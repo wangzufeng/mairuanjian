@@ -285,7 +285,11 @@
         "returnSuccess": "Return and refund request submitted; awaiting review",
         "receiptConfirmTitle": "Confirm Receipt",
         "receiptConfirmContent": "Have you received and confirmed the digital goods delivery?",
-        "receiptSuccess": "Receipt confirmed successfully"
+        "receiptSuccess": "Receipt confirmed successfully",
+        "detailTitle": "Order details",
+        "gotIt": "Got it",
+        "createdAt": "Placed at",
+        "copied": "Order number copied"
     },
     "cartPage": {
         "empty": "Your cart is empty",
@@ -319,6 +323,7 @@
     },
     "nav": {
         "products": "Featured Products",
+        "writer": "AI Writer",
         "process": "How to Buy",
         "service": "Guarantees",
         "cart": "Cart",

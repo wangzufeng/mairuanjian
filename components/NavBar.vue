@@ -40,6 +40,7 @@
 
       <!-- 导航链接(PC端) -->
       <view class="nav-links">
+        <text class="nav-link nav-link-writer" @tap="goWriter">{{ tt('nav.writer') }}</text>
         <text class="nav-link" @tap="handleNav('products')">{{ tt('nav.products') }}</text>
         <text class="nav-link" @tap="handleNav('process')">{{ tt('nav.process') }}</text>
         <text class="nav-link" @tap="handleNav('service')">{{ tt('nav.service') }}</text>
@@ -68,6 +69,7 @@
 
     <!-- 移动端菜单 -->
     <view class="mobile-menu" v-if="showMenu">
+      <text class="mobile-link mobile-link-writer" @tap="goWriter(); toggleMenu()">{{ tt('nav.writer') }}</text>
       <text class="mobile-link" @tap="handleNav('products'); toggleMenu()">{{ tt('nav.products') }}</text>
       <text class="mobile-link" @tap="handleNav('process'); toggleMenu()">{{ tt('nav.process') }}</text>
       <text class="mobile-link" @tap="handleNav('service'); toggleMenu()">{{ tt('nav.service') }}</text>
@@ -79,7 +81,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useStore } from '../store/index.js'
-import { useShopI18n } from '../common_th_user/shop-i18n.js'
+import { useShopI18n, openWriterStudio } from '../common_th_user/shop-i18n.js'
 
 const store = useStore()
 const cartCount = computed(() => store.cartCount)
@@ -161,6 +163,10 @@ function goMine() {
   const route = getCurrentRoute()
   if (route.includes('pages/mine/mine')) return
   uni.navigateTo({ url: '/pages/mine/mine' })
+}
+
+function goWriter() {
+  openWriterStudio()
 }
 
 function handleLogout() {
@@ -401,6 +407,11 @@ function handleLogout() {
   color: #1A1A1A;
 }
 
+.nav-link-writer {
+  color: #1A1A1A;
+  font-weight: 700;
+}
+
 /* 购物车按钮 */
 .cart-btn {
   display: flex;
@@ -538,6 +549,11 @@ function handleLogout() {
   color: #1A1A1A;
   border-bottom: 1px solid #F0F0EE;
   cursor: pointer;
+}
+
+.mobile-link-writer {
+  color: #111111;
+  font-weight: 800;
 }
 
 /* 响应式 */

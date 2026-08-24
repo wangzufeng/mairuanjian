@@ -95,12 +95,17 @@
             </view>
 
             <!-- 操作按钮 -->
-            <view class="action-btns">
-              <view class="btn-cart" @tap="handleAddCart">
-                <text class="btn-cart-text">{{ tt('product.addCart') }}</text>
+            <view class="action-btns" :class="{ stacked: isWriterProduct }">
+              <view v-if="isWriterProduct" class="btn-try" @tap="goWriter">
+                <text class="btn-try-text">{{ tt('product.tryWriter') }}</text>
               </view>
-              <view class="btn-buy" @tap="handleBuyNow">
-                <text class="btn-buy-text">{{ tt('product.buyNow', { price: currencySymbol + ((product?.price || 129) * quantity) }) }}</text>
+              <view class="action-btns-row">
+                <view class="btn-cart" @tap="handleAddCart">
+                  <text class="btn-cart-text">{{ tt('product.addCart') }}</text>
+                </view>
+                <view class="btn-buy" @tap="handleBuyNow">
+                  <text class="btn-buy-text">{{ tt('product.buyNow', { price: currencySymbol + ((product?.price || 129) * quantity) }) }}</text>
+                </view>
               </view>
             </view>
 
@@ -133,7 +138,7 @@ import TopBanner from '../../components/TopBanner.vue'
 import NavBar from '../../components/NavBar.vue'
 import AppFooter from '../../components/Footer.vue'
 import { useStore } from '../../store/index.js'
-import { useShopI18n, categoryLabelKey, productTagKey, productSubtitleKey, formatProductTitle } from '../../common_th_user/shop-i18n.js'
+import { useShopI18n, categoryLabelKey, productTagKey, productSubtitleKey, formatProductTitle, isFlowWriteProduct, openWriterStudio } from '../../common_th_user/shop-i18n.js'
 
 const store = useStore()
 const { tt, currentLocale } = useShopI18n()
@@ -171,6 +176,8 @@ const subtitleText = computed(() => {
   return text && text !== key ? text : product.value.subtitle
 })
 
+const isWriterProduct = computed(() => isFlowWriteProduct(product.value))
+
 onMounted(() => {
   const pages = getCurrentPages()
   const currentPage = pages[pages.length - 1]
@@ -203,6 +210,10 @@ function handleBuyNow() {
 
 function goHome() {
   uni.navigateTo({ url: '/pages/index/index' })
+}
+
+function goWriter() {
+  openWriterStudio()
 }
 </script>
 
@@ -540,8 +551,36 @@ function goHome() {
 /* 操作按钮 */
 .action-btns {
   display: flex;
-  gap: 20rpx;
+  flex-direction: column;
+  gap: 16rpx;
   margin-bottom: 28rpx;
+}
+
+.action-btns-row {
+  display: flex;
+  gap: 20rpx;
+}
+
+.btn-try {
+  width: 100%;
+  padding: 28rpx;
+  background: #C8FF3E;
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(200, 255, 62, 0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-try:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(200, 255, 62, 0.4);
+}
+
+.btn-try-text {
+  font-size: 28rpx;
+  font-weight: 800;
+  color: #1A1A1A;
 }
 
 .btn-cart {
@@ -656,7 +695,8 @@ function goHome() {
     font-size: 40rpx;
   }
 
-  .action-btns {
+  .action-btns,
+  .action-btns-row {
     flex-direction: column;
   }
 

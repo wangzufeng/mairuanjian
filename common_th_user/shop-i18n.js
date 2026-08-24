@@ -111,3 +111,32 @@ export function formatOrderGoodsName(goodsName) {
   if (phone.includes('(') || phone.includes('（')) return phone
   return `${phone}（${AI_SYSTEM_NAME}）`
 }
+
+export function isFlowWriteProduct(product) {
+  if (!product) return false
+  if (Number(product.id) === 1) return true
+  return /flowwrite|写作助手/i.test(String(product.name || ''))
+}
+
+export function hasFlowWriteLicense(orders = []) {
+  return (orders || []).some((item) => {
+    if (!item) return false
+    if (item.refunded || (item.order && (item.order.refunded || item.order.status === 'refunded'))) return false
+    const name = String((item.order && item.order.goods_name) || '')
+    const items = (item.order && item.order.items) || []
+    if (/flowwrite|写作助手/i.test(name)) return true
+    return items.some((it) => (
+      Number(it.id) === 1 || /flowwrite|写作助手/i.test(String(it.name || it.displayTitle || ''))
+    ))
+  })
+}
+
+export function openWriterStudio() {
+  try {
+    const pages = getCurrentPages()
+    const current = pages && pages.length ? pages[pages.length - 1] : null
+    const route = (current && (current.route || (current.$page && current.$page.route))) || ''
+    if (String(route).includes('pages/app/writer')) return
+  } catch (e) {}
+  uni.navigateTo({ url: '/pages/app/writer' })
+}

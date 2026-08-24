@@ -88,6 +88,15 @@
         </view>
       </view>
     </view>
+
+    <ShopOrderDetailModal
+      :visible="!!selectedShopOrder"
+      :order-item="selectedShopOrder"
+      :currency-symbol="currencySymbol"
+      :status-text="selectedShopOrder ? getStatusText(selectedShopOrder) : ''"
+      :status-class="selectedShopOrder ? getStatusClass(selectedShopOrder) : ''"
+      @close="selectedShopOrder = null"
+    />
   </view>
 </template>
 
@@ -95,14 +104,17 @@
 import utils from '@/common_th_user/api/request.js'
 import { useStore } from '@/store/index.js'
 import { getLocale, registerLocaleChangeCallback } from '@/i18n_th_user.js'
+import ShopOrderDetailModal from '@/components/ShopOrderDetailModal.vue'
 
 export default {
+  components: { ShopOrderDetailModal },
   data() {
     return {
       statusBarHeight: uni.getSystemInfoSync().statusBarHeight || 0,
       orderList: [],
       loading: true,
-      shopStore: null
+      shopStore: null,
+      selectedShopOrder: null
     }
   },
   computed: {
@@ -166,14 +178,7 @@ export default {
     },
     goOrderDetail(item) {
       if (item.isShopOrder) {
-        const orderData = item.order || {}
-        const itemsList = orderData.items || []
-        const itemsSummary = itemsList.map(it => `· ${it.displayTitle || it.name} (${it.subtitle || ''}) × ${it.quantity}`).join('\n')
-        uni.showModal({
-          title: (this.$thu ? this.$thu('orderList.orderNo') : '订单号') + ': ' + item.order_id,
-          content: `Email: ${orderData.email || '-'}\nTotal: ${this.currencySymbol}${orderData.order_gross_rent}\n\n${itemsSummary}`,
-          showCancel: false
-        })
+        this.selectedShopOrder = item
         return
       }
       if (item.mdm_token) uni.setStorageSync('mdm_token', item.mdm_token)
