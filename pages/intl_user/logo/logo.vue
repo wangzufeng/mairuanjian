@@ -137,12 +137,19 @@
         <view class="btn-secondary" hover-class="btn-secondary-active" @tap="handleGetDeviceId">
           <text class="btn-secondary-text">{{ t.getDeviceId }}</text>
         </view>
-        <!-- 底部链接 - 暂时隐藏，协议内容待法律顾问确认后再开放 -->
-        <!-- <view class="card-footer">
-          <text class="footer-link" @tap="openAgreement">{{ t.userAgreement }}</text>
-          <text class="footer-divider">|</text>
-          <text class="footer-link" @tap="openPrivacy">{{ t.privacyPolicy }}</text>
-        </view> -->
+        <view class="policy-block">
+          <view class="policy-row" @tap="togglePolicyAgree">
+            <view class="policy-check" :class="{ checked: policyAgreed }">
+              <text v-if="policyAgreed" class="policy-check-mark">✓</text>
+            </view>
+            <view class="policy-copy">
+              <text class="policy-copy-text">{{ t.policyAgreePrefix }}</text>
+              <text class="footer-link" @tap.stop="openPolicy('privacy')">{{ t.privacyPolicy }}</text>
+              <text class="policy-copy-text">{{ t.policyAnd }}</text>
+              <text class="footer-link" @tap.stop="openPolicy('refund')">{{ t.refundPolicy }}</text>
+            </view>
+          </view>
+        </view>
         <view class="version">
           <text class="version-text" @tap="onVersionTap">{{ t.version }}{{ appVersion }}</text>
         </view>
@@ -235,7 +242,9 @@ const MESSAGES = {
     phoneLogin: '手机号登录', deviceIdLogin: 'Device ID 登录',
     phonePlaceholder: '请输入手机号', codePlaceholder: '请输入验证码',
     getCode: '获取验证码', login: '登录', getDeviceId: '获取 Device ID',
-    userAgreement: '用户协议', privacyPolicy: '隐私政策',
+    userAgreement: '用户协议', privacyPolicy: '隐私政策', refundPolicy: '退款政策',
+    policyAgreePrefix: '我已阅读并同意', policyAnd: '与',
+    agreeRequired: '请先勾选并同意隐私政策与退换货政策',
     searchCountry: '搜索国家 / 区号', noResult: '未找到国家',
     deviceIdPlaceholder: 'Device ID', selectOrder: '请选择订单',
     activationCodePlaceholder: '请输入激活码',
@@ -245,7 +254,9 @@ const MESSAGES = {
     phoneLogin: 'เข้าสู่ระบบด้วยเบอร์โทร', deviceIdLogin: 'เข้าสู่ระบบด้วย Device ID',
     phonePlaceholder: 'เบอร์โทรศัพท์', codePlaceholder: 'รหัสยืนยัน',
     getCode: 'รับรหัสยืนยัน', login: 'เข้าสู่ระบบ', getDeviceId: 'รับ Device ID',
-    userAgreement: 'ข้อตกลงผู้ใช้', privacyPolicy: 'นโยบายความเป็นส่วนตัว',
+    userAgreement: 'ข้อตกลงผู้ใช้', privacyPolicy: 'นโยบายความเป็นส่วนตัว', refundPolicy: 'นโยบายคืนสินค้า',
+    policyAgreePrefix: 'ข้าพเจ้าได้อ่านและยอมรับ', policyAnd: 'และ',
+    agreeRequired: 'กรุณาทำเครื่องหมายยอมรับนโยบายก่อนเข้าสู่ระบบ',
     searchCountry: 'ค้นหาประเทศ / รหัสประเทศ', noResult: 'ไม่พบประเทศ',
     deviceIdPlaceholder: 'Device ID', selectOrder: 'กรุณาเลือกคำสั่งซื้อ',
     activationCodePlaceholder: 'กรุณากรอก code',
@@ -255,7 +266,9 @@ const MESSAGES = {
     phoneLogin: 'Вход по телефону', deviceIdLogin: 'Вход по Device ID',
     phonePlaceholder: 'Номер телефона', codePlaceholder: 'Код подтверждения',
     getCode: 'Получить код', login: 'Войти', getDeviceId: 'Получить Device ID',
-    userAgreement: 'Пользовательское соглашение', privacyPolicy: 'Политика конфиденциальности',
+    userAgreement: 'Пользовательское соглашение', privacyPolicy: 'Политика конфиденциальности', refundPolicy: 'Политика возврата',
+    policyAgreePrefix: 'Я прочитал(а) и принимаю', policyAnd: 'и',
+    agreeRequired: 'Отметьте согласие с политиками, чтобы войти',
     searchCountry: 'Поиск страны / кода', noResult: 'Страна не найдена',
     deviceIdPlaceholder: 'Device ID', selectOrder: 'Выберите заказ',
     activationCodePlaceholder: 'Введите code',
@@ -265,7 +278,9 @@ const MESSAGES = {
     phoneLogin: 'Телефон арқылы кіру', deviceIdLogin: 'Device ID арқылы кіру',
     phonePlaceholder: 'Телефон нөмірі', codePlaceholder: 'Растау коды',
     getCode: 'Код алу', login: 'Кіру', getDeviceId: 'Device ID алу',
-    userAgreement: 'Қолданушы келісімі', privacyPolicy: 'Құпиялылық саясаты',
+    userAgreement: 'Қолданушы келісімі', privacyPolicy: 'Құпиялылық саясаты', refundPolicy: 'Қайтару саясаты',
+    policyAgreePrefix: 'Мен оқып, келісемін', policyAnd: 'және',
+    agreeRequired: 'Кіру үшін саясаттармен келісуді белгілеңіз',
     searchCountry: 'Ел / код іздеу', noResult: 'Ел табылмады',
     deviceIdPlaceholder: 'Device ID', selectOrder: 'Тапсырысты таңдаңыз',
     activationCodePlaceholder: 'code енгізіңіз',
@@ -275,7 +290,9 @@ const MESSAGES = {
     phoneLogin: 'Phone Login', deviceIdLogin: 'Device ID Login',
     phonePlaceholder: 'Phone Number', codePlaceholder: 'Verification Code',
     getCode: 'Get Code', login: 'Login', getDeviceId: 'Get Device ID',
-    userAgreement: 'User Agreement', privacyPolicy: 'Privacy Policy',
+    userAgreement: 'User Agreement', privacyPolicy: 'Privacy Policy', refundPolicy: 'Refund Policy',
+    policyAgreePrefix: 'I have read and agree to the', policyAnd: 'and',
+    agreeRequired: 'Please tick the box to agree to the policies before login',
     searchCountry: 'Search country / code', noResult: 'No country found',
     deviceIdPlaceholder: 'Device ID', selectOrder: 'Select Order',
     activationCodePlaceholder: 'Enter code',
@@ -285,7 +302,9 @@ const MESSAGES = {
     phoneLogin: 'ចូលដោយទូរស័ព្ទ', deviceIdLogin: 'ចូលដោយ Device ID',
     phonePlaceholder: 'លេខទូរស័ព្ទ', codePlaceholder: 'លេខកូដបញ្ជាក់',
     getCode: 'ទទួលលេខកូដ', login: 'ចូល', getDeviceId: 'ទាញយក Device ID',
-    userAgreement: 'កិច្ចព្រមព្រៀងអ្នកប្រើ', privacyPolicy: 'គោលនយោបាយឯកជនភាព',
+    userAgreement: 'កិច្ចព្រមព្រៀងអ្នកប្រើ', privacyPolicy: 'គោលនយោបាយឯកជនភាព', refundPolicy: 'គោលនយោបាយសងប្រាក់វិញ',
+    policyAgreePrefix: 'ខ្ញុំបានអាននិងយល់ព្រម', policyAnd: 'និង',
+    agreeRequired: 'សូមធីកយល់ព្រមនឹងគោលនយោបាយមុនពេលចូល',
     searchCountry: 'ស្វែងរកប្រទេស / កូដ', noResult: 'រកមិនឃើញប្រទេស',
     deviceIdPlaceholder: 'Device ID', selectOrder: 'ជ្រើសរើសការបញ្ជាទិញ',
     activationCodePlaceholder: 'បញ្ចូល code',
@@ -320,6 +339,7 @@ export default {
       showAgreementModal: false,
       agreementTitle: '',
       agreementContent: '',
+      policyAgreed: false,
     }
   },
   computed: {
@@ -563,6 +583,10 @@ export default {
     },
     // ===== 登录 =====
     handleLogin() {
+      if (!this.policyAgreed) {
+        uni.showToast({ title: this.t.agreeRequired, icon: 'none' })
+        return
+      }
       if (this.activeTab === 'phone') {
         if (!this.phone) { uni.showToast({ title: this.t.phonePlaceholder, icon: 'none' }); return }
         if (!this.code) { uni.showToast({ title: this.t.codePlaceholder, icon: 'none' }); return }
@@ -659,15 +683,18 @@ export default {
         }
       }).catch(() => {})
     },
+    openPolicy(type) {
+      const tab = type === 'refund' ? 'refund' : 'privacy'
+      uni.navigateTo({ url: `/pages/legal/policy?type=${tab}` })
+    },
+    togglePolicyAgree() {
+      this.policyAgreed = !this.policyAgreed
+    },
     openAgreement() {
-      this.agreementTitle = this.t.userAgreement
-      this.agreementContent = this._getAgreementText('agreement')
-      this.showAgreementModal = true
+      this.openPolicy('privacy')
     },
     openPrivacy() {
-      this.agreementTitle = this.t.privacyPolicy
-      this.agreementContent = this._getAgreementText('privacy')
-      this.showAgreementModal = true
+      this.openPolicy('privacy')
     },
     _getAgreementText(type) {
       const lang = this.currentLang || 'th'
@@ -778,9 +805,25 @@ export default {
 .btn-secondary { width: 100%; height: 88rpx; background: transparent; border: 3rpx solid #2b7de9; border-radius: 20rpx; display: flex; align-items: center; justify-content: center; margin-bottom: 40rpx; }
 .btn-secondary-active { background: #f0f6fc; transform: scale(0.985); }
 .btn-secondary-text { color: #2b7de9; font-size: 28rpx; font-weight: 600; }
-.card-footer { display: flex; flex-direction: row; align-items: center; justify-content: center; margin-bottom: 12rpx; }
-.footer-link { font-size: 24rpx; color: #718096; }
-.footer-divider { font-size: 24rpx; color: #cbd5e1; margin: 0 20rpx; }
+.policy-block { margin-bottom: 16rpx; padding: 0 8rpx; }
+.policy-row { display: flex; flex-direction: row; align-items: flex-start; gap: 12rpx; }
+.policy-check {
+  width: 32rpx;
+  height: 32rpx;
+  margin-top: 4rpx;
+  border: 2rpx solid #2b7de9;
+  border-radius: 6rpx;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.policy-check.checked { background: #2b7de9; }
+.policy-check-mark { color: #FFFFFF; font-size: 22rpx; font-weight: 800; line-height: 1; }
+.policy-copy { flex: 1; min-width: 0; display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; }
+.policy-copy-text { font-size: 22rpx; color: #5a6573; line-height: 1.5; }
+.footer-link { font-size: 22rpx; color: #2b7de9; text-decoration: underline; line-height: 1.5; margin: 0 4rpx; }
 .version { text-align: center; }
 .version-text { font-size: 22rpx; color: #b0bec5; padding: 8rpx 20rpx; cursor: pointer; user-select: none; -webkit-user-select: none; }
 .modal-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.5); display: flex; align-items: center; justify-content: center; z-index: 9999; }

@@ -88,9 +88,17 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { onLoad } from '@dcloudio/uni-app'
-import { useShopI18n } from '../../common_th_user/shop-i18n.js'
+import { t, registerLocaleChangeCallback } from '@/i18n_th_user.js'
 
-const { tt } = useShopI18n()
+// 政策页按登录所选语言展示对应法域文本，不被商城四语归一化改写（避免哈语读到俄法、英语读到柬埔寨法）。
+const localeTick = ref(0)
+registerLocaleChangeCallback(() => {
+  localeTick.value += 1
+})
+function tt(key) {
+  void localeTick.value
+  return t(key)
+}
 const activeTab = ref('privacy')
 
 onLoad((options) => {
