@@ -74,7 +74,7 @@
 
 <script setup>
 import { computed, watch, onBeforeUnmount } from 'vue'
-import { useShopI18n, formatOrderGoodsName } from '../common_th_user/shop-i18n.js'
+import { useShopI18n, formatOrderGoodsName, localizeOrderSpec } from '../common_th_user/shop-i18n.js'
 
 const props = defineProps({
   visible: { type: Boolean, default: false },
@@ -108,19 +108,19 @@ const goodsItems = computed(() => {
       const unit = Number(it.price || 0)
       return {
         icon: it.icon || props.orderItem.icon || 'FW',
-        title: formatOrderGoodsName(it.displayTitle || it.name || ''),
-        subtitle: it.subtitle || '',
+        title: formatOrderGoodsName(it.displayTitle || it.name || '', tt('shop.aiSystemName')),
+        subtitle: localizeOrderSpec({ items: [it], goods_spec: it.subtitle || '' }, tt),
         quantity,
         amount: unit > 0 ? String(unit * quantity) : ''
       }
     })
   }
-  const fallbackName = formatOrderGoodsName(orderData.value.goods_name || '')
+  const fallbackName = formatOrderGoodsName(orderData.value.goods_name || '', tt('shop.aiSystemName'))
   if (!fallbackName) return []
   return [{
     icon: (props.orderItem && props.orderItem.icon) || '📦',
     title: fallbackName,
-    subtitle: orderData.value.goods_spec || '',
+    subtitle: localizeOrderSpec(orderData.value, tt),
     quantity: 1,
     amount: ''
   }]

@@ -40,7 +40,7 @@
                   <text class="goods-tag">{{ tt('order.goodsTag') }}</text>
                 </view>
                 <!-- 原写法（临时方案恢复时启用）：<text class="goods-name">{{ orderInfo.goods_name }}</text> -->
-                <text class="goods-name">{{ formatOrderGoodsName(orderInfo.goods_name) }}</text>
+                <text class="goods-name">{{ formatOrderGoodsName(orderInfo.goods_name, tt('shop.aiSystemName')) }}</text>
                 <text class="goods-line">{{ tt('order.spec') }}：{{ orderInfo.goods_spec || tt('order.specDefault') }}</text>
                 <text class="goods-line">{{ tt('order.installment') }}：{{ currencySymbol }}{{ orderInfo.order_gross_rent }}/{{ tt('order.month') }}</text>
               </view>
@@ -323,7 +323,7 @@ async function loadOrder() {
       const mockRd = {
         order_id: currentOrderId || 'DEMO123456',
         goods_name: 'iPhone 16 Pro Max',
-        goods_spec: '256GB 钛金属',
+        goods_spec: tt('shop.demoGoodsSpec'),
         order_gross_rent: '20000',
         order_create_time1: '2026-08-26 10:00:00',
         stages: [

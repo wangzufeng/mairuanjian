@@ -45,7 +45,7 @@
             <view class="order-info">
               <!-- 原写法（临时方案恢复时启用）：<text class="order-goods-name">{{ item.order ? item.order.goods_name : '' }}</text> -->
               <text class="order-goods-name">{{ item.order ? displayGoodsName(item.order.goods_name) : '' }}</text>
-              <text class="order-spec">{{ item.order ? item.order.goods_spec : '' }}</text>
+              <text class="order-spec">{{ item.order ? displayGoodsSpec(item.order) : '' }}</text>
               <view class="order-price-row">
                 <text class="order-price">{{ currencySymbol }}{{ item.order ? item.order.order_gross_rent : '0' }}</text>
                 <text class="order-periods" v-if="item.order && item.order.order_stages">{{ item.order.order_stages.length }}{{ $thu ? $thu('orderList.periods') : '期' }}</text>
@@ -103,7 +103,8 @@
 <script>
 import utils from '@/common_th_user/api/request.js'
 import { useStore } from '@/store/index.js'
-import { getLocale, registerLocaleChangeCallback } from '@/i18n_th_user.js'
+import { getLocale, registerLocaleChangeCallback, t } from '@/i18n_th_user.js'
+import { formatOrderGoodsName, localizeOrderSpec } from '@/common_th_user/shop-i18n.js'
 import ShopOrderDetailModal from '@/components/ShopOrderDetailModal.vue'
 
 export default {
@@ -131,12 +132,13 @@ export default {
     this.getOrderList()
   },
   methods: {
-    // 【临时方案】订单设备名统一展示为「设备名称（AI写作助手）」；已含括号则不重复拼接
+    // 按当前语言展示订单设备名；历史标题中的旧语言系统名会被替换
     displayGoodsName(name) {
-      const phone = (name || '').trim()
-      if (!phone) return phone
-      if (phone.includes('(') || phone.includes('（')) return phone
-      return `${phone}（AI写作助手）`
+      return formatOrderGoodsName(name, t('shop.aiSystemName'))
+    },
+    // 按当前语言展示订单规格
+    displayGoodsSpec(order) {
+      return localizeOrderSpec(order, t)
     },
     goBack() {
       uni.navigateBack({ delta: 1 })

@@ -138,7 +138,7 @@ import TopBanner from '../../components/TopBanner.vue'
 import NavBar from '../../components/NavBar.vue'
 import AppFooter from '../../components/Footer.vue'
 import { useStore } from '../../store/index.js'
-import { useShopI18n, categoryLabelKey, productTagKey, productSubtitleKey, productNameKey, productDescriptionKey, formatLocalizedProductTitle, isFlowWriteProduct, isFlowWriteActive, openWriterStudio } from '../../common_th_user/shop-i18n.js'
+import { useShopI18n, categoryLabelKey, productTagKey, productSubtitleKey, productNameKey, productDescriptionKey, isFlowWriteProduct, isFlowWriteActive, openWriterStudio } from '../../common_th_user/shop-i18n.js'
 
 const store = useStore()
 const { tt, currentLocale } = useShopI18n()
@@ -172,8 +172,7 @@ const localizedDescription = computed(() => {
   return text && text !== key ? text : product.value.description
 })
 
-// 仅使用本地化副本进行展示，商品原始名称仍用于下单和授权识别。
-const displayName = computed(() => formatLocalizedProductTitle(store.orderGoodsName, localizedName.value))
+const displayName = computed(() => localizedName.value)
 
 const tagText = computed(() => {
   const tag = product.value && product.value.tag

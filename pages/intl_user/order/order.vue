@@ -227,6 +227,7 @@
 <script>
 import { t as $thu, getLocale, setLocale, registerLocaleChangeCallback } from "@/i18n_th_user.js";
 import utils from "@/common_th_user/api/request.js";
+import { formatOrderGoodsName } from "@/common_th_user/shop-i18n.js";
 
 export default {
   data() {
@@ -355,12 +356,9 @@ export default {
   },
   methods: {
     $thu(key, params) { return $thu(key, params); },
-    // 【临时方案】订单设备名统一展示为「设备名称（AI写作助手）」；已含括号则不重复拼接
+    // 按当前语言展示订单设备名；历史标题中的旧语言系统名会被替换
     displayGoodsName(name) {
-      const phone = (name || '').trim();
-      if (!phone) return phone;
-      if (phone.includes('(') || phone.includes('（')) return phone;
-      return `${phone}（AI写作助手）`;
+      return formatOrderGoodsName(name, $thu('shop.aiSystemName'));
     },
     // 自定义提示浮层：层级最高，保证在弹窗之上可见
     showTip(text, duration = 2500) {

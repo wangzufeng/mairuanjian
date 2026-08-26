@@ -101,6 +101,22 @@ export function productDescriptionKey(id) {
  */
 export const AI_SYSTEM_NAME = 'AI写作助手'
 
+// 订单历史数据可能在旧语言下已经拼接过系统名；切换语言时需要识别并替换这些旧文案。
+const AI_SYSTEM_NAME_ALIASES = [
+  AI_SYSTEM_NAME,
+  'ผู้ช่วยเขียน AI',
+  'AI-помощник для письма',
+  'ជំនួយការសរសេរ AI',
+  'AI Writing Assistant'
+]
+
+function replaceKnownSystemName(title, localizedSystemName) {
+  return AI_SYSTEM_NAME_ALIASES.reduce((result, name) => {
+    // 直接替换名称片段，兼容历史订单中的全角/半角括号和额外空格格式。
+    return result.split(name).join(localizedSystemName)
+  }, title)
+}
+
 /** 手机名 + 软件名：表示该软件是此手机对应的系统/应用 */
 export function formatProductTitle(goodsName, softwareName) {
   const phone = (goodsName || '').trim()
@@ -120,13 +136,69 @@ export function formatLocalizedProductTitle(goodsName, localizedSoftwareName) {
 
 /**
  * 【临时方案】订单设备名统一展示为「设备名称（AI写作助手）」
- * 若原始名称已包含括号（说明已拼接过系统名，如商城订单的 displayTitle），则原样返回，避免重复拼接。
+ * 若历史订单标题已拼接过系统名，只替换系统名为当前语言；其他商品括号内容原样保留。
  */
-export function formatOrderGoodsName(goodsName) {
+export function formatOrderGoodsName(goodsName, localizedSystemName) {
   const phone = (goodsName || '').trim()
   if (!phone) return phone
+
+  const providedName = (localizedSystemName || '').trim()
+  const software = providedName && providedName !== 'shop.aiSystemName'
+    ? providedName
+    : AI_SYSTEM_NAME
+  const localizedTitle = replaceKnownSystemName(phone, software)
+  if (localizedTitle !== phone) return localizedTitle
+
+  // 没有已拼接的系统名时，保持原有的统一标题格式。
   if (phone.includes('(') || phone.includes('（')) return phone
-  return `${phone}（${AI_SYSTEM_NAME}）`
+  return `${phone}（${software}）`
+}
+
+/**
+ * 已知的订单规格中文原文 → i18n key 映射。
+ * 覆盖商品 subtitle 的历史/当前中文文案，保证订单列表按当前语言展示规格。
+ */
+const ORDER_SPEC_KEY_MAP = {
+  '1个月·个人专业版': 'shop.subtitles.sub1',
+  '2个月·双端协同版': 'shop.subtitles.sub2',
+  '3个月·小组协作版': 'shop.subtitles.sub3',
+  '4个月·工作室商业版': 'shop.subtitles.sub4',
+  '5个月·企业团队版': 'shop.subtitles.sub5',
+  '6个月·全生态旗舰版': 'shop.subtitles.sub6'
+}
+
+/**
+ * 本地化订单规格文案。
+ * 优先按订单 items[0].id 取当前语言的商品规格；
+ * 再按已知中文原文映射；最后兜底返回原始文案。
+ * @param {object} order - 订单对象（order 字段，含 goods_spec、items）
+ * @param {(key:string)=>string} translate - 翻译函数（tt / t）
+ */
+export function localizeOrderSpec(order, translate) {
+  if (!order) return ''
+  const spec = (order.goods_spec || '').trim()
+  const tr = typeof translate === 'function' ? translate : ((k) => k)
+
+  // 1) 按商品 id 反查当前语言规格（最准确）
+  const firstItem = Array.isArray(order.items) && order.items.length ? order.items[0] : null
+  const id = firstItem && Number(firstItem.id)
+  if (id >= 1 && id <= 6) {
+    const key = `shop.subtitles.sub${id}`
+    const text = tr(key)
+    if (text && text !== key) return text
+  }
+
+  if (!spec) return spec
+
+  // 2) 按已知中文原文映射
+  const mappedKey = ORDER_SPEC_KEY_MAP[spec]
+  if (mappedKey) {
+    const text = tr(mappedKey)
+    if (text && text !== mappedKey) return text
+  }
+
+  // 3) 兜底返回原始规格
+  return spec
 }
 
 export function isFlowWriteProduct(product) {

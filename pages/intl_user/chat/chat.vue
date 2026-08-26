@@ -120,6 +120,8 @@ import {
 } from '@/common_th_user/chat/socket.js'
 import { MESSAGE_TYPE, MESSAGE_STATUS } from '@/common_th_user/chat/enums.js'
 const chatConfig = require('@/common_th_user/chat/config.js')
+import { t } from '@/i18n_th_user.js'
+import { formatOrderGoodsName } from '@/common_th_user/shop-i18n.js'
 
 export default {
   data() {
@@ -165,12 +167,9 @@ export default {
     close(3000)
   },
   methods: {
-    // 【临时方案】订单设备名统一展示为「设备名称（AI写作助手）」；已含括号则不重复拼接
+    // 按当前语言展示订单设备名；历史标题中的旧语言系统名会被替换
     displayGoodsName(name) {
-      const phone = (name || '').trim()
-      if (!phone) return phone
-      if (phone.includes('(') || phone.includes('（')) return phone
-      return `${phone}（AI写作助手）`
+      return formatOrderGoodsName(name, t('shop.aiSystemName'))
     },
     goBack() { uni.navigateBack({ delta: 1 }) },
 

@@ -78,7 +78,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useStore } from '../../store/index.js'
-import { useShopI18n, productNameKey, formatLocalizedProductTitle, productSubtitleKey } from '../../common_th_user/shop-i18n.js'
+import { useShopI18n, productNameKey, productSubtitleKey } from '../../common_th_user/shop-i18n.js'
 import { getLocale } from '@/i18n_th_user.js'
 
 const store = useStore()
@@ -98,7 +98,7 @@ const cartItems = computed(() =>
     const localizedName = nameText && nameText !== nameKey ? nameText : item.name
     return {
       ...item,
-      displayTitle: formatLocalizedProductTitle(store.orderGoodsName, localizedName),
+      displayTitle: localizedName,
       displaySubtitle: text && text !== key ? text : item.subtitle
     }
   })

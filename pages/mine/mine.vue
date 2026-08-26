@@ -138,8 +138,8 @@
               </view>
               <view class="order-info">
                 <!-- 原写法（临时方案恢复时启用）：<text class="order-goods">{{ (item.order && item.order.goods_name) || '-' }}</text> -->
-                <text class="order-goods">{{ formatOrderGoodsName((item.order && item.order.goods_name) || '') || '-' }}</text>
-                <text class="order-spec" v-if="item.order && item.order.goods_spec">{{ item.order.goods_spec }}</text>
+                <text class="order-goods">{{ formatOrderGoodsName((item.order && item.order.goods_name) || '', tt('shop.aiSystemName')) || '-' }}</text>
+                <text class="order-spec" v-if="item.order && item.order.goods_spec">{{ localizeOrderSpec(item.order, tt) }}</text>
                 <view class="order-price-row">
                   <text class="order-price">{{ currencySymbol }}{{ (item.order && item.order.order_gross_rent) || '0' }}</text>
                   <text class="order-periods">{{ stageCount(item) }}{{ tt('orderList.periods') }}</text>
@@ -203,7 +203,7 @@ import NavBar from '../../components/NavBar.vue'
 import AppFooter from '../../components/Footer.vue'
 import ShopOrderDetailModal from '../../components/ShopOrderDetailModal.vue'
 import { useStore } from '../../store/index.js'
-import { useShopI18n, formatOrderGoodsName, getFlowWriteLicenseStatus, openWriterStudio } from '../../common_th_user/shop-i18n.js'
+import { useShopI18n, formatOrderGoodsName, localizeOrderSpec, getFlowWriteLicenseStatus, openWriterStudio } from '../../common_th_user/shop-i18n.js'
 import { getLocale } from '@/i18n_th_user.js'
 import utils from '@/common_th_user/api/request.js'
 
@@ -304,7 +304,7 @@ async function loadOrders() {
         isShopOrder: false,
         order: {
           goods_name: 'iPhone 16 Pro Max',
-          goods_spec: '256GB 钛金属',
+          goods_spec: tt('shop.demoGoodsSpec'),
           order_gross_rent: '20000',
           order_create_time: '2026-08-26 10:00:00',
           order_stages: [

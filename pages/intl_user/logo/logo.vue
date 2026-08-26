@@ -271,7 +271,8 @@ const MESSAGES = {
     activationCodePlaceholder: '请输入激活码',
     version: '版本 ',
     companyRegNo: '编号',
-    companyAddress: '注册地址'
+    companyAddress: '注册地址',
+    demoGoodsSpec: '256GB 钛金属'
   },
   th: {
     phoneLogin: 'เข้าสู่ระบบด้วยเบอร์โทร', deviceIdLogin: 'เข้าสู่ระบบด้วย Device ID',
@@ -285,7 +286,8 @@ const MESSAGES = {
     activationCodePlaceholder: 'กรุณากรอก code',
     version: 'เวอร์ชัน ',
     companyRegNo: 'เลขทะเบียนนิติบุคคล',
-    companyAddress: 'ที่อยู่จดทะเบียน'
+    companyAddress: 'ที่อยู่จดทะเบียน',
+    demoGoodsSpec: '256GB · ไทเทเนียม'
   },
   ru: {
     phoneLogin: 'Вход по телефону', deviceIdLogin: 'Вход по Device ID',
@@ -299,7 +301,8 @@ const MESSAGES = {
     activationCodePlaceholder: 'Введите code',
     version: 'Версия ',
     companyRegNo: 'Регистрационный номер',
-    companyAddress: 'Юридический адрес'
+    companyAddress: 'Юридический адрес',
+    demoGoodsSpec: '256 ГБ · Титан'
   },
   kz: {
     phoneLogin: 'Телефон арқылы кіру', deviceIdLogin: 'Device ID арқылы кіру',
@@ -313,7 +316,8 @@ const MESSAGES = {
     activationCodePlaceholder: 'code енгізіңіз',
     version: 'Нұсқа ',
     companyRegNo: 'Тіркеу нөмірі',
-    companyAddress: 'Заңды мекенжайы'
+    companyAddress: 'Заңды мекенжайы',
+    demoGoodsSpec: '256 ГБ · Титан'
   },
   en: {
     phoneLogin: 'Phone Login', deviceIdLogin: 'Device ID Login',
@@ -327,7 +331,8 @@ const MESSAGES = {
     activationCodePlaceholder: 'Enter code',
     version: 'Version ',
     companyRegNo: 'Company Reg. No.',
-    companyAddress: 'Registered Address'
+    companyAddress: 'Registered Address',
+    demoGoodsSpec: '256GB · Titanium'
   },
   km: {
     phoneLogin: 'ចូលដោយទូរស័ព្ទ', deviceIdLogin: 'ចូលដោយ Device ID',
@@ -341,7 +346,8 @@ const MESSAGES = {
     activationCodePlaceholder: 'បញ្ចូល code',
     version: 'កំណែ ',
     companyRegNo: 'លេខចុះបញ្ជីក្រុមហ៊ុន',
-    companyAddress: 'អាសយដ្ឋានចុះបញ្ជី'
+    companyAddress: 'អាសយដ្ឋានចុះបញ្ជី',
+    demoGoodsSpec: '256GB · ទីតាន'
   }
 }
 
@@ -663,11 +669,11 @@ export default {
           order_id: 'DEMO123456',
           platform: '1',
           goods_name: 'iPhone 16 Pro Max',
-          goods_spec: '256GB 钛金属',
+          goods_spec: this.t.demoGoodsSpec,
           order_gross_rent: '20000',
           order: {
             goods_name: 'iPhone 16 Pro Max',
-            goods_spec: '256GB 钛金属',
+            goods_spec: this.t.demoGoodsSpec,
             order_gross_rent: '20000',
             order_create_time: '2026-08-26 10:00:00'
           }

@@ -40,7 +40,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { useShopI18n, productTagKey, productSubtitleKey, productNameKey, formatLocalizedProductTitle } from '../common_th_user/shop-i18n.js'
+import { useShopI18n, productTagKey, productSubtitleKey, productNameKey } from '../common_th_user/shop-i18n.js'
 import { useStore } from '../store/index.js'
 
 const props = defineProps({
@@ -60,10 +60,7 @@ const localizedName = computed(() => {
   return text && text !== key ? text : props.product.name
 })
 
-// 仅使用本地化副本进行展示，商品原始名称仍用于下单和授权识别。
-const displayTitle = computed(() =>
-  formatLocalizedProductTitle(store.orderGoodsName, localizedName.value)
-)
+const displayTitle = computed(() => localizedName.value)
 
 const currencySymbol = computed(() => ({
   ru: '₽',
