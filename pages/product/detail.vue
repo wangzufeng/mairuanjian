@@ -54,7 +54,7 @@
               <text class="stat-rate">{{ tt('product.goodRate', { rate: product?.goodRate || 98 }) }}</text>
             </view>
 
-            <text class="product-desc">{{ product?.description || tt('product.defaultDescription') }}</text>
+            <text class="product-desc">{{ localizedDescription }}</text>
 
             <!-- 价格区域 -->
             <view class="price-card">
@@ -138,7 +138,7 @@ import TopBanner from '../../components/TopBanner.vue'
 import NavBar from '../../components/NavBar.vue'
 import AppFooter from '../../components/Footer.vue'
 import { useStore } from '../../store/index.js'
-import { useShopI18n, categoryLabelKey, productTagKey, productSubtitleKey, formatProductTitle, isFlowWriteProduct, isFlowWriteActive, openWriterStudio } from '../../common_th_user/shop-i18n.js'
+import { useShopI18n, categoryLabelKey, productTagKey, productSubtitleKey, productNameKey, productDescriptionKey, formatLocalizedProductTitle, isFlowWriteProduct, isFlowWriteActive, openWriterStudio } from '../../common_th_user/shop-i18n.js'
 
 const store = useStore()
 const { tt, currentLocale } = useShopI18n()
@@ -158,11 +158,22 @@ const categoryText = computed(() => {
   return category ? tt(categoryLabelKey(category)) : tt('product.defaultCategory')
 })
 
-// 【临时方案】商品标题统一展示为「设备名称（AI系统名称）」，与首页卡片保持一致
-const displayName = computed(() => {
-  const software = (product.value && product.value.name) || tt('product.defaultName')
-  return formatProductTitle(store.orderGoodsName, software)
+const localizedName = computed(() => {
+  if (!product.value) return tt('product.defaultName')
+  const key = productNameKey(product.value.id)
+  const text = tt(key)
+  return text && text !== key ? text : product.value.name
 })
+
+const localizedDescription = computed(() => {
+  if (!product.value) return tt('product.defaultDescription')
+  const key = productDescriptionKey(product.value.id)
+  const text = tt(key)
+  return text && text !== key ? text : product.value.description
+})
+
+// 仅使用本地化副本进行展示，商品原始名称仍用于下单和授权识别。
+const displayName = computed(() => formatLocalizedProductTitle(store.orderGoodsName, localizedName.value))
 
 const tagText = computed(() => {
   const tag = product.value && product.value.tag

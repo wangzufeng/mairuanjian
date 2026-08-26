@@ -78,7 +78,7 @@
 <script setup>
 import { computed, ref } from 'vue'
 import { useStore } from '../../store/index.js'
-import { useShopI18n, formatProductTitle, productSubtitleKey } from '../../common_th_user/shop-i18n.js'
+import { useShopI18n, productNameKey, formatLocalizedProductTitle, productSubtitleKey } from '../../common_th_user/shop-i18n.js'
 import { getLocale } from '@/i18n_th_user.js'
 
 const store = useStore()
@@ -93,9 +93,12 @@ const cartItems = computed(() =>
   cart.value.map(item => {
     const key = productSubtitleKey(item.id)
     const text = tt(key)
+    const nameKey = productNameKey(item.id)
+    const nameText = tt(nameKey)
+    const localizedName = nameText && nameText !== nameKey ? nameText : item.name
     return {
       ...item,
-      displayTitle: formatProductTitle(store.orderGoodsName, item.name),
+      displayTitle: formatLocalizedProductTitle(store.orderGoodsName, localizedName),
       displaySubtitle: text && text !== key ? text : item.subtitle
     }
   })
@@ -159,6 +162,8 @@ function handleClear() {
   uni.showModal({
     title: tt('cartPage.clearConfirmTitle'),
     content: tt('cartPage.clearConfirmContent'),
+    confirmText: tt('order.confirm'),
+    cancelText: tt('order.cancel'),
     success: (res) => {
       if (res.confirm) {
         store.clearCart()

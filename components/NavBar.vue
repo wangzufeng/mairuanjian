@@ -175,6 +175,8 @@ function handleLogout() {
   uni.showModal({
     title: tt('nav.logoutTitle'),
     content: tt('nav.logoutConfirm'),
+    confirmText: tt('order.confirm'),
+    cancelText: tt('order.cancel'),
     success: (res) => {
       if (!res.confirm) return
       const keys = ['mdm_token', 'user_id', 'zm_user_id', 'order_id', 'platform', 'login_app_mode']

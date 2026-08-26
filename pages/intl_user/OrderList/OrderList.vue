@@ -215,6 +215,8 @@ export default {
       uni.showModal({
         title: this.$thu ? this.$thu('orderList.receiptConfirmTitle') : '确认收货',
         content: this.$thu ? this.$thu('orderList.receiptConfirmContent') : '确认已收到该商品并完成交付吗？',
+        confirmText: this.$thu ? this.$thu('order.confirm') : '确定',
+        cancelText: this.$thu ? this.$thu('order.cancel') : '取消',
         success: (res) => {
           if (res.confirm) {
             item.received = true
@@ -259,6 +261,8 @@ export default {
       uni.showModal({
         title: this.$thu ? this.$thu('orderList.returnConfirmTitle') : '申请退货',
         content: this.$thu ? this.$thu('orderList.returnConfirmContent') : '确定要对该订单申请退货退款吗？提交后将由平台审核。',
+        confirmText: this.$thu ? this.$thu('order.confirm') : '确定',
+        cancelText: this.$thu ? this.$thu('order.cancel') : '取消',
         success: (res) => {
           if (res.confirm) {
             const submitted = item.isShopOrder && this.shopStore

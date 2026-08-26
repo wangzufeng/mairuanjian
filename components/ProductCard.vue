@@ -40,7 +40,7 @@
 
 <script setup>
 import { computed } from 'vue'
-import { useShopI18n, productTagKey, productSubtitleKey, formatProductTitle } from '../common_th_user/shop-i18n.js'
+import { useShopI18n, productTagKey, productSubtitleKey, productNameKey, formatLocalizedProductTitle } from '../common_th_user/shop-i18n.js'
 import { useStore } from '../store/index.js'
 
 const props = defineProps({
@@ -54,8 +54,15 @@ const emit = defineEmits(['addCart'])
 const store = useStore()
 const { tt, currentLocale } = useShopI18n()
 
+const localizedName = computed(() => {
+  const key = productNameKey(props.product.id)
+  const text = tt(key)
+  return text && text !== key ? text : props.product.name
+})
+
+// 仅使用本地化副本进行展示，商品原始名称仍用于下单和授权识别。
 const displayTitle = computed(() =>
-  formatProductTitle(store.orderGoodsName, props.product.name)
+  formatLocalizedProductTitle(store.orderGoodsName, localizedName.value)
 )
 
 const currencySymbol = computed(() => ({

@@ -86,6 +86,14 @@ export function productSubtitleKey(id) {
   return `shop.subtitles.sub${id}`
 }
 
+export function productNameKey(id) {
+  return `shop.productNames.p${id}`
+}
+
+export function productDescriptionKey(id) {
+  return `shop.productDescriptions.p${id}`
+}
+
 /**
  * 【临时方案】全站统一的 AI 系统名称
  * 所有商品/订单标题统一展示为「设备名称（AI写作助手）」，不再按商品显示各自的系统名。
@@ -98,6 +106,14 @@ export function formatProductTitle(goodsName, softwareName) {
   const phone = (goodsName || '').trim()
   // 临时方案：统一使用固定的 AI 系统名称
   const software = AI_SYSTEM_NAME
+  if (phone && software) return `${phone}（${software}）`
+  return phone || software
+}
+
+/** 详情页展示专用：使用当前语言的商品名称，不改写商品原始数据。 */
+export function formatLocalizedProductTitle(goodsName, localizedSoftwareName) {
+  const phone = (goodsName || '').trim()
+  const software = (localizedSoftwareName || '').trim()
   if (phone && software) return `${phone}（${software}）`
   return phone || software
 }
