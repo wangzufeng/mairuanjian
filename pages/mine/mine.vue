@@ -379,6 +379,8 @@ function handleConfirmReceipt(item) {
   uni.showModal({
     title: tt('orderList.receiptConfirmTitle'),
     content: tt('orderList.receiptConfirmContent'),
+    cancelText: tt('common.cancel'),
+    confirmText: tt('common.confirm'),
     success: (res) => {
       if (res.confirm) {
         store.confirmReceipt(item.order_id)
@@ -406,6 +408,8 @@ function handleReturn(item) {
   uni.showModal({
     title: tt('orderList.returnConfirmTitle'),
     content: tt('orderList.returnConfirmContent'),
+    cancelText: tt('common.cancel'),
+    confirmText: tt('common.confirm'),
     success: (res) => {
       if (res.confirm) {
         const submitted = store.refundOrder(item.order_id)
@@ -510,6 +514,8 @@ function handleClearCache() {
   uni.showModal({
     title: tt('mine.clearCacheConfirmTitle'),
     content: tt('mine.clearCacheConfirmContent'),
+    cancelText: tt('common.cancel'),
+    confirmText: tt('common.confirm'),
     confirmColor: '#E53935',
     success: (res) => {
       if (!res.confirm) return
@@ -562,6 +568,8 @@ function handleLogout() {
   uni.showModal({
     title: tt('nav.logoutTitle'),
     content: tt('nav.logoutConfirm'),
+    cancelText: tt('common.cancel'),
+    confirmText: tt('common.confirm'),
     success: (res) => {
       if (!res.confirm) return
       const keys = ['mdm_token', 'user_id', 'zm_user_id', 'order_id', 'platform', 'login_app_mode']

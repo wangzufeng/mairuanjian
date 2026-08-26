@@ -3,7 +3,7 @@
     {
       "path": "pages/launch/launch",
       "style": {
-        "navigationBarTitleText": "租久久",
+        "navigationBarTitleText": "1243.com",
         "navigationStyle": "custom"
       }
     },
@@ -138,7 +138,7 @@
   ],
   "globalStyle": {
     "navigationBarTextStyle": "black",
-    "navigationBarTitleText": "租久久",
+    "navigationBarTitleText": "1243.com",
     "navigationBarBackgroundColor": "#FFFFFF",
     "backgroundColor": "#F5F6FA",
     "rpxCalcMaxDeviceWidth": 1024,

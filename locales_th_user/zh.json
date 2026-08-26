@@ -4,7 +4,9 @@
         "switchLanguage": "切换语言",
         "pleaseSelectLanguage": "请选择语言",
         "languageChanged": "语言已切换",
-        "back": "返回"
+        "back": "返回",
+        "confirm": "确定",
+        "cancel": "取消"
     },
     "index": {
         "title": "你好"
@@ -505,7 +507,7 @@
         "statCart": "购物车",
         "quickEntry": "常用功能",
         "myOrders": "我的订单",
-        "myOrdersDesc": "查看全部租赁订单",
+        "myOrdersDesc": "查看全部订单",
         "orderHome": "订单主页",
         "orderHomeDesc": "当期账单与还款",
         "bill": "账单详情",

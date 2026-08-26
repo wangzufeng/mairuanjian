@@ -4,7 +4,9 @@
         "switchLanguage": "Сменить язык",
         "pleaseSelectLanguage": "Выберите язык",
         "languageChanged": "Язык изменён",
-        "back": "Назад"
+        "back": "Назад",
+        "confirm": "ОК",
+        "cancel": "Отмена"
     },
     "index": {
         "title": "Здравствуйте"
@@ -505,7 +507,7 @@
         "statCart": "Корзина",
         "quickEntry": "Часто используемое",
         "myOrders": "Мои заказы",
-        "myOrdersDesc": "Все заказы аренды",
+        "myOrdersDesc": "Все заказы",
         "orderHome": "Главная заказа",
         "orderHomeDesc": "Текущий счёт и оплата",
         "bill": "Детали счёта",

@@ -4,7 +4,9 @@
         "switchLanguage": "Тілді ауыстыру",
         "pleaseSelectLanguage": "Тілді таңдаңыз",
         "languageChanged": "Тіл өзгертілді",
-        "back": "Артқа"
+        "back": "Артқа",
+        "confirm": "Иә",
+        "cancel": "Бас тарту"
     },
     "index": {
         "title": "Сәлеметсіз бе"

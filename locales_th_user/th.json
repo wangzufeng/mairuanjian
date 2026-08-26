@@ -4,7 +4,9 @@
         "switchLanguage": "เปลี่ยนภาษา",
         "pleaseSelectLanguage": "เลือกภาษา",
         "languageChanged": "เปลี่ยนภาษาแล้ว",
-        "back": "กลับ"
+        "back": "กลับ",
+        "confirm": "ตกลง",
+        "cancel": "ยกเลิก"
     },
     "index": {
         "title": "สวัสดี"
@@ -507,7 +509,7 @@
         "statCart": "ตะกร้าสินค้า",
         "quickEntry": "ฟังก์ชันที่ใช้บ่อย",
         "myOrders": "คำสั่งซื้อของฉัน",
-        "myOrdersDesc": "ดูคำสั่งซื้อเช่าทั้งหมด",
+        "myOrdersDesc": "ดูคำสั่งซื้อทั้งหมด",
         "orderHome": "หน้าหลักคำสั่งซื้อ",
         "orderHomeDesc": "บิลงวดนี้และการชำระเงิน",
         "bill": "รายละเอียดบิล",

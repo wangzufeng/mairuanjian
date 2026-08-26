@@ -4,7 +4,9 @@
         "switchLanguage": "Switch language",
         "pleaseSelectLanguage": "Select language",
         "languageChanged": "Language changed",
-        "back": "Back"
+        "back": "Back",
+        "confirm": "OK",
+        "cancel": "Cancel"
     },
     "index": {
         "title": "Hello"
