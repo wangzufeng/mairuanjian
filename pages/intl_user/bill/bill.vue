@@ -1,4 +1,4 @@
-﻿<template>
+<template>
   <view class="bill-page">
     <!-- 导航栏 -->
     <view class="navbar" :style="{ paddingTop: statusBarHeight + 'px' }">
@@ -300,6 +300,26 @@ export default {
     },
     async getOrderInfo() {
       try {
+        const uId = uni.getStorageSync('user_id')
+        const oId = uni.getStorageSync('order_id')
+        const lPhone = uni.getStorageSync('login_phone')
+        const isTest = uId === '123456' || oId === 'DEMO123456' || lPhone === '123456' ||
+          uId === '88889999' || oId === 'DEMO88889999' || lPhone === '88889999'
+
+        if (isTest) {
+          this.orderData = {
+            returnData: {
+              order_gross_rent: '20000',
+              stages: [
+                { id: 1, repayment_time: '2026-09-26', monthly_rent: '20000', fq_status: 1, bill_service_fee: 0, total_pay: '20000' },
+                { id: 2, repayment_time: '2026-10-26', monthly_rent: '20000', fq_status: 0, bill_service_fee: 0, total_pay: '20000' },
+                { id: 3, repayment_time: '2026-11-26', monthly_rent: '20000', fq_status: 0, bill_service_fee: 0, total_pay: '20000' },
+              ]
+            }
+          };
+          return;
+        }
+
         const res = await utils.request({
           url: "order/order",
           method: "POST",

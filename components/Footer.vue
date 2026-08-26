@@ -1,6 +1,7 @@
 <template>
   <view class="footer">
     <view class="footer-inner">
+      <!-- 顶部行：品牌与政策徽章 -->
       <view class="footer-row">
         <!-- 品牌信息（左） -->
         <view class="footer-brand">
@@ -27,6 +28,31 @@
           </view>
         </view>
       </view>
+
+      <!-- 中间分割线 -->
+      <view class="footer-divider"></view>
+
+      <!-- 企业主体与备案登记信息 -->
+      <view class="footer-company-section">
+        <view class="company-header-row">
+          <text class="company-name-cn">三聯科技有限公司</text>
+          <text class="company-name-en">SANLIAN TECHNOLOGY CO., LIMITED</text>
+          <view class="company-code-badge">
+            <text class="company-code-label">{{ tt('company.numberLabel') }}:</text>
+            <text class="company-code-val">78738047</text>
+          </view>
+        </view>
+        <view class="company-address-row">
+          <text class="company-addr-icon">📍</text>
+          <text class="company-addr-label">{{ tt('company.addressLabel') }}:</text>
+          <text class="company-addr-text">807A, 8/F, TWO HARBOURFRONT 22 TAK FUNG ST HUNG HOM HONG KONG</text>
+        </view>
+      </view>
+
+      <!-- 底部版权声明 -->
+      <view class="footer-bottom">
+        <text class="footer-copyright">© 2026 SANLIAN TECHNOLOGY CO., LIMITED (三聯科技有限公司). {{ tt('company.allRightsReserved') }}.</text>
+      </view>
     </view>
   </view>
 </template>
@@ -52,7 +78,7 @@ function openPolicy(type) {
 .footer-inner {
   max-width: 1200px;
   margin: 0 auto;
-  padding: 72rpx 40rpx 56rpx;
+  padding: 64rpx 40rpx 48rpx;
 }
 
 .footer-row {
@@ -159,6 +185,102 @@ function openPolicy(type) {
   color: #FFFFFF;
 }
 
+/* 分割线 */
+.footer-divider {
+  height: 1px;
+  background: rgba(255, 255, 255, 0.08);
+  margin: 40rpx 0 32rpx;
+}
+
+/* 公司主体与备案信息 */
+.footer-company-section {
+  display: flex;
+  flex-direction: column;
+  gap: 14rpx;
+}
+
+.company-header-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.company-name-cn {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #E0E0E0;
+  letter-spacing: 0.5rpx;
+}
+
+.company-name-en {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #AAAAAA;
+  letter-spacing: 0.5rpx;
+}
+
+.company-code-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  background: rgba(200, 255, 62, 0.12);
+  border: 1px solid rgba(200, 255, 62, 0.3);
+  padding: 4rpx 16rpx;
+  border-radius: 12rpx;
+}
+
+.company-code-label {
+  font-size: 20rpx;
+  color: #C8FF3E;
+  font-weight: 500;
+}
+
+.company-code-val {
+  font-size: 22rpx;
+  color: #FFFFFF;
+  font-weight: 700;
+  letter-spacing: 1rpx;
+}
+
+.company-address-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 10rpx;
+  line-height: 1.5;
+}
+
+.company-addr-icon {
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.company-addr-label {
+  font-size: 22rpx;
+  color: #888888;
+  flex-shrink: 0;
+}
+
+.company-addr-text {
+  font-size: 22rpx;
+  color: #9E9E9E;
+  word-break: break-word;
+}
+
+/* 底部版权 */
+.footer-bottom {
+  margin-top: 28rpx;
+  padding-top: 24rpx;
+  border-top: 1px dashed rgba(255, 255, 255, 0.06);
+}
+
+.footer-copyright {
+  font-size: 20rpx;
+  color: #666666;
+  line-height: 1.5;
+  display: block;
+}
+
 @media screen and (max-width: 750px) {
   .footer-inner {
     padding: 48rpx 24rpx 36rpx;
@@ -170,6 +292,11 @@ function openPolicy(type) {
     gap: 28rpx;
   }
 
+  .footer-right {
+    align-items: flex-start;
+    width: 100%;
+  }
+
   .footer-badges {
     width: 100%;
     gap: 12rpx;
@@ -178,6 +305,20 @@ function openPolicy(type) {
   .badge {
     padding: 6rpx 16rpx;
     font-size: 20rpx;
+  }
+
+  .company-header-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10rpx;
+  }
+
+  .company-name-cn {
+    font-size: 26rpx;
+  }
+
+  .company-name-en {
+    font-size: 22rpx;
   }
 }
 </style>

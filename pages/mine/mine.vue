@@ -298,7 +298,22 @@ async function loadOrders() {
   try {
     const mdmToken = uni.getStorageSync('mdm_token') || ''
     const phone = loginPhone.value
-    if (mdmToken || phone) {
+    if (phone === '123456' || phone === '88889999') {
+      serverOrders = [{
+        order_id: 'DEMO123456',
+        isShopOrder: false,
+        order: {
+          goods_name: 'iPhone 16 Pro Max',
+          goods_spec: '256GB 钛金属',
+          order_gross_rent: '20000',
+          order_create_time: '2026-08-26 10:00:00',
+          order_stages: [
+            { fq_status: 1, fq_money: '20000' },
+            { fq_status: 1, fq_money: '20000' }
+          ]
+        }
+      }]
+    } else if (mdmToken || phone) {
       const res = await utils.request({
         url: 'order/cerificationCodeOrder',
         method: 'POST',

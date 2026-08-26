@@ -178,8 +178,8 @@ export const useStore = defineStore('main', () => {
     isLoggedIn: false
   })
 
-  // 手机订单月租金额（从本地缓存恢复）
-  const orderRent = ref(loadFromStorage(STORAGE_KEY_ORDER_RENT, 0))
+  // 手机订单月租金额（从本地缓存恢复，默认 20000）
+  const orderRent = ref(loadFromStorage(STORAGE_KEY_ORDER_RENT, 20000))
 
   // 订单设备名称（从本地缓存恢复）
   const orderGoodsName = ref(loadFromStorage(STORAGE_KEY_GOODS_NAME, ''))

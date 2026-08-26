@@ -72,6 +72,24 @@
           </view>
         </view>
 
+        <!-- 平台运营主体与企业注册信息 -->
+        <view class="policy-company-card">
+          <view class="company-card-header">
+            <view class="company-card-badge">🏢 {{ tt('company.entityLabel') }}</view>
+            <view class="company-card-reg">
+              <text class="reg-label">{{ tt('company.numberLabel') }}: </text>
+              <text class="reg-val">78738047</text>
+            </view>
+          </view>
+          <view class="company-card-body">
+            <text class="company-card-name">三聯科技有限公司 (SANLIAN TECHNOLOGY CO., LIMITED)</text>
+            <view class="company-card-addr">
+              <text class="addr-label">📍 {{ tt('company.addressLabel') }}: </text>
+              <text class="addr-text">807A, 8/F, TWO HARBOURFRONT 22 TAK FUNG ST HUNG HOM HONG KONG</text>
+            </view>
+          </view>
+        </view>
+
         <!-- 法律适用与联系支持栏 -->
         <view class="policy-footer-note">
           <view class="note-icon">⚖️</view>
@@ -458,5 +476,78 @@ function handleClearCache() {
   color: #666666;
   line-height: 1.5;
   display: block;
+}
+
+.policy-company-card {
+  margin-top: 36rpx;
+  background: #F8F9FA;
+  border: 1px solid #E5E7EB;
+  border-radius: 16rpx;
+  padding: 24rpx 28rpx;
+}
+
+.company-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14rpx;
+  flex-wrap: wrap;
+  gap: 12rpx;
+}
+
+.company-card-badge {
+  font-size: 22rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+  background: #EAEAEA;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+}
+
+.company-card-reg {
+  font-size: 22rpx;
+}
+
+.reg-label {
+  color: #666666;
+}
+
+.reg-val {
+  color: #1A1A1A;
+  font-weight: 700;
+  font-family: monospace;
+}
+
+.company-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10rpx;
+}
+
+.company-card-name {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #1A1A1A;
+  line-height: 1.4;
+}
+
+.company-card-addr {
+  font-size: 22rpx;
+  line-height: 1.5;
+  color: #555555;
+  word-break: break-word;
+  display: flex;
+  align-items: flex-start;
+  gap: 8rpx;
+}
+
+.addr-label {
+  color: #666666;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.addr-text {
+  color: #333333;
 }
 </style>

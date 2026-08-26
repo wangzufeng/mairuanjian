@@ -312,6 +312,33 @@ function ensureLogin() {
 // 拉取订单数据，字段兼容 order.vue 的处理逻辑（stages / order_stages / stagePayPlanList）
 async function loadOrder() {
   try {
+    const currentPhone = uni.getStorageSync('login_phone')
+    const currentOrderId = uni.getStorageSync('order_id')
+    const currentUserId = uni.getStorageSync('user_id')
+
+    const isTestAccount = currentPhone === '123456' || currentOrderId === 'DEMO123456' || currentUserId === '123456' ||
+      currentPhone === '88889999' || currentOrderId === 'DEMO88889999' || currentUserId === '88889999'
+
+    if (isTestAccount) {
+      const mockRd = {
+        order_id: currentOrderId || 'DEMO123456',
+        goods_name: 'iPhone 16 Pro Max',
+        goods_spec: '256GB 钛金属',
+        order_gross_rent: '20000',
+        order_create_time1: '2026-08-26 10:00:00',
+        stages: [
+          { id: 1, repayment_time: '2026-09-26', monthly_rent: '20000', bill_service_fee: 0, fq_status: 1 },
+          { id: 2, repayment_time: '2026-10-26', monthly_rent: '20000', bill_service_fee: 0, fq_status: 1 },
+          { id: 3, repayment_time: '2026-11-26', monthly_rent: '20000', bill_service_fee: 0, fq_status: 1 }
+        ]
+      }
+      orderInfo.value = mockRd
+      store.setOrderRent(20000)
+      store.setOrderGoodsName(mockRd.goods_name)
+      targetStage.value = mockRd.stages[0]
+      return
+    }
+
     const res = await utils.request({
       url: 'order/order',
       method: 'POST',

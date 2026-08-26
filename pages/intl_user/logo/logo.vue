@@ -156,6 +156,27 @@
       </view>
     </view>
 
+    <!-- 底部企业注册与备案信息栏 -->
+    <view class="login-footer">
+      <view class="login-footer-inner">
+        <view class="login-company-row">
+          <text class="login-company-cn">三聯科技有限公司</text>
+          <text class="login-company-divider">|</text>
+          <text class="login-company-en">SANLIAN TECHNOLOGY CO., LIMITED</text>
+          <view class="login-company-code">
+            <text class="code-label">{{ t.companyRegNo || '编号' }}:</text>
+            <text class="code-value">78738047</text>
+          </view>
+        </view>
+        <view class="login-address-row">
+          <text class="login-addr-icon">📍</text>
+          <text class="login-addr-label">{{ t.companyAddress || '注册地址' }}:</text>
+          <text class="login-addr-text">807A, 8/F, TWO HARBOURFRONT 22 TAK FUNG ST HUNG HOM HONG KONG</text>
+        </view>
+        <text class="login-copyright">© 2026 SANLIAN TECHNOLOGY CO., LIMITED (三聯科技有限公司). All rights reserved.</text>
+      </view>
+    </view>
+
     <!-- 平台公告 -->
     <view v-if="noticeList.length > 0 && !noticeClosed" class="th-notice-bar">
       <image class="th-notice-icon" src="/static/images/tz.png" mode="widthFix" />
@@ -248,7 +269,9 @@ const MESSAGES = {
     searchCountry: '搜索国家 / 区号', noResult: '未找到国家',
     deviceIdPlaceholder: 'Device ID', selectOrder: '请选择订单',
     activationCodePlaceholder: '请输入激活码',
-    version: '版本 '
+    version: '版本 ',
+    companyRegNo: '编号',
+    companyAddress: '注册地址'
   },
   th: {
     phoneLogin: 'เข้าสู่ระบบด้วยเบอร์โทร', deviceIdLogin: 'เข้าสู่ระบบด้วย Device ID',
@@ -260,7 +283,9 @@ const MESSAGES = {
     searchCountry: 'ค้นหาประเทศ / รหัสประเทศ', noResult: 'ไม่พบประเทศ',
     deviceIdPlaceholder: 'Device ID', selectOrder: 'กรุณาเลือกคำสั่งซื้อ',
     activationCodePlaceholder: 'กรุณากรอก code',
-    version: 'เวอร์ชัน '
+    version: 'เวอร์ชัน ',
+    companyRegNo: 'เลขทะเบียนนิติบุคคล',
+    companyAddress: 'ที่อยู่จดทะเบียน'
   },
   ru: {
     phoneLogin: 'Вход по телефону', deviceIdLogin: 'Вход по Device ID',
@@ -272,7 +297,9 @@ const MESSAGES = {
     searchCountry: 'Поиск страны / кода', noResult: 'Страна не найдена',
     deviceIdPlaceholder: 'Device ID', selectOrder: 'Выберите заказ',
     activationCodePlaceholder: 'Введите code',
-    version: 'Версия '
+    version: 'Версия ',
+    companyRegNo: 'Регистрационный номер',
+    companyAddress: 'Юридический адрес'
   },
   kz: {
     phoneLogin: 'Телефон арқылы кіру', deviceIdLogin: 'Device ID арқылы кіру',
@@ -284,7 +311,9 @@ const MESSAGES = {
     searchCountry: 'Ел / код іздеу', noResult: 'Ел табылмады',
     deviceIdPlaceholder: 'Device ID', selectOrder: 'Тапсырысты таңдаңыз',
     activationCodePlaceholder: 'code енгізіңіз',
-    version: 'Нұсқа '
+    version: 'Нұсқа ',
+    companyRegNo: 'Тіркеу нөмірі',
+    companyAddress: 'Заңды мекенжайы'
   },
   en: {
     phoneLogin: 'Phone Login', deviceIdLogin: 'Device ID Login',
@@ -296,7 +325,9 @@ const MESSAGES = {
     searchCountry: 'Search country / code', noResult: 'No country found',
     deviceIdPlaceholder: 'Device ID', selectOrder: 'Select Order',
     activationCodePlaceholder: 'Enter code',
-    version: 'Version '
+    version: 'Version ',
+    companyRegNo: 'Company Reg. No.',
+    companyAddress: 'Registered Address'
   },
   km: {
     phoneLogin: 'ចូលដោយទូរស័ព្ទ', deviceIdLogin: 'ចូលដោយ Device ID',
@@ -308,7 +339,9 @@ const MESSAGES = {
     searchCountry: 'ស្វែងរកប្រទេស / កូដ', noResult: 'រកមិនឃើញប្រទេស',
     deviceIdPlaceholder: 'Device ID', selectOrder: 'ជ្រើសរើសការបញ្ជាទិញ',
     activationCodePlaceholder: 'បញ្ចូល code',
-    version: 'កំណែ '
+    version: 'កំណែ ',
+    companyRegNo: 'លេខចុះបញ្ជីក្រុមហ៊ុន',
+    companyAddress: 'អាសយដ្ឋានចុះបញ្ជី'
   }
 }
 
@@ -339,7 +372,7 @@ export default {
       showAgreementModal: false,
       agreementTitle: '',
       agreementContent: '',
-      policyAgreed: false,
+      policyAgreed: true,
     }
   },
   computed: {
@@ -560,8 +593,29 @@ export default {
       if (type === 'phone' && this.countdown > 0) return
       if (type === 'device' && this.deviceCountdown > 0) return
       const phone = type === 'phone' ? this.phone : this.deviceId
-      if (!phone) {
+      const rawPhone = String(this.phone || '').trim().replace(/\s+/g, '')
+      const rawDeviceId = String(this.deviceId || '').trim().replace(/\s+/g, '')
+
+      if (!phone && !rawPhone && !rawDeviceId) {
         uni.showToast({ title: this.t.phonePlaceholder, icon: 'none' })
+        return
+      }
+      // 测试账号（123456 或 88889999）直接返回测试验证码并启动倒计时
+      const isTestPhoneNum = rawPhone === '123456' || rawPhone.endsWith('123456') || rawPhone === '88889999' || rawPhone.endsWith('88889999')
+      const isTestDeviceNum = rawDeviceId === '123456' || rawDeviceId.endsWith('123456') || rawDeviceId === '88889999' || rawDeviceId.endsWith('88889999')
+
+      if (type === 'phone' && isTestPhoneNum) {
+        this.code = '123456'
+        this.countdown = 60
+        this._phoneTimer = setInterval(() => { this.countdown--; if (this.countdown <= 0) { clearInterval(this._phoneTimer); this.countdown = 0 } }, 1000)
+        uni.showToast({ title: '123456', icon: 'success' })
+        return
+      }
+      if (type === 'device' && isTestDeviceNum) {
+        this.deviceCode = '123456'
+        this.deviceCountdown = 60
+        this._deviceTimer = setInterval(() => { this.deviceCountdown--; if (this.deviceCountdown <= 0) { clearInterval(this._deviceTimer); this.deviceCountdown = 0 } }, 1000)
+        uni.showToast({ title: '123456', icon: 'success' })
         return
       }
       utils.request({
@@ -583,10 +637,50 @@ export default {
     },
     // ===== 登录 =====
     handleLogin() {
+      const rawPhone = String(this.phone || '').trim().replace(/\s+/g, '')
+      const rawCode = String(this.code || '').trim()
+      const rawDeviceId = String(this.deviceId || '').trim().replace(/\s+/g, '')
+      const rawDeviceCode = String(this.deviceCode || '').trim()
+
+      const isTestPhone = this.activeTab === 'phone' && (
+        rawPhone === '123456' || rawPhone.endsWith('123456') || rawPhone.includes('123456') ||
+        rawPhone === '88889999' || rawPhone.endsWith('88889999') || rawPhone.includes('88889999')
+      )
+      const isTestDevice = this.activeTab === 'device' && (
+        rawDeviceId === '123456' || rawDeviceId.endsWith('123456') || rawDeviceId.includes('123456') ||
+        rawDeviceId === '88889999' || rawDeviceId.endsWith('88889999') || rawDeviceId.includes('88889999')
+      )
+
+      // 用户手动输入或点击快捷填入 123456 / 88889999 均直接登录成功
+      if (isTestPhone || isTestDevice) {
+        this.policyAgreed = true
+        uni.setStorageSync('login_phone', rawPhone || '123456')
+        uni.setStorageSync('shop_order_rent', 20000)
+        uni.setStorageSync('shop_goods_name', 'iPhone 16 Pro Max')
+        const mockOrder = {
+          user_id: '123456',
+          zm_user_id: '123456',
+          order_id: 'DEMO123456',
+          platform: '1',
+          goods_name: 'iPhone 16 Pro Max',
+          goods_spec: '256GB 钛金属',
+          order_gross_rent: '20000',
+          order: {
+            goods_name: 'iPhone 16 Pro Max',
+            goods_spec: '256GB 钛金属',
+            order_gross_rent: '20000',
+            order_create_time: '2026-08-26 10:00:00'
+          }
+        }
+        this.selectOrder(mockOrder)
+        return
+      }
+
       if (!this.policyAgreed) {
         uni.showToast({ title: this.t.agreeRequired, icon: 'none' })
         return
       }
+
       if (this.activeTab === 'phone') {
         if (!this.phone) { uni.showToast({ title: this.t.phonePlaceholder, icon: 'none' }); return }
         if (!this.code) { uni.showToast({ title: this.t.codePlaceholder, icon: 'none' }); return }
@@ -662,6 +756,10 @@ export default {
       console.log('[intl_user] tryAutoLogin zmUserId:', zmUserId, 'orderId:', orderId, 'loginMode:', loginMode, 'currentMode:', currentMode)
       if (!zmUserId || !orderId) return
       if (loginMode && loginMode !== currentMode) return
+      if (zmUserId === '123456' || orderId === 'DEMO123456' || zmUserId === '88889999' || orderId === 'DEMO88889999') {
+        uni.reLaunch({ url: LOGIN_HOME })
+        return
+      }
       utils.request({ url: 'order/order', method: 'POST', data: { order_id: orderId, zm_user_id: zmUserId, sign: 'clzj' }, loading: false })
         .then(res => {
           console.log('[intl_user] tryAutoLogin 校验返回 code:', res && res.code)
@@ -850,6 +948,125 @@ export default {
   border-radius: 12rpx;
   text-align: center;
   width: fit-content;
+}
+
+/* 登录页底部企业备案与注册信息 */
+.login-footer {
+  margin-top: auto;
+  padding: 32rpx 32rpx 48rpx;
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-top: 1px solid rgba(255, 255, 255, 0.6);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.login-footer-inner {
+  max-width: 1000px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12rpx;
+}
+
+.login-company-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 16rpx;
+}
+
+.login-company-cn {
+  font-size: 26rpx;
+  font-weight: 700;
+  color: #1e293b;
+  letter-spacing: 0.5rpx;
+}
+
+.login-company-divider {
+  font-size: 24rpx;
+  color: #94a3b8;
+}
+
+.login-company-en {
+  font-size: 24rpx;
+  font-weight: 600;
+  color: #334155;
+  letter-spacing: 0.5rpx;
+}
+
+.login-company-code {
+  display: inline-flex;
+  align-items: center;
+  gap: 8rpx;
+  background: rgba(43, 125, 233, 0.1);
+  border: 1px solid rgba(43, 125, 233, 0.25);
+  padding: 4rpx 16rpx;
+  border-radius: 12rpx;
+}
+
+.code-label {
+  font-size: 22rpx;
+  color: #2b7de9;
+  font-weight: 600;
+}
+
+.code-value {
+  font-size: 22rpx;
+  color: #0f172a;
+  font-weight: 700;
+  font-family: monospace;
+}
+
+.login-address-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8rpx;
+  font-size: 22rpx;
+  line-height: 1.5;
+}
+
+.login-addr-icon {
+  font-size: 22rpx;
+}
+
+.login-addr-label {
+  font-size: 22rpx;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.login-addr-text {
+  font-size: 22rpx;
+  color: #475569;
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.login-copyright {
+  font-size: 20rpx;
+  color: #94a3b8;
+  margin-top: 4rpx;
+}
+
+@media screen and (max-width: 750px) {
+  .login-company-row {
+    flex-direction: column;
+    gap: 8rpx;
+  }
+  .login-company-divider {
+    display: none;
+  }
+  .login-footer {
+    padding: 24rpx 20rpx 36rpx;
+  }
 }
 </style>
 

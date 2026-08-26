@@ -1899,5 +1899,16 @@
         "refSec4Content": "1. 提交申请：进入「个人中心」-「我的订单」，找到对应订单点击「申请退款」；\n2. 审核处理：平台售后系统将在 24 小时内完成核验并自动处理；\n3. 款项原路返回：审核通过后，款项将按原支付通道全额退回。",
         "refSec5Title": "五、退款后的授权注销机制",
         "refSec5Content": "退款申请审核通过后，该笔订单对应的 AI 写作工作台及关联数字工具的使用权限将即时注销失效，本地授权缓存将自动清理。"
+    },
+    "company": {
+        "name": "三聯科技有限公司",
+        "nameEn": "SANLIAN TECHNOLOGY CO., LIMITED",
+        "fullName": "三聯科技有限公司 SANLIAN TECHNOLOGY CO., LIMITED",
+        "address": "807A, 8/F, TWO HARBOURFRONT 22 TAK FUNG ST HUNG HOM HONG KONG",
+        "addressLabel": "注册地址",
+        "number": "78738047",
+        "numberLabel": "公司编号",
+        "entityLabel": "运营主体",
+        "allRightsReserved": "保留所有权利"
     }
 }

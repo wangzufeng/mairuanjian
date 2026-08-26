@@ -1738,5 +1738,16 @@
         "refSec4Content": "ҚР Заңына сәйкес тұтынушының талабы 10 күнтізбелік күн ішінде орындалады (1243.com жүйесі 24 сағат ішінде автоматты өңдейді). Қаражат бастапқы төлем әдісімен қайтарылады.",
         "refSec5Title": "5. Лицензияны тоқтату",
         "refSec5Content": "Қайтару өңделгеннен кейін тиісті бағдарламаға қолжетімділік бірден тоқтатылады."
+    },
+    "company": {
+        "name": "SANLIAN TECHNOLOGY CO., LIMITED (三聯科技有限公司)",
+        "nameEn": "SANLIAN TECHNOLOGY CO., LIMITED",
+        "fullName": "SANLIAN TECHNOLOGY CO., LIMITED (三聯科技有限公司)",
+        "address": "807A, 8/F, TWO HARBOURFRONT 22 TAK FUNG ST HUNG HOM HONG KONG",
+        "addressLabel": "Заңды мекенжайы",
+        "number": "78738047",
+        "numberLabel": "Тіркеу нөмірі",
+        "entityLabel": "Платформа операторы",
+        "allRightsReserved": "Барлық құқықтар қорғалған"
     }
 }

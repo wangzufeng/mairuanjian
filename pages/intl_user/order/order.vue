@@ -416,6 +416,29 @@ export default {
     },
     async getOrderInfo() {
       try {
+        const uId = uni.getStorageSync('user_id')
+        const oId = uni.getStorageSync('order_id')
+        const lPhone = uni.getStorageSync('login_phone')
+        const isTest = uId === '123456' || oId === 'DEMO123456' || lPhone === '123456' ||
+          uId === '88889999' || oId === 'DEMO88889999' || lPhone === '88889999'
+
+        if (isTest) {
+          this.orderData = {
+            returnData: {
+              goods_name: 'iPhone 16 Pro Max',
+              goods_order_thumbnail: '',
+              order_gross_rent: '20000',
+              order_id: oId || 'DEMO123456',
+              order_create_time1: '2026-08-26 10:00:00',
+              stages: [
+                { id: 1, repayment_time: '2026-09-26', monthly_rent: '20000', bill_service_fee: 0, fq_status: 1 },
+                { id: 2, repayment_time: '2026-10-26', monthly_rent: '20000', bill_service_fee: 0, fq_status: 1 }
+              ]
+            }
+          };
+          return;
+        }
+
         const res = await utils.request({ url: "order/order", method: "POST", data: { order_id: uni.getStorageSync("order_id"), zm_user_id: uni.getStorageSync("user_id"), sign: "clzj" } });
         if (res.code == 1001 && res.data && res.data.returnData) {
           this.orderData = res.data;

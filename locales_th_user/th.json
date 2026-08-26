@@ -1905,5 +1905,16 @@
         "refSec4Content": "1. ยื่นคำร้อง: เข้าไปที่ 'คำสั่งซื้อของฉัน' แล้วเลือก 'ขอคืนเงิน'\n2. การตรวจสอบ: ระบบจะตรวจสอบและอนุมัติภายใน 24 ชั่วโมง\n3. การโอนเงินคืน: เงินจะถูกโอนกลับทางช่องทางการชำระเงินเดิม",
         "refSec5Title": "5. การยกเลิกสิทธิ์ทันทีหลังคืนเงิน",
         "refSec5Content": "เมื่อการคืนเงินเสร็จสิ้น สิทธิ์การใช้งานซอฟต์แวร์ในคำสั่งซื้อนั้นจะถูกยกเลิก และแคชสิทธิ์ในเครื่องจะถูกลบทันที"
+    },
+    "company": {
+        "name": "SANLIAN TECHNOLOGY CO., LIMITED (三聯科技有限公司)",
+        "nameEn": "SANLIAN TECHNOLOGY CO., LIMITED",
+        "fullName": "SANLIAN TECHNOLOGY CO., LIMITED (三聯科技有限公司)",
+        "address": "807A, 8/F, TWO HARBOURFRONT 22 TAK FUNG ST HUNG HOM HONG KONG",
+        "addressLabel": "ที่อยู่จดทะเบียน",
+        "number": "78738047",
+        "numberLabel": "เลขทะเบียนนิติบุคคล",
+        "entityLabel": "ผู้ดำเนินการ",
+        "allRightsReserved": "สงวนลิขสิทธิ์ทั้งหมด"
     }
 }

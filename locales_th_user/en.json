@@ -1739,5 +1739,16 @@
         "refSec4Content": "1. Submission: Navigate to 'My Orders' and click 'Request Refund';\n2. Verification: Reviewed and processed automatically within 24 hours;\n3. Reimbursement: Funds returned via original payment method in full compliance with the 14-day statutory refund limit.",
         "refSec5Title": "5. Immediate License Revocation",
         "refSec5Content": "Upon refund approval, access permissions for the refunded digital software are terminated immediately and local cache is cleared."
+    },
+    "company": {
+        "name": "SANLIAN TECHNOLOGY CO., LIMITED",
+        "nameEn": "SANLIAN TECHNOLOGY CO., LIMITED",
+        "fullName": "SANLIAN TECHNOLOGY CO., LIMITED (三聯科技有限公司)",
+        "address": "807A, 8/F, TWO HARBOURFRONT 22 TAK FUNG ST HUNG HOM HONG KONG",
+        "addressLabel": "Registered Address",
+        "number": "78738047",
+        "numberLabel": "Company Reg. No.",
+        "entityLabel": "Operating Entity",
+        "allRightsReserved": "All Rights Reserved"
     }
 }
